@@ -49,9 +49,7 @@ export default function RootLayout({
             <AppSidebar />
             <SidebarInset>
               <Header />
-              <main className="flex flex-1 flex-col gap-4 p-4">
-                {children}
-              </main>
+              {children}
               <Footer />
             </SidebarInset>
           </SidebarProvider>

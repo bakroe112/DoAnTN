@@ -37,3 +37,6 @@ next-env.d.ts
 
 # kiro
 /.kiro/
+
+# google cloud service
+cloud_API_Service.json
