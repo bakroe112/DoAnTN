@@ -148,9 +148,11 @@ export function useVoicePipeline({
     // Play audio helper
     const playAudio = useCallback((blob: Blob): Promise<void> => {
         return new Promise((resolve, reject) => {
+            // receive audio from RAM
             const audio = new Audio(URL.createObjectURL(blob));
             audioElementRef.current = audio;
 
+            // delete audio when it done
             audio.onended = () => {
                 URL.revokeObjectURL(audio.src);
                 audioElementRef.current = null;
