@@ -1,2 +1,7 @@
 /venv/
 __pycache__/
+
+/vision/train/fall_dataset
+/vision/train/runs
+/vision/train/weights
+

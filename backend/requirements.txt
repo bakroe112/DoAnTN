@@ -1,2 +1,9 @@
-faster-whisper
-silero-vad
+
+ultralytics
+mediapipe
+opencv-python-headless
+httpx
+numpy
+python-dotenv
+torch
+torchvision

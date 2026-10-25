@@ -1,13 +1,11 @@
 "use client"
 
-/**
- * AppSidebar — primary navigation sidebar for ElderCare AI.
- *
- * Uses the shadcn/ui Sidebar primitive with HugeIcons (project-standard icon library).
- * Nav items are intentionally unlinked until their respective pages are implemented.
- *
- * Keyboard shortcut: Ctrl/Cmd + B toggles the sidebar (wired up inside SidebarProvider).
- */
+//  AppSidebar — primary navigation sidebar for ElderCare AI.
+//
+//  Uses the shadcn/ui Sidebar primitive with HugeIcons (project-standard icon library).
+//  Nav items are intentionally unlinked until their respective pages are implemented.
+//
+//  Keyboard shortcut: Ctrl/Cmd + B toggles the sidebar (wired up inside SidebarProvider).
 
 import {
   Sidebar,
@@ -46,9 +44,10 @@ import {
   Logout01Icon,
   UnfoldMoreIcon,
   CaduceusIcon,
+  Medicine02Icon,
 } from "@hugeicons/core-free-icons"
 
-/** Navigation items — href will be populated once pages are created. */
+//  Navigation items — href will be populated once pages are created.
 const navItems = [
   {
     label: "Dashboard",
@@ -59,6 +58,11 @@ const navItems = [
     label: "Chat",
     icon: Chat01Icon,
     href: "/chat",
+  },
+  {
+    label: "Medications",
+    icon: Medicine02Icon,
+    href: "/medications",
   },
   {
     label: "Camera Check",
@@ -72,7 +76,7 @@ const navItems = [
   },
 ]
 
-/** Mock user data — replace with real auth context when ready. */
+//  Mock user data — replace with real auth context when ready.
 const currentUser = {
   name: "Nguyen Van A",
   email: "user@eldercare.ai",
