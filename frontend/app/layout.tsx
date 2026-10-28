@@ -4,13 +4,7 @@ import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/src/layout/theme-provider"
 import { cn } from "@/lib/utils"
-import Header from "@/src/layout/Header"
-import Footer from "@/src/layout/Footer"
-import AppSidebar from "@/src/layout/Sidebar"
-import {
-  SidebarInset,
-  SidebarProvider,
-} from "@/src/components/ui/sidebar"
+import AppShell from "@/src/layout/AppShell"
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -45,14 +39,7 @@ export default function RootLayout({
     >
       <body>
         <ThemeProvider>
-          <SidebarProvider>
-            <AppSidebar />
-            <SidebarInset>
-              <Header />
-              {children}
-              <Footer />
-            </SidebarInset>
-          </SidebarProvider>
+          <AppShell>{children}</AppShell>
         </ThemeProvider>
       </body>
     </html>

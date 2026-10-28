@@ -1,0 +1,33 @@
+"use client"
+
+import { usePathname } from "next/navigation"
+import Header from "@/src/layout/Header"
+import Footer from "@/src/layout/Footer"
+import AppSidebar from "@/src/layout/Sidebar"
+import {
+  SidebarInset,
+  SidebarProvider,
+} from "@/src/components/ui/sidebar"
+
+// Routes that should render without the sidebar/header shell.
+const AUTH_PATH_PREFIX = "/auth"
+
+export default function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
+  const isAuthPage = pathname.startsWith(AUTH_PATH_PREFIX)
+
+  if (isAuthPage) {
+    return <>{children}</>
+  }
+
+  return (
+    <SidebarProvider>
+      <AppSidebar />
+      <SidebarInset>
+        <Header />
+        {children}
+        <Footer />
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
