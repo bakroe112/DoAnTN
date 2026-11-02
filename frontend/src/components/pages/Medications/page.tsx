@@ -1,12 +1,13 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import {
+import type {
   Medication,
   MedicationLog,
   MedicationStatus,
-  medicationService,
-} from "@/lib/mock-medication-data"
+  CreateMedicationPayload,
+} from "@/lib/types/medication"
+import { medicationService } from "@/lib/services/medication"
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
 import { Skeleton } from "@/src/components/ui/skeleton"
@@ -32,22 +33,16 @@ export default function MedicationsPage() {
 
   // Form state
   const [formOpen, setFormOpen] = useState(false)
-  const [editingMedication, setEditingMedication] = useState<Medication | null>(
-    null
-  )
+  const [editingMedication, setEditingMedication] = useState<Medication | null>(null)
 
   // Delete state
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
-  const [deletingMedication, setDeletingMedication] = useState<Medication | null>(
-    null
-  )
+  const [deletingMedication, setDeletingMedication] = useState<Medication | null>(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
 
   // Status update state
   const [statusDialogOpen, setStatusDialogOpen] = useState(false)
-  const [updatingMedication, setUpdatingMedication] = useState<Medication | null>(
-    null
-  )
+  const [updatingMedication, setUpdatingMedication] = useState<Medication | null>(null)
   const [statusLoading, setStatusLoading] = useState(false)
 
   useEffect(() => {
@@ -80,13 +75,11 @@ export default function MedicationsPage() {
     setFormOpen(true)
   }
 
-  const handleFormSubmit = async (
-    data: Omit<Medication, "id" | "createdAt" | "updatedAt">
-  ) => {
+  const handleFormSubmit = async (payload: CreateMedicationPayload) => {
     if (editingMedication) {
-      await medicationService.updateMedication(editingMedication.id, data)
+      await medicationService.updateMedication(editingMedication.id, payload)
     } else {
-      await medicationService.createMedication(data)
+      await medicationService.createMedication(payload)
     }
     await loadData()
   }
@@ -115,7 +108,7 @@ export default function MedicationsPage() {
     }
   }
 
-  const handleStatusUpdateClick = (id: string, status: MedicationStatus) => {
+  const handleStatusUpdateClick = (id: string, _status: MedicationStatus) => {
     const medication = medications.find((m) => m.id === id)
     if (medication) {
       setUpdatingMedication(medication)
@@ -133,12 +126,12 @@ export default function MedicationsPage() {
     try {
       await medicationService.updateMedicationStatus(updatingMedication.id, status)
 
-      // Create log entry
+      // Ghi log lịch sử uống thuốc
       await medicationService.createLog({
-        medicationId: updatingMedication.id,
-        medicationName: updatingMedication.name,
-        scheduledTime: new Date().toISOString(),
-        actualTime: status === "TAKEN" ? new Date().toISOString() : undefined,
+        medication_id: updatingMedication.id,
+        medication_name: updatingMedication.name,
+        scheduled_time: new Date().toISOString(),
+        actual_time: status === "TAKEN" ? new Date().toISOString() : undefined,
         status,
         notes,
       })
@@ -168,10 +161,12 @@ export default function MedicationsPage() {
               Theo dõi và quản lý thuốc cho người cao tuổi
             </p>
           </div>
-          <Button onClick={handleAddClick}>
-            <HugeiconsIcon icon={Add01Icon} />
-            Thêm thuốc
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button onClick={handleAddClick}>
+              <HugeiconsIcon icon={Add01Icon} />
+              Thêm thuốc
+            </Button>
+          </div>
         </div>
 
         {/* Tabs */}

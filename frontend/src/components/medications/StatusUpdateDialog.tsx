@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { MedicationStatus } from "@/lib/mock-medication-data"
+import type { MedicationStatus } from "@/lib/types/medication"
 import {
   Dialog,
   DialogContent,

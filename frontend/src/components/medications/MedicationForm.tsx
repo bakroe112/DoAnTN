@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Medication, MedicationSchedule, MedicationStatus } from "@/lib/mock-medication-data"
+import type { Medication, MedicationSchedule, MedicationStatus, CreateMedicationPayload } from "@/lib/types/medication"
 import {
   Dialog,
   DialogContent,
@@ -22,8 +22,11 @@ interface MedicationFormProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   medication?: Medication | null
-  onSubmit: (data: Omit<Medication, "id" | "createdAt" | "updatedAt">) => Promise<void>
+  onSubmit: (data: CreateMedicationPayload) => Promise<void>
 }
+
+// Schedule tạm trong form — không cần medication_id, dùng tempId để key React
+type FormSchedule = { tempId: string; time: string; days: string[] }
 
 const allDays = [
   { id: "monday", label: "Thứ 2" },
@@ -49,7 +52,7 @@ export function MedicationForm({
     dosage: string
     instructions: string
     status: MedicationStatus
-    schedules: MedicationSchedule[]
+    schedules: FormSchedule[]
   }>({
     name: "",
     dosage: "",
@@ -57,7 +60,7 @@ export function MedicationForm({
     status: "PENDING",
     schedules: [
       {
-        id: `temp-${Date.now()}`,
+        tempId: `temp-${Date.now()}`,
         time: "08:00",
         days: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
       },
@@ -71,7 +74,11 @@ export function MedicationForm({
         dosage: medication.dosage,
         instructions: medication.instructions,
         status: medication.status,
-        schedules: medication.schedules,
+        schedules: medication.schedules.map((s) => ({
+          tempId: s.id,
+          time: s.time,
+          days: s.days,
+        })),
       })
     } else {
       setFormData({
@@ -81,7 +88,7 @@ export function MedicationForm({
         status: "PENDING",
         schedules: [
           {
-            id: `temp-${Date.now()}`,
+            tempId: `temp-${Date.now()}`,
             time: "08:00",
             days: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
           },
@@ -132,7 +139,14 @@ export function MedicationForm({
 
     setLoading(true)
     try {
-      await onSubmit(formData)
+      const payload: CreateMedicationPayload = {
+        name: formData.name,
+        dosage: formData.dosage,
+        instructions: formData.instructions,
+        status: formData.status,
+        schedules: formData.schedules.map(({ time, days }) => ({ time, days })),
+      }
+      await onSubmit(payload)
       onOpenChange(false)
     } catch (error) {
       console.error("Failed to submit medication:", error)
@@ -147,7 +161,7 @@ export function MedicationForm({
       schedules: [
         ...formData.schedules,
         {
-          id: `temp-${Date.now()}`,
+          tempId: `temp-${Date.now()}`,
           time: "08:00",
           days: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
         },
@@ -267,7 +281,7 @@ export function MedicationForm({
             <div className="space-y-3">
               {formData.schedules.map((schedule, index) => (
                 <div
-                  key={schedule.id}
+                  key={schedule.tempId}
                   className="border border-border rounded-2xl p-4 space-y-3"
                 >
                   <div className="flex items-center justify-between">
@@ -310,12 +324,12 @@ export function MedicationForm({
                       {allDays.map((day) => (
                         <div key={day.id} className="flex items-center space-x-2">
                           <Checkbox
-                            id={`${schedule.id}-${day.id}`}
+                            id={`${schedule.tempId}-${day.id}`}
                             checked={schedule.days.includes(day.id)}
                             onCheckedChange={() => toggleDay(index, day.id)}
                           />
                           <Label
-                            htmlFor={`${schedule.id}-${day.id}`}
+                            htmlFor={`${schedule.tempId}-${day.id}`}
                             className="text-sm font-normal cursor-pointer"
                           >
                             {day.label}

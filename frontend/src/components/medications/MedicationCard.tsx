@@ -1,6 +1,6 @@
 "use client"
 
-import { Medication, MedicationStatus } from "@/lib/mock-medication-data"
+import type { Medication, MedicationStatus } from "@/lib/types/medication"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/src/components/ui/card"
 import { Badge } from "@/src/components/ui/badge"
 import { Button } from "@/src/components/ui/button"

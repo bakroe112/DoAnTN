@@ -1,6 +1,6 @@
 "use client"
 
-import { MedicationLog, MedicationStatus } from "@/lib/mock-medication-data"
+import type { MedicationLog, MedicationStatus } from "@/lib/types/medication"
 import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card"
 import { Badge } from "@/src/components/ui/badge"
 import { HugeiconsIcon } from "@hugeicons/react"
@@ -58,8 +58,8 @@ export function MedicationLogView({ logs }: MedicationLogViewProps) {
   return (
     <div className="space-y-3">
       {logs.map((log) => {
-        const scheduled = formatDateTime(log.scheduledTime)
-        const actual = log.actualTime ? formatDateTime(log.actualTime) : null
+        const scheduled = formatDateTime(log.scheduled_time)
+        const actual = log.actual_time ? formatDateTime(log.actual_time) : null
         const statusInfo = statusConfig[log.status]
 
         return (
@@ -67,7 +67,7 @@ export function MedicationLogView({ logs }: MedicationLogViewProps) {
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between gap-2">
                 <CardTitle className="text-base font-medium">
-                  {log.medicationName}
+                  {log.medication_name}
                 </CardTitle>
                 <Badge variant={statusInfo.variant} className="shrink-0">
                   {statusInfo.label}

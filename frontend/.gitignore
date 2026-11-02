@@ -40,3 +40,7 @@ next-env.d.ts
 
 # google cloud service
 cloud_API_Service.json
+
+/supabase/.temp
+
+*.sql
