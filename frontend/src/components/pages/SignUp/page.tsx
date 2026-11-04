@@ -16,12 +16,14 @@ import {
   ViewOffIcon,
   UserAdd01Icon,
   Tick02Icon,
+  UserSquareIcon,
 } from "@hugeicons/core-free-icons"
 
 export default function SignUpContainerPage() {
   const router = useRouter()
   const supabase = createClient()
 
+  const [fullName, setFullName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
@@ -53,6 +55,11 @@ export default function SignUpContainerPage() {
       return
     }
 
+    if (!fullName.trim()) {
+      setError("Vui lòng nhập họ tên.")
+      return
+    }
+
     setLoading(true)
 
     try {
@@ -61,6 +68,9 @@ export default function SignUpContainerPage() {
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/callback`,
+          data: {
+            full_name: fullName.trim(),
+          },
         },
       })
 
@@ -126,6 +136,28 @@ export default function SignUpContainerPage() {
         {/* Card */}
         <div className="rounded-2xl border border-border bg-card p-8 shadow-sm">
           <form onSubmit={handleSignUp} className="flex flex-col gap-5">
+            {/* Full name */}
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="full-name">Họ tên</Label>
+              <div className="relative">
+                <HugeiconsIcon
+                  icon={UserSquareIcon}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"
+                />
+                <Input
+                  id="full-name"
+                  type="text"
+                  placeholder="Nguyễn Văn A"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="pl-9"
+                  required
+                  autoComplete="name"
+                  disabled={loading}
+                />
+              </div>
+            </div>
+
             {/* Email */}
             <div className="flex flex-col gap-2">
               <Label htmlFor="email">Email</Label>

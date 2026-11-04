@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { createClient } from "@/lib/supabase/browser"
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
@@ -19,6 +19,7 @@ import {
 
 export default function SignInContainerPage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const supabase = createClient()
 
   const [email, setEmail] = useState("")
@@ -43,7 +44,8 @@ export default function SignInContainerPage() {
         return
       }
 
-      router.push("/")
+      const redirectTo = searchParams.get("redirect") ?? "/"
+      router.push(redirectTo)
       router.refresh()
     } catch {
       setError("Đã xảy ra lỗi. Vui lòng thử lại.")

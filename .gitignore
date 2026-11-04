@@ -2,5 +2,7 @@
 .vscode/
 gitcommit-example.md
 
-/supabase/
+/supabase/*
 /scripts/
+
+*.sql

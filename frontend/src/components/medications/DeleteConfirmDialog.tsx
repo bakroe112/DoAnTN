@@ -18,6 +18,7 @@ interface DeleteConfirmDialogProps {
   onConfirm: () => void
   loading: boolean
   medicationName?: string
+  error?: string | null
 }
 
 export function DeleteConfirmDialog({
@@ -26,6 +27,7 @@ export function DeleteConfirmDialog({
   onConfirm,
   loading,
   medicationName,
+  error,
 }: DeleteConfirmDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -44,13 +46,18 @@ export function DeleteConfirmDialog({
             Bạn có chắc chắn muốn xóa thuốc{" "}
             {medicationName && (
               <span className="font-medium text-foreground">
-                "{medicationName}"
+                &quot;{medicationName}&quot;
               </span>
             )}{" "}
             không? Hành động này không thể hoàn tác.
           </DialogDescription>
         </DialogHeader>
 
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
         <DialogFooter>
           <Button
             type="button"

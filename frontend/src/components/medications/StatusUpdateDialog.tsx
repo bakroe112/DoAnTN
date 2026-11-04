@@ -29,6 +29,7 @@ interface StatusUpdateDialogProps {
   loading: boolean
   medicationName?: string
   currentStatus?: MedicationStatus
+  error?: string | null
 }
 
 const statusOptions: { value: MedicationStatus; label: string }[] = [
@@ -45,16 +46,18 @@ export function StatusUpdateDialog({
   loading,
   medicationName,
   currentStatus = "PENDING",
+  error,
 }: StatusUpdateDialogProps) {
   const [status, setStatus] = useState<MedicationStatus>(currentStatus)
   const [notes, setNotes] = useState("")
 
   const handleConfirm = () => {
     onConfirm(status, notes.trim() || undefined)
-    setNotes("")
   }
 
-  const selectedLabel = statusOptions.find((opt) => opt.value === status)?.label || "Chọn trạng thái"
+  const selectedLabel =
+    statusOptions.find((opt) => opt.value === status)?.label ||
+    "Chọn trạng thái"
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -65,7 +68,7 @@ export function StatusUpdateDialog({
             Cập nhật trạng thái uống thuốc{" "}
             {medicationName && (
               <span className="font-medium text-foreground">
-                "{medicationName}"
+                &quot;{medicationName}&quot;
               </span>
             )}
           </DialogDescription>
@@ -84,7 +87,10 @@ export function StatusUpdateDialog({
                 }
               >
                 {selectedLabel}
-                <HugeiconsIcon icon={ArrowDown01Icon} className="h-4 w-4 opacity-50" />
+                <HugeiconsIcon
+                  icon={ArrowDown01Icon}
+                  className="h-4 w-4 opacity-50"
+                />
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-full">
                 {statusOptions.map((option) => (
@@ -111,6 +117,11 @@ export function StatusUpdateDialog({
           </div>
         </div>
 
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
         <DialogFooter>
           <Button
             type="button"

@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import SignInContainerPage from "@/src/components/pages/SignIn/page"
 import type { Metadata } from "next"
 
@@ -11,5 +12,9 @@ export const metadata: Metadata = {
 }
 
 export default function SignInPage() {
-  return <SignInContainerPage />
+  return (
+    <Suspense>
+      <SignInContainerPage />
+    </Suspense>
+  )
 }

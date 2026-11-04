@@ -1,14 +1,25 @@
 "use client"
 
 import type { Medication, MedicationStatus } from "@/lib/types/medication"
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/src/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/src/components/ui/card"
 import { Badge } from "@/src/components/ui/badge"
 import { Button } from "@/src/components/ui/button"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { PencilEdit02Icon, Delete02Icon, ClockIcon } from "@hugeicons/core-free-icons"
+import {
+  PencilEdit02Icon,
+  Delete02Icon,
+  ClockIcon,
+} from "@hugeicons/core-free-icons"
 
 interface MedicationCardProps {
   medication: Medication
+  canManage?: boolean
   onEdit: (medication: Medication) => void
   onDelete: (id: string) => void
   onStatusUpdate: (id: string, status: MedicationStatus) => void
@@ -39,16 +50,17 @@ export function MedicationCard({
   onEdit,
   onDelete,
   onStatusUpdate,
+  canManage = true,
 }: MedicationCardProps) {
   const statusInfo = statusConfig[medication.status]
 
   return (
-    <Card className="hover:shadow-md transition-shadow">
+    <Card className="transition-shadow hover:shadow-md">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1">
             <CardTitle className="text-lg">{medication.name}</CardTitle>
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="mt-1 text-sm text-muted-foreground">
               {medication.dosage}
             </p>
           </div>
@@ -63,12 +75,12 @@ export function MedicationCard({
         </div>
 
         <div>
-          <p className="text-sm text-muted-foreground mb-2">Lịch uống:</p>
+          <p className="mb-2 text-sm text-muted-foreground">Lịch uống:</p>
           <div className="space-y-2">
             {medication.schedules.map((schedule) => (
               <div
                 key={schedule.id}
-                className="flex items-center gap-2 text-sm bg-muted/30 rounded-lg p-2"
+                className="flex items-center gap-2 rounded-lg bg-muted/30 p-2 text-sm"
               >
                 <HugeiconsIcon
                   icon={ClockIcon}
@@ -80,7 +92,7 @@ export function MedicationCard({
                   {schedule.days.map((day) => (
                     <span
                       key={day}
-                      className="text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded"
+                      className="rounded bg-primary/10 px-1.5 py-0.5 text-xs text-primary"
                     >
                       {daysInVietnamese[day]}
                     </span>
@@ -93,34 +105,41 @@ export function MedicationCard({
       </CardContent>
 
       <CardFooter className="flex gap-2 pt-3">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onEdit(medication)}
-          className="flex-1"
-        >
-          <HugeiconsIcon icon={PencilEdit02Icon} />
-          Sửa
-        </Button>
-        <Button
-          variant="destructive"
-          size="sm"
-          onClick={() => onDelete(medication.id)}
-          className="flex-1"
-        >
-          <HugeiconsIcon icon={Delete02Icon} />
-          Xóa
-        </Button>
-        {medication.status === "PENDING" && (
+        {canManage && (
           <Button
-            variant="default"
+            variant="outline"
             size="sm"
-            onClick={() => onStatusUpdate(medication.id, "TAKEN")}
+            onClick={() => onEdit(medication)}
             className="flex-1"
           >
-            Đã uống
+            <HugeiconsIcon icon={PencilEdit02Icon} />
+            Sửa
           </Button>
         )}
+        {canManage && (
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => onDelete(medication.id)}
+            className="flex-1"
+          >
+            <HugeiconsIcon icon={Delete02Icon} />
+            Xóa
+          </Button>
+        )}
+        <Button
+          variant="default"
+          size="sm"
+          onClick={() =>
+            onStatusUpdate(
+              medication.id,
+              medication.status === "PENDING" ? "TAKEN" : medication.status
+            )
+          }
+          className="flex-1"
+        >
+          {medication.status === "PENDING" ? "Đã uống" : "Cập nhật trạng thái"}
+        </Button>
       </CardFooter>
     </Card>
   )

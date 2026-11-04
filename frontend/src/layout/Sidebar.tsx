@@ -49,14 +49,26 @@ import {
   UnfoldMoreIcon,
   CaduceusIcon,
   Medicine02Icon,
+  UserMultipleIcon,
+  UserGroupIcon,
 } from "@hugeicons/core-free-icons"
 
-//  Navigation items — href will be populated once pages are created.
+//  Navigation items
 const navItems = [
   {
     label: "Dashboard",
     icon: DashboardSquare01Icon,
-    href: "#",
+    href: "/",
+  },
+  {
+    label: "Elderly",
+    icon: UserMultipleIcon,
+    href: "/elderly",
+  },
+  {
+    label: "Care Group",
+    icon: UserGroupIcon,
+    href: "/care-group",
   },
   {
     label: "Chat",

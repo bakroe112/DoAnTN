@@ -22,6 +22,26 @@ export async function getAllLogs(): Promise<MedicationLog[]> {
   return (data ?? []).map(({ medications: _m, ...log }) => log as MedicationLog)
 }
 
+// Lấy logs theo elderly_id (group-based access qua medications.elderly_id)
+export async function getLogsByElderlyId(
+  elderlyId: string
+): Promise<MedicationLog[]> {
+  const supabase = getServiceClient()
+
+  const { data, error } = await supabase
+    .from("medication_logs")
+    .select(`
+      *,
+      medications!inner(elderly_id)
+    `)
+    .eq("medications.elderly_id", elderlyId)
+    .order("scheduled_time", { ascending: false })
+
+  if (error) throw error
+
+  return (data ?? []).map(({ medications: _m, ...log }) => log as MedicationLog)
+}
+
 // Lấy logs theo medication_id
 export async function getLogsByMedicationId(
   medicationId: string
