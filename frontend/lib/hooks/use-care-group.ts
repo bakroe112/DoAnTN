@@ -30,10 +30,11 @@ export function useCareGroup() {
     groups.find((group) => group.id === selectedId) ?? groups[0] ?? null
   const currentGroupId = currentGroup?.id ?? null
 
-  const switchGroup = useCallback((id: string) => {
+  const switchGroup = useCallback((id: string | null) => {
     setSelectedId(id)
     try {
-      localStorage.setItem(STORAGE_KEY, id)
+      if (id) localStorage.setItem(STORAGE_KEY, id)
+      else localStorage.removeItem(STORAGE_KEY)
     } catch {
       //  Storage is optional.
     }

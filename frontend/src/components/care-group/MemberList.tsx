@@ -7,14 +7,11 @@ import { updateMemberStatus, removeMember } from "@/lib/services/care-group"
 import { Button } from "@/src/components/ui/button"
 import { Badge } from "@/src/components/ui/badge"
 import { HugeiconsIcon } from "@hugeicons/react"
-import {
-  UserIcon,
-  PauseIcon,
-  PlayIcon,
-  Delete02Icon,
-} from "@hugeicons/core-free-icons"
+import { PauseIcon, PlayIcon, Delete02Icon } from "@hugeicons/core-free-icons"
 import { useState } from "react"
 import { errorMessage } from "@/lib/utils/error-message"
+import { MemberProfileDialog } from "./MemberProfileDialog"
+import { ProfileAvatar } from "@/src/components/account/ProfileAvatar"
 
 interface MemberListProps {
   members: CareGroupMember[]
@@ -86,59 +83,64 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
       {members.map((member) => (
         <div
           key={member.id}
-          className="flex items-center justify-between rounded-xl border border-border p-3"
+          className="flex flex-col gap-3 rounded-xl border border-border p-3 sm:flex-row sm:items-center sm:justify-between"
         >
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <HugeiconsIcon icon={UserIcon} className="size-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-medium text-foreground">
+          <div className="flex min-w-0 items-center gap-3">
+            <ProfileAvatar
+              name={member.profile?.full_name || "Chưa cập nhật"}
+              src={member.profile?.avatar_url}
+              className="size-10"
+            />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-medium break-words text-foreground">
                   {member.profile?.full_name?.trim() || "Thành viên"}
                 </span>
                 <Badge
                   variant={member.role === "owner" ? "default" : "secondary"}
                 >
-                  {member.role === "owner" ? "Chu nhom" : "Nguoi cham soc"}
+                  {member.role === "owner" ? "Chủ nhóm" : "Người chăm sóc"}
                 </Badge>
                 {member.status === "suspended" && (
-                  <Badge variant="destructive">Tam ngung</Badge>
+                  <Badge variant="destructive">Tạm ngưng</Badge>
                 )}
               </div>
               {member.relationship && (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs break-words text-muted-foreground">
                   {member.relationship}
                 </p>
               )}
             </div>
           </div>
 
-          {isOwner && member.role !== "owner" && (
-            <div className="flex gap-1">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleSuspend(member.id, member.status)}
-                disabled={busy}
-              >
-                <HugeiconsIcon
-                  icon={member.status === "active" ? PauseIcon : PlayIcon}
-                  className="size-3.5"
-                />
-                {member.status === "active" ? "Tam ngung" : "Kich hoat"}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleRemove(member.id)}
-                disabled={busy}
-                aria-label="Xóa thành viên"
-              >
-                <HugeiconsIcon icon={Delete02Icon} className="size-3.5" />
-              </Button>
-            </div>
-          )}
+          <div className="flex shrink-0 flex-wrap gap-1">
+            <MemberProfileDialog member={member} />
+            {isOwner && member.role !== "owner" && (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleSuspend(member.id, member.status)}
+                  disabled={busy}
+                >
+                  <HugeiconsIcon
+                    icon={member.status === "active" ? PauseIcon : PlayIcon}
+                    className="size-3.5"
+                  />
+                  {member.status === "active" ? "Tạm ngưng" : "Kích hoạt"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleRemove(member.id)}
+                  disabled={busy}
+                  aria-label="Xóa thành viên"
+                >
+                  <HugeiconsIcon icon={Delete02Icon} className="size-3.5" />
+                </Button>
+              </>
+            )}
+          </div>
         </div>
       ))}
     </div>

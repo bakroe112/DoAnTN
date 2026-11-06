@@ -1,0 +1,98 @@
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import { validateAvatar } from "@/lib/utils/profile-avatar"
+import { errorMessage } from "@/lib/utils/error-message"
+import { ProfileAvatar } from "./ProfileAvatar"
+import { Button } from "@/src/components/ui/button"
+
+export function useAvatarSelection() {
+  const [selection, setSelection] = useState<{
+    file: File
+    preview: string
+  } | null>(null)
+  useEffect(
+    () => () => {
+      if (selection) URL.revokeObjectURL(selection.preview)
+    },
+    [selection]
+  )
+  function select(file: File | null) {
+    if (file) validateAvatar(file)
+    setSelection(file ? { file, preview: URL.createObjectURL(file) } : null)
+  }
+  return { file: selection?.file, preview: selection?.preview, select }
+}
+
+export function AvatarPicker({
+  name,
+  src,
+  disabled,
+  selected,
+  onSelect,
+  onError,
+}: {
+  name: string
+  src: string
+  disabled: boolean
+  selected: boolean
+  onSelect: (file: File | null) => void
+  onError: (message: string) => void
+}) {
+  const input = useRef<HTMLInputElement>(null)
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <ProfileAvatar name={name} src={src} className="size-20" />
+      <div className="space-y-2">
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={disabled}
+            onClick={() => input.current?.click()}
+          >
+            {src ? "Đổi ảnh đại diện" : "Thêm ảnh đại diện"}
+          </Button>
+          {selected && (
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={disabled}
+              onClick={() => onSelect(null)}
+            >
+              Hủy chọn ảnh
+            </Button>
+          )}
+        </div>
+        <input
+          ref={input}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="hidden"
+          aria-label="Chọn ảnh đại diện"
+          disabled={disabled}
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            event.target.value = ""
+            if (!file) return
+            try {
+              onSelect(file)
+            } catch (error) {
+              onError(
+                errorMessage(error, "Không thể chọn ảnh. Vui lòng thử lại.")
+              )
+            }
+          }}
+        />
+        <p className="text-xs text-muted-foreground">
+          JPG, PNG hoặc WebP, tối đa 5 MB.
+        </p>
+        {selected && (
+          <p role="status" className="text-xs text-muted-foreground">
+            Nhấn Lưu thay đổi để cập nhật ảnh.
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}

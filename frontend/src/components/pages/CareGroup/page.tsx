@@ -5,6 +5,7 @@ import { useCareGroupDetails } from "@/lib/hooks/use-care-group-details"
 import { useCurrentUser } from "@/lib/hooks/use-current-user"
 import { MemberList } from "@/src/components/care-group/MemberList"
 import { InviteSection } from "@/src/components/care-group/InviteSection"
+import { DeleteGroupDialog } from "@/src/components/care-group/DeleteGroupDialog"
 import {
   GroupLoading,
   GroupSelector,
@@ -45,12 +46,31 @@ export default function CareGroupContainerPage() {
         value={group.currentGroupId}
         onChange={group.switchGroup}
       />
-      <Card className="p-4">
-        <h2 className="text-lg font-semibold">{group.currentGroup.name}</h2>
-        <p className="text-sm text-muted-foreground">
-          Tạo ngày:{" "}
-          {new Date(group.currentGroup.created_at).toLocaleDateString("vi-VN")}
-        </p>
+      <Card className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold break-words">
+            {group.currentGroup.name}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Tạo ngày:{" "}
+            {new Date(group.currentGroup.created_at).toLocaleDateString(
+              "vi-VN"
+            )}
+          </p>
+        </div>
+        {isOwner && (
+          <DeleteGroupDialog
+            key={group.currentGroup.id}
+            group={group.currentGroup}
+            onDeleted={() => {
+              const next = group.groups.find(
+                (item) => item.id !== group.currentGroupId
+              )
+              group.switchGroup(next?.id ?? null)
+              group.refresh()
+            }}
+          />
+        )}
       </Card>
       <section className="space-y-3">
         <h2 className="font-medium">Thành viên</h2>

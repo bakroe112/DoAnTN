@@ -78,55 +78,18 @@ export async function updateCareGroup(
 export async function deleteCareGroup(id: string): Promise<boolean> {
   const supabase = getServiceClient()
 
-  const { error } = await supabase.from("care_groups").delete().eq("id", id)
+  const { count, error } = await supabase
+    .from("care_groups")
+    .delete({ count: "exact" })
+    .eq("id", id)
 
   if (error) throw error
+  if (count !== 1) {
+    throw new Error("Nhóm không còn tồn tại hoặc bạn không có quyền xóa nhóm")
+  }
   return true
 }
 
-//  Lay profile cua user hien tai
-export async function getMyProfile() {
-  const supabase = getServiceClient()
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return null
-
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single()
-
-  if (error) {
-    if (error.code === "PGRST116") return null
-    throw error
-  }
-
-  return data
-}
-
-//  Cap nhat profile cua user hien tai
-export async function updateMyProfile(payload: {
-  full_name?: string
-  phone?: string
-  avatar_url?: string
-}) {
-  const supabase = getServiceClient()
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) throw new Error("Chua dang nhap")
-
-  const { data, error } = await supabase
-    .from("profiles")
-    .update(payload)
-    .eq("id", user.id)
-    .select()
-    .single()
-
-  if (error) throw error
-  return data
-}
+//  Preserve existing direct imports while profile services live separately.
+export { getMyProfile, updateMyProfile } from "./profiles"
+export type { UpdateMyProfilePayload } from "./profiles"
