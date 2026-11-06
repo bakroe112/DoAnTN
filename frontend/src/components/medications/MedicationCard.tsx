@@ -1,6 +1,6 @@
 "use client"
 
-import type { Medication, MedicationStatus } from "@/lib/types/medication"
+import type { Medication, ScheduledDose } from "@/lib/types/medication"
 import {
   Card,
   CardContent,
@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/src/components/ui/card"
-import { Badge } from "@/src/components/ui/badge"
+import { TodayMedicationDoses } from "./TodayMedicationDoses"
 import { Button } from "@/src/components/ui/button"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
@@ -19,20 +19,12 @@ import {
 
 interface MedicationCardProps {
   medication: Medication
+  doses: ScheduledDose[]
+  now: Date
   canManage?: boolean
   onEdit: (medication: Medication) => void
   onDelete: (id: string) => void
-  onStatusUpdate: (id: string, status: MedicationStatus) => void
-}
-
-const statusConfig: Record<
-  MedicationStatus,
-  { variant: "success" | "pending" | "warning" | "destructive"; label: string }
-> = {
-  TAKEN: { variant: "success", label: "Đã uống" },
-  PENDING: { variant: "pending", label: "Chờ uống" },
-  SKIPPED: { variant: "warning", label: "Đã bỏ qua" },
-  MISSED: { variant: "destructive", label: "Đã bỏ lỡ" },
+  onRecord: (dose: ScheduledDose) => void
 }
 
 const daysInVietnamese: Record<string, string> = {
@@ -47,13 +39,13 @@ const daysInVietnamese: Record<string, string> = {
 
 export function MedicationCard({
   medication,
+  doses,
+  now,
   onEdit,
   onDelete,
-  onStatusUpdate,
+  onRecord,
   canManage = true,
 }: MedicationCardProps) {
-  const statusInfo = statusConfig[medication.status]
-
   return (
     <Card className="transition-shadow hover:shadow-md">
       <CardHeader className="pb-3">
@@ -64,7 +56,6 @@ export function MedicationCard({
               {medication.dosage}
             </p>
           </div>
-          <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
         </div>
       </CardHeader>
 
@@ -102,6 +93,7 @@ export function MedicationCard({
             ))}
           </div>
         </div>
+        <TodayMedicationDoses doses={doses} now={now} onRecord={onRecord} />
       </CardContent>
 
       <CardFooter className="flex gap-2 pt-3">
@@ -127,19 +119,6 @@ export function MedicationCard({
             Xóa
           </Button>
         )}
-        <Button
-          variant="default"
-          size="sm"
-          onClick={() =>
-            onStatusUpdate(
-              medication.id,
-              medication.status === "PENDING" ? "TAKEN" : medication.status
-            )
-          }
-          className="flex-1"
-        >
-          {medication.status === "PENDING" ? "Đã uống" : "Cập nhật trạng thái"}
-        </Button>
       </CardFooter>
     </Card>
   )

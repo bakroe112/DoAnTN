@@ -1,18 +1,22 @@
 import { useState } from "react"
-import type { Medication } from "@/lib/types/medication"
+import type { Medication, ScheduledDose } from "@/lib/types/medication"
 import { Input } from "@/src/components/ui/input"
 import { MedicationCard } from "./MedicationCard"
 
 interface Props {
   medications: Medication[]
+  doses: ScheduledDose[]
+  now: Date
   canManage: boolean
   onEdit: (medication: Medication) => void
   onDelete: (medication: Medication) => void
-  onRecord: (medication: Medication) => void
+  onRecord: (dose: ScheduledDose) => void
 }
 
 export function MedicationList({
   medications,
+  doses,
+  now,
   canManage,
   onEdit,
   onDelete,
@@ -37,10 +41,14 @@ export function MedicationList({
             <MedicationCard
               key={medication.id}
               medication={medication}
+              doses={doses.filter(
+                (dose) => dose.medication_id === medication.id
+              )}
+              now={now}
               canManage={canManage}
               onEdit={onEdit}
               onDelete={() => onDelete(medication)}
-              onStatusUpdate={() => onRecord(medication)}
+              onRecord={onRecord}
             />
           ))}
         </div>

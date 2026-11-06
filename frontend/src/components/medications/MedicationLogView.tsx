@@ -1,8 +1,14 @@
 "use client"
 
-import type { MedicationLog, MedicationStatus } from "@/lib/types/medication"
-import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card"
-import { Badge } from "@/src/components/ui/badge"
+import type { MedicationLog } from "@/lib/types/medication"
+import { formatMedicationDateTime } from "@/lib/medication-doses"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/src/components/ui/card"
+import { MedicationStatusBadge } from "./MedicationStatusBadge"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { ClockIcon, CalendarIcon } from "@hugeicons/core-free-icons"
 
@@ -10,44 +16,18 @@ interface MedicationLogViewProps {
   logs: MedicationLog[]
 }
 
-const statusConfig: Record<
-  MedicationStatus,
-  { variant: "success" | "pending" | "warning" | "destructive"; label: string }
-> = {
-  TAKEN: { variant: "success", label: "Đã uống" },
-  PENDING: { variant: "pending", label: "Chờ uống" },
-  SKIPPED: { variant: "warning", label: "Đã bỏ qua" },
-  MISSED: { variant: "destructive", label: "Đã bỏ lỡ" },
-}
-
 export function MedicationLogView({ logs }: MedicationLogViewProps) {
-  const formatDateTime = (isoString: string) => {
-    const date = new Date(isoString)
-    return {
-      date: date.toLocaleDateString("vi-VN", {
-        weekday: "short",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      }),
-      time: date.toLocaleTimeString("vi-VN", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    }
-  }
-
   if (logs.length === 0) {
     return (
       <Card>
         <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-          <div className="rounded-full bg-muted p-3 mb-4">
+          <div className="mb-4 rounded-full bg-muted p-3">
             <HugeiconsIcon
               icon={CalendarIcon}
               className="h-6 w-6 text-muted-foreground"
             />
           </div>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-sm text-muted-foreground">
             Chưa có lịch sử uống thuốc
           </p>
         </CardContent>
@@ -58,9 +38,10 @@ export function MedicationLogView({ logs }: MedicationLogViewProps) {
   return (
     <div className="space-y-3">
       {logs.map((log) => {
-        const scheduled = formatDateTime(log.scheduled_time)
-        const actual = log.actual_time ? formatDateTime(log.actual_time) : null
-        const statusInfo = statusConfig[log.status]
+        const scheduled = formatMedicationDateTime(log.scheduled_time)
+        const actual = log.actual_time
+          ? formatMedicationDateTime(log.actual_time)
+          : null
 
         return (
           <Card key={log.id}>
@@ -69,9 +50,7 @@ export function MedicationLogView({ logs }: MedicationLogViewProps) {
                 <CardTitle className="text-base font-medium">
                   {log.medication_name}
                 </CardTitle>
-                <Badge variant={statusInfo.variant} className="shrink-0">
-                  {statusInfo.label}
-                </Badge>
+                <MedicationStatusBadge status={log.status} />
               </div>
             </CardHeader>
 
@@ -81,9 +60,10 @@ export function MedicationLogView({ logs }: MedicationLogViewProps) {
                   icon={ClockIcon}
                   className="h-4 w-4 text-muted-foreground"
                 />
-                <span className="text-muted-foreground">Lịch hẹn:</span>
                 <span>
-                  {scheduled.date} • {scheduled.time}
+                  {log.scheduled_time_verified
+                    ? `Lịch hẹn: ${scheduled.date} • ${scheduled.time}`
+                    : "Giờ hẹn chưa xác định (dữ liệu cũ)"}
                 </span>
               </div>
 
@@ -103,8 +83,8 @@ export function MedicationLogView({ logs }: MedicationLogViewProps) {
               )}
 
               {log.notes && (
-                <div className="text-sm bg-muted/30 rounded-lg p-2">
-                  <p className="text-muted-foreground mb-1">Ghi chú:</p>
+                <div className="rounded-lg bg-muted/30 p-2 text-sm">
+                  <p className="mb-1 text-muted-foreground">Ghi chú:</p>
                   <p>{log.notes}</p>
                 </div>
               )}

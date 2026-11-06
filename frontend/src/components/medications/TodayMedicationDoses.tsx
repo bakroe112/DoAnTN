@@ -1,0 +1,46 @@
+import type { ScheduledDose } from "@/lib/types/medication"
+import { isDoseOverdue } from "@/lib/medication-doses"
+import { Button } from "@/src/components/ui/button"
+import { MedicationStatusBadge } from "./MedicationStatusBadge"
+
+interface Props {
+  doses: ScheduledDose[]
+  now: Date
+  onRecord: (dose: ScheduledDose) => void
+}
+
+export function TodayMedicationDoses({ doses, now, onRecord }: Props) {
+  return (
+    <div className="space-y-2 border-t pt-3">
+      <p className="text-sm font-medium">Liều hôm nay</p>
+      {!doses.length && (
+        <p className="text-sm text-muted-foreground">
+          Hôm nay không có lịch uống
+        </p>
+      )}
+      {doses.map((dose) => (
+        <div
+          key={dose.scheduled_time}
+          className="space-y-2 rounded-lg bg-muted/30 p-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-medium">{dose.time}</span>
+            <MedicationStatusBadge status={dose.status} />
+          </div>
+          {isDoseOverdue(dose, now) && (
+            <p className="text-xs text-risk-medium">Quá giờ, chưa xác nhận</p>
+          )}
+          <Button
+            size="sm"
+            variant={dose.status === "PENDING" ? "default" : "outline"}
+            className="w-full"
+            onClick={() => onRecord(dose)}
+            aria-label={`Ghi nhận ${dose.medication_name} lúc ${dose.time}`}
+          >
+            {dose.status === "PENDING" ? "Đã uống" : "Cập nhật trạng thái"}
+          </Button>
+        </div>
+      ))}
+    </div>
+  )
+}

@@ -1,11 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { Medication, MedicationLog } from "@/lib/types/medication"
 import { medicationService } from "@/lib/services/medication"
+import {
+  buildScheduledDoses,
+  subscribeMedicationClock,
+} from "@/lib/medication-doses"
 
 export function useElderlyMedications(elderlyId: string) {
   const [medications, setMedications] = useState<Medication[]>([])
   const [logs, setLogs] = useState<MedicationLog[]>([])
   const [loading, setLoading] = useState(true)
+  const [now, setNow] = useState(() => new Date())
   const [error, setError] = useState<string | null>(null)
   const mounted = useRef(false)
   const requestId = useRef(0)
@@ -21,6 +26,8 @@ export function useElderlyMedications(elderlyId: string) {
         if (isCurrent()) {
           setMedications(meds)
           setLogs(history)
+          setError(null)
+          setNow(new Date())
         }
       })
       .catch(() => {
@@ -40,8 +47,10 @@ export function useElderlyMedications(elderlyId: string) {
   useEffect(() => {
     mounted.current = true
     void fetchData()
+    const stopClock = subscribeMedicationClock(setNow, () => void fetchData())
     return () => {
       mounted.current = false
+      stopClock()
     }
   }, [fetchData])
 
@@ -51,5 +60,9 @@ export function useElderlyMedications(elderlyId: string) {
     await fetchData()
   }, [fetchData])
 
-  return { medications, logs, loading, error, reload }
+  const doses = useMemo(
+    () => buildScheduledDoses(medications, logs, now, elderlyId),
+    [medications, logs, now, elderlyId]
+  )
+  return { medications, logs, doses, now, loading, error, reload }
 }

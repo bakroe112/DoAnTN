@@ -32,7 +32,6 @@ export function useMedicationForm(
     name: medication?.name ?? "",
     dosage: medication?.dosage ?? "",
     instructions: medication?.instructions ?? "",
-    status: medication?.status ?? "PENDING",
     elderly_id:
       medication?.elderly_id ??
       selectedElderlyId ??

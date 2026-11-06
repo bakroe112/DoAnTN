@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import type { MedicationStatus } from "@/lib/types/medication"
+import { formatMedicationDateTime } from "@/lib/medication-doses"
 import {
   Dialog,
   DialogContent,
@@ -29,6 +30,9 @@ interface StatusUpdateDialogProps {
   loading: boolean
   medicationName?: string
   currentStatus?: MedicationStatus
+  scheduledTime: string
+  initialNotes?: string | null
+  onReload: () => void
   error?: string | null
 }
 
@@ -46,10 +50,14 @@ export function StatusUpdateDialog({
   loading,
   medicationName,
   currentStatus = "PENDING",
+  scheduledTime,
+  initialNotes,
+  onReload,
   error,
 }: StatusUpdateDialogProps) {
   const [status, setStatus] = useState<MedicationStatus>(currentStatus)
-  const [notes, setNotes] = useState("")
+  const [notes, setNotes] = useState(initialNotes ?? "")
+  const scheduled = formatMedicationDateTime(scheduledTime)
 
   const handleConfirm = () => {
     onConfirm(status, notes.trim() || undefined)
@@ -74,7 +82,10 @@ export function StatusUpdateDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <fieldset disabled={loading} className="space-y-4">
+          <p className="text-sm">
+            Lịch hẹn: {scheduled.date} • {scheduled.time}
+          </p>
           <div className="space-y-2">
             <Label htmlFor="status">Trạng thái</Label>
             <DropdownMenu>
@@ -115,7 +126,7 @@ export function StatusUpdateDialog({
               rows={3}
             />
           </div>
-        </div>
+        </fieldset>
 
         {error && (
           <p role="alert" className="text-sm text-destructive">
@@ -123,6 +134,11 @@ export function StatusUpdateDialog({
           </p>
         )}
         <DialogFooter>
+          {error && (
+            <Button variant="outline" onClick={onReload} disabled={loading}>
+              Tải lại lịch
+            </Button>
+          )}
           <Button
             type="button"
             variant="outline"

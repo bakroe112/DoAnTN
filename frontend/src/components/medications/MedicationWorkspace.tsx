@@ -4,7 +4,7 @@ import { useState } from "react"
 import type {
   CreateMedicationPayload,
   Medication,
-  MedicationStatus,
+  ScheduledDose,
 } from "@/lib/types/medication"
 import type { ElderlyProfile } from "@/lib/types/care-group"
 import { medicationService } from "@/lib/services/medication"
@@ -14,7 +14,7 @@ import { MedicationList } from "./MedicationList"
 import { MedicationForm } from "./MedicationForm"
 import { MedicationLogView } from "./MedicationLogView"
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog"
-import { StatusUpdateDialog } from "./StatusUpdateDialog"
+import { DoseRecordDialog } from "./DoseRecordDialog"
 import { useElderlyMedications } from "./use-elderly-medications"
 
 interface Props {
@@ -30,13 +30,13 @@ export function MedicationWorkspace({
   canManage,
   onSelect,
 }: Props) {
-  const { medications, logs, loading, error, reload } =
+  const { medications, logs, doses, now, loading, error, reload } =
     useElderlyMedications(elderlyId)
   const [tab, setTab] = useState<"list" | "logs">("list")
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Medication | null>(null)
   const [deleting, setDeleting] = useState<Medication | null>(null)
-  const [updating, setUpdating] = useState<Medication | null>(null)
+  const [updating, setUpdating] = useState<ScheduledDose | null>(null)
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const selectedName = profiles.find((p) => p.id === elderlyId)?.full_name
@@ -62,21 +62,6 @@ export function MedicationWorkspace({
       setActionError(
         "Không thể xóa thuốc. Vui lòng kiểm tra quyền truy cập và thử lại."
       )
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function record(status: MedicationStatus, notes?: string) {
-    if (!updating || busy) return
-    setBusy(true)
-    setActionError(null)
-    try {
-      await medicationService.recordMedicationIntake(updating.id, status, notes)
-      setUpdating(null)
-      await reload()
-    } catch {
-      setActionError("Không thể ghi nhận việc uống thuốc. Vui lòng thử lại.")
     } finally {
       setBusy(false)
     }
@@ -148,10 +133,24 @@ export function MedicationWorkspace({
           <MedicationLogView logs={logs} />
         </div>
       ) : (
-        <MedicationList medications={medications} canManage={canManage}
-          onEdit={(med) => { setEditing(med); setFormOpen(true) }}
-          onDelete={(med) => { setActionError(null); setDeleting(med) }}
-          onRecord={(med) => { setActionError(null); setUpdating(med) }} />
+        <MedicationList
+          medications={medications}
+          doses={doses}
+          now={now}
+          canManage={canManage}
+          onEdit={(med) => {
+            setEditing(med)
+            setFormOpen(true)
+          }}
+          onDelete={(med) => {
+            setActionError(null)
+            setDeleting(med)
+          }}
+          onRecord={(dose) => {
+            setActionError(null)
+            setUpdating(dose)
+          }}
+        />
       )}
       {canManage && (
         <MedicationForm
@@ -177,22 +176,12 @@ export function MedicationWorkspace({
         error={actionError}
       />
       {updating && (
-        <StatusUpdateDialog
-          key={updating.id}
-          open
-          onOpenChange={(open) => {
-            if (!open && !busy) {
-              setUpdating(null)
-              setActionError(null)
-            }
-          }}
-          onConfirm={record}
-          loading={busy}
-          medicationName={updating.name}
-          currentStatus={
-            updating.status === "PENDING" ? "TAKEN" : updating.status
-          }
-          error={actionError}
+        <DoseRecordDialog
+          key={`${updating.medication_id}:${updating.scheduled_time}`}
+          dose={updating}
+          doses={doses}
+          onClose={() => setUpdating(null)}
+          onReload={reload}
         />
       )}
     </div>

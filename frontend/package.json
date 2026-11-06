@@ -10,6 +10,7 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
+    "test:medications": "node --experimental-strip-types --test tests/medication-doses.test.mjs tests/medication-clock.test.mjs",
     "postinstall": "node scripts/copy-vad-assets.mjs"
   },
   "dependencies": {

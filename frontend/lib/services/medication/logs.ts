@@ -10,16 +10,22 @@ export async function getAllLogs(): Promise<MedicationLog[]> {
 
   const { data, error } = await supabase
     .from("medication_logs")
-    .select(`
+    .select(
+      `
       *,
       medications!inner(user_id)
-    `)
+    `
+    )
     .order("scheduled_time", { ascending: false })
 
   if (error) throw error
 
   // Loại bỏ field join thừa trước khi return
-  return (data ?? []).map(({ medications: _m, ...log }) => log as MedicationLog)
+  return (data ?? []).map((row) => {
+    const log = { ...row }
+    delete log.medications
+    return log as MedicationLog
+  })
 }
 
 // Lấy logs theo elderly_id (group-based access qua medications.elderly_id)
@@ -30,16 +36,22 @@ export async function getLogsByElderlyId(
 
   const { data, error } = await supabase
     .from("medication_logs")
-    .select(`
+    .select(
+      `
       *,
       medications!inner(elderly_id)
-    `)
+    `
+    )
     .eq("medications.elderly_id", elderlyId)
     .order("scheduled_time", { ascending: false })
 
   if (error) throw error
 
-  return (data ?? []).map(({ medications: _m, ...log }) => log as MedicationLog)
+  return (data ?? []).map((row) => {
+    const log = { ...row }
+    delete log.medications
+    return log as MedicationLog
+  })
 }
 
 // Lấy logs theo medication_id
@@ -56,27 +68,4 @@ export async function getLogsByMedicationId(
 
   if (error) throw error
   return data ?? []
-}
-
-// Tạo log entry mới
-export async function createLog(
-  log: Omit<MedicationLog, "id">
-): Promise<MedicationLog> {
-  const supabase = getServiceClient()
-
-  const { data, error } = await supabase
-    .from("medication_logs")
-    .insert({
-      medication_id: log.medication_id,
-      medication_name: log.medication_name,
-      scheduled_time: log.scheduled_time,
-      actual_time: log.actual_time ?? null,
-      status: log.status,
-      notes: log.notes ?? null,
-    })
-    .select()
-    .single()
-
-  if (error) throw error
-  return data
 }

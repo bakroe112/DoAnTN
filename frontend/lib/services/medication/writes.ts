@@ -2,6 +2,7 @@ import type {
   CreateMedicationPayload,
   MedicationLog,
   MedicationStatus,
+  ScheduledDose,
   UpdateMedicationPayload,
 } from "@/lib/types/medication"
 import { getServiceClient } from "../client"
@@ -45,30 +46,18 @@ export async function deleteMedication(id: string): Promise<boolean> {
   return !!data
 }
 
-export async function updateMedicationStatus(
-  id: string,
-  status: MedicationStatus
-) {
-  const { error } = await getServiceClient()
-    .from("medications")
-    .update({ status })
-    .eq("id", id)
-    .select("id")
-    .single()
-  if (error) throw error
-  return getMedicationById(id)
-}
-
-//  Trạng thái và lịch sử phải cùng thành công hoặc cùng rollback.
+//  Ghi nhận đúng lần xuất hiện của lịch uống, không đổi trạng thái chung của thuốc.
 export async function recordMedicationIntake(
-  medicationId: string,
+  dose: Pick<ScheduledDose, "medication_id" | "schedule_id" | "scheduled_time">,
   status: MedicationStatus,
   notes?: string
 ): Promise<MedicationLog> {
   const { data, error } = await getServiceClient().rpc(
     "record_medication_intake",
     {
-      p_medication_id: medicationId,
+      p_medication_id: dose.medication_id,
+      p_schedule_id: dose.schedule_id,
+      p_scheduled_time: dose.scheduled_time,
       p_status: status,
       p_notes: notes ?? null,
     }

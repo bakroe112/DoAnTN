@@ -16,7 +16,6 @@ export interface Medication {
   name: string
   dosage: string
   instructions: string
-  status: MedicationStatus
   schedules: MedicationSchedule[]
   created_at: string
   updated_at: string
@@ -27,6 +26,8 @@ export interface MedicationLog {
   medication_id: string
   medication_name: string
   scheduled_time: string //  ISO datetime
+  scheduled_time_verified: boolean
+  schedule_id: string | null
   actual_time?: string | null //  ISO datetime khi đã uống
   status: MedicationStatus
   notes?: string | null
@@ -37,7 +38,6 @@ export type CreateMedicationPayload = {
   name: string
   dosage: string
   instructions: string
-  status: MedicationStatus
   schedules: Array<{ time: string; days: string[] }>
   elderly_id: string
 }
@@ -48,3 +48,15 @@ export type UpdateMedicationPayload = Partial<
     schedules: Array<{ id?: string; time: string; days: string[] }>
   }
 >
+
+export interface ScheduledDose {
+  medication_id: string
+  medication_name: string
+  dosage: string
+  instructions: string
+  scheduled_time: string
+  schedule_id: string
+  time: string
+  log: MedicationLog | null
+  status: MedicationStatus
+}
