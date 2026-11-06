@@ -17,7 +17,7 @@ function savedGroup() {
   }
 }
 
-export function useCareGroup() {
+export function useCareGroup(preferredId?: string | null) {
   const resource = useResource(
     "groups",
     getMyCareGroups,
@@ -27,7 +27,10 @@ export function useCareGroup() {
   const [selectedId, setSelectedId] = useState<string | null>(savedGroup)
   const groups = resource.data ?? []
   const currentGroup =
-    groups.find((group) => group.id === selectedId) ?? groups[0] ?? null
+    groups.find((group) => group.id === preferredId) ??
+    groups.find((group) => group.id === selectedId) ??
+    groups[0] ??
+    null
   const currentGroupId = currentGroup?.id ?? null
 
   const switchGroup = useCallback((id: string | null) => {

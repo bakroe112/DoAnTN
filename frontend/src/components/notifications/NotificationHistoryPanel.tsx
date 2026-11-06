@@ -1,0 +1,88 @@
+"use client"
+
+import { useRouter } from "next/navigation"
+import { useNotificationHistory } from "@/lib/hooks/use-notification-history"
+import { safeRedirect } from "@/lib/auth/redirect"
+import type { MedicationNotification } from "@/lib/notifications/history"
+import { Button } from "@/src/components/ui/button"
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+  SheetFooter,
+} from "@/src/components/ui/sheet"
+import { NotificationHistoryList } from "./NotificationHistoryList"
+
+export function NotificationHistoryPanel({
+  userId,
+  open,
+  onOpenChange,
+}: {
+  userId: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
+  const router = useRouter()
+  const history = useNotificationHistory(userId, open)
+  const unread = history.items.filter((item) => !item.read_at).length
+
+  async function select(item: MedicationNotification) {
+    if (!item.read_at && !(await history.markRead(item.id))) return
+    onOpenChange(false)
+    router.push(safeRedirect(item.url))
+  }
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="right"
+        className="data-[side=right]:w-full data-[side=right]:sm:max-w-md"
+      >
+        <SheetHeader className="border-b px-5 pr-14">
+          <SheetTitle>Lịch sử thông báo</SheetTitle>
+          <SheetDescription>
+            Các lần nhắc uống thuốc của bạn, mới nhất trước.
+          </SheetDescription>
+        </SheetHeader>
+        <div className="flex items-center justify-between gap-2 px-5 py-3 text-sm">
+          <span className="text-muted-foreground">
+            {history.loading
+              ? "Đang tải..."
+              : unread
+                ? `${unread} chưa đọc`
+                : "Bạn đã đọc tất cả"}
+          </span>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={!unread || history.busy || history.loading}
+            onClick={() => void history.markRead()}
+          >
+            Đánh dấu đã đọc
+          </Button>
+        </div>
+        <NotificationHistoryList
+          {...history}
+          onRetry={history.refresh}
+          onSelect={(item) => void select(item)}
+        />
+        <SheetFooter className="gap-3 border-t px-5 py-4">
+          <p className="text-xs text-muted-foreground">
+            Hiển thị tối đa 50 thông báo gần nhất.
+          </p>
+          <Button
+            variant="outline"
+            onClick={() => {
+              onOpenChange(false)
+              router.push("/account#notification-settings")
+            }}
+          >
+            Cài đặt thông báo
+          </Button>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  )
+}

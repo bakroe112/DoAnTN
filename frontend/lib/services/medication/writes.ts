@@ -7,6 +7,7 @@ import type {
 } from "@/lib/types/medication"
 import { getServiceClient } from "../client"
 import { getMedicationById } from "./medications"
+import { notifyMedicationChanged } from "@/lib/notifications/reminders"
 
 //  RPC lưu thuốc và lịch uống trong cùng một giao dịch.
 export async function createMedication(payload: CreateMedicationPayload) {
@@ -20,6 +21,7 @@ export async function createMedication(payload: CreateMedicationPayload) {
   if (error) throw error
   const medication = await getMedicationById(data as string)
   if (!medication) throw new Error("Không thể tải thuốc vừa lưu")
+  notifyMedicationChanged()
   return medication
 }
 
@@ -32,6 +34,7 @@ export async function updateMedication(
     p_payload: payload,
   })
   if (error) throw error
+  notifyMedicationChanged()
   return getMedicationById(id)
 }
 
@@ -43,6 +46,7 @@ export async function deleteMedication(id: string): Promise<boolean> {
     .select("id")
     .single()
   if (error) throw error
+  notifyMedicationChanged()
   return !!data
 }
 
@@ -63,5 +67,6 @@ export async function recordMedicationIntake(
     }
   )
   if (error) throw error
+  notifyMedicationChanged()
   return data as MedicationLog
 }

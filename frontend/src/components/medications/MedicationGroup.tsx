@@ -11,15 +11,26 @@ import { MedicationWorkspace } from "./MedicationWorkspace"
 export function MedicationGroup({
   groupId,
   canManage,
+  preferredElderlyId,
+  onSelectElderly,
 }: {
   groupId: string
   canManage: boolean
+  preferredElderlyId?: string | null
+  onSelectElderly?: (id: string) => void
 }) {
   const [profiles, setProfiles] = useState<ElderlyProfile[]>([])
   const [selectedId, setSelectedId] = useState("")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const activeId = profiles.some((p) => p.id === preferredElderlyId)
+    ? preferredElderlyId!
+    : selectedId
+  const select = (id: string) => {
+    setSelectedId(id)
+    onSelectElderly?.(id)
+  }
 
   useEffect(() => {
     let active = true
@@ -76,8 +87,8 @@ export function MedicationGroup({
         </label>
         <select
           id="medication-profile"
-          value={selectedId}
-          onChange={(e) => setSelectedId(e.target.value)}
+          value={activeId}
+          onChange={(e) => select(e.target.value)}
           className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
         >
           {profiles.map((profile) => (
@@ -88,11 +99,11 @@ export function MedicationGroup({
         </select>
       </div>
       <MedicationWorkspace
-        key={selectedId}
-        elderlyId={selectedId}
+        key={activeId}
+        elderlyId={activeId}
         profiles={profiles}
         canManage={canManage}
-        onSelect={setSelectedId}
+        onSelect={select}
       />
     </>
   )

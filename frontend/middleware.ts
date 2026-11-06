@@ -8,6 +8,7 @@ const INVITATION_PREFIX = "/invitation/"
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
+  if (pathname === "/sw.js") return NextResponse.next()
 
   //  Cho phep public routes
   if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) {

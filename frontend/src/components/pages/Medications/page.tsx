@@ -1,12 +1,16 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
+import { reminderUrl } from "@/lib/notifications/reminder-window"
 import { useCareGroup } from "@/lib/hooks/use-care-group"
 import { createClient } from "@/lib/supabase/browser"
 import { Skeleton } from "@/src/components/ui/skeleton"
 import { MedicationGroup } from "@/src/components/medications/MedicationGroup"
 
 export default function MedicationsPage() {
+  const router = useRouter()
+  const search = useSearchParams()
   const {
     groups,
     currentGroup,
@@ -15,7 +19,7 @@ export default function MedicationsPage() {
     loading,
     error,
     refresh,
-  } = useCareGroup()
+  } = useCareGroup(search.get("groupId"))
   const [userId, setUserId] = useState<string | null>(null)
   useEffect(() => {
     let active = true
@@ -46,7 +50,10 @@ export default function MedicationsPage() {
             <select
               id="medication-group"
               value={currentGroupId ?? ""}
-              onChange={(e) => switchGroup(e.target.value)}
+              onChange={(e) => {
+                switchGroup(e.target.value)
+                router.replace(reminderUrl(e.target.value))
+              }}
               className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
             >
               {groups.map((group) => (
@@ -71,6 +78,10 @@ export default function MedicationsPage() {
         <MedicationGroup
           key={currentGroup.id}
           groupId={currentGroup.id}
+          preferredElderlyId={search.get("elderlyId")}
+          onSelectElderly={(id) =>
+            router.replace(reminderUrl(currentGroup.id, id))
+          }
           canManage={userId === currentGroup.owner_id}
         />
       ) : (

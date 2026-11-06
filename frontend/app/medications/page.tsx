@@ -1,5 +1,6 @@
 import MedicationsPage from "@/src/components/pages/Medications/page"
 import { Metadata } from "next"
+import { Suspense } from "react"
 
 export const metadata: Metadata = {
   title: "Quản lý thuốc - ElderCare AI",
@@ -11,5 +12,9 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  return <MedicationsPage />
+  return (
+    <Suspense fallback={<p className="p-6">Đang tải lịch uống thuốc...</p>}>
+      <MedicationsPage />
+    </Suspense>
+  )
 }

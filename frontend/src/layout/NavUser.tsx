@@ -1,10 +1,13 @@
 "use client"
 
 import Link from "next/link"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/browser"
 import { useCurrentProfile } from "@/lib/hooks/use-current-profile"
 import { ProfileAvatar } from "@/src/components/account/ProfileAvatar"
+import { disablePush } from "@/lib/notifications/push"
+import { openNotificationPanel } from "@/lib/notifications/panel"
 import {
   SidebarMenu,
   SidebarMenuButton,
@@ -34,14 +37,27 @@ export function NavUser() {
   const router = useRouter()
   const { user, displayName, avatarUrl } = useCurrentProfile()
   const email = user?.email ?? ""
+  const [signOutError, setSignOutError] = useState<string | null>(null)
 
   async function handleSignOut() {
-    const { error } = await createClient().auth.signOut()
-    if (!error) router.push("/auth/signin")
+    try {
+      setSignOutError(null)
+      if (user) await disablePush(user.id, true)
+      const { error } = await createClient().auth.signOut()
+      if (error) throw error
+      router.push("/auth/signin")
+    } catch {
+      setSignOutError("Không thể đăng xuất an toàn. Vui lòng thử lại.")
+    }
   }
 
   return (
     <SidebarMenu>
+      {signOutError && (
+        <p role="alert" className="px-2 text-xs text-destructive">
+          {signOutError}
+        </p>
+      )}
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger
@@ -97,7 +113,12 @@ export function NavUser() {
                 <HugeiconsIcon icon={CreditCardIcon} strokeWidth={1.5} />
                 Billing
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setOpenMobile(false)
+                  openNotificationPanel()
+                }}
+              >
                 <HugeiconsIcon icon={Notification01Icon} strokeWidth={1.5} />
                 Notifications
               </DropdownMenuItem>
