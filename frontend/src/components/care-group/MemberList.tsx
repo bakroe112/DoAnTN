@@ -14,6 +14,7 @@ import {
   Delete02Icon,
 } from "@hugeicons/core-free-icons"
 import { useState } from "react"
+import { errorMessage } from "@/lib/utils/error-message"
 
 interface MemberListProps {
   members: CareGroupMember[]
@@ -23,25 +24,36 @@ interface MemberListProps {
 
 export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
   const [actionError, setActionError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
 
   async function handleSuspend(memberId: string, currentStatus: MemberStatus) {
+    if (busy) return
+    setBusy(true)
+    setActionError(null)
     const newStatus: MemberStatus =
       currentStatus === "active" ? "suspended" : "active"
     try {
       await updateMemberStatus(memberId, newStatus)
       onRefresh()
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Co loi xay ra")
+      setActionError(errorMessage(err, "Không thể cập nhật thành viên"))
+    } finally {
+      setBusy(false)
     }
   }
 
   async function handleRemove(memberId: string) {
+    if (busy) return
     if (!confirm("Ban co chac chan muon xoa thanhVien nay?")) return
+    setBusy(true)
+    setActionError(null)
     try {
       await removeMember(memberId)
       onRefresh()
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Co loi xay ra")
+      setActionError(errorMessage(err, "Không thể xóa thành viên"))
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -49,7 +61,10 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
     return (
       <div className="flex flex-col gap-2">
         {actionError && (
-          <div className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <div
+            role="alert"
+            className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          >
             {actionError}
           </div>
         )}
@@ -61,7 +76,10 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
   return (
     <div className="flex flex-col gap-2">
       {actionError && (
-        <div className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <div
+          role="alert"
+          className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
           {actionError}
         </div>
       )}
@@ -80,9 +98,7 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
                   {member.profile?.full_name?.trim() || "Thành viên"}
                 </span>
                 <Badge
-                  variant={
-                    member.role === "owner" ? "default" : "secondary"
-                  }
+                  variant={member.role === "owner" ? "default" : "secondary"}
                 >
                   {member.role === "owner" ? "Chu nhom" : "Nguoi cham soc"}
                 </Badge>
@@ -104,11 +120,10 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
                 variant="outline"
                 size="sm"
                 onClick={() => handleSuspend(member.id, member.status)}
+                disabled={busy}
               >
                 <HugeiconsIcon
-                  icon={
-                    member.status === "active" ? PauseIcon : PlayIcon
-                  }
+                  icon={member.status === "active" ? PauseIcon : PlayIcon}
                   className="size-3.5"
                 />
                 {member.status === "active" ? "Tam ngung" : "Kich hoat"}
@@ -117,6 +132,8 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
                 variant="outline"
                 size="sm"
                 onClick={() => handleRemove(member.id)}
+                disabled={busy}
+                aria-label="Xóa thành viên"
               >
                 <HugeiconsIcon icon={Delete02Icon} className="size-3.5" />
               </Button>

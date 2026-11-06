@@ -1,180 +1,141 @@
 "use client"
 
-//  InviteSection - tao invitation + hien thi pending invitations + share link
-
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import type { CareGroupInvitation } from "@/lib/types/care-group"
 import {
   createInvitation,
-  getGroupInvitations,
   revokeInvitation,
   buildInvitationLink,
 } from "@/lib/services/care-group"
+import { errorMessage } from "@/lib/utils/error-message"
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
 import { Label } from "@/src/components/ui/label"
-import { Badge } from "@/src/components/ui/badge"
-import { HugeiconsIcon } from "@hugeicons/react"
-import {
-  Mail01Icon,
-  Link02Icon,
-  Copy01Icon,
-  Cancel01Icon,
-  Add01Icon,
-} from "@hugeicons/core-free-icons"
-
-interface InviteSectionProps {
-  groupId: string
-  invitations: CareGroupInvitation[]
-  onRefresh: () => void
-}
+import { InvitationList } from "./InvitationList"
+import { LoadError } from "./GroupState"
+import { Skeleton } from "@/src/components/ui/skeleton"
 
 export function InviteSection({
   groupId,
   invitations,
   onRefresh,
-}: InviteSectionProps) {
+  loading,
+  loadError,
+}: {
+  groupId: string
+  invitations: CareGroupInvitation[]
+  onRefresh: () => void
+  loading?: boolean
+  loadError?: string | null
+}) {
   const [email, setEmail] = useState("")
-  const [loading, setLoading] = useState(false)
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [successLink, setSuccessLink] = useState<string | null>(null)
-  const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [link, setLink] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
+  const [now, setNow] = useState(Date.now)
 
-  async function handleInvite() {
-    if (!email.trim()) return
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30_000)
+    return () => clearInterval(timer)
+  }, [])
+
+  async function invite(event: React.FormEvent) {
+    event.preventDefault()
+    if (busy) return
+    setBusy(true)
     setError(null)
-    setSuccessLink(null)
-    setLoading(true)
+    setLink(null)
+    setCopied(false)
     try {
-      const token = await createInvitation(groupId, email.trim())
-      const link = buildInvitationLink(token)
-      setSuccessLink(link)
+      const token = await createInvitation(groupId, email)
+      setLink(buildInvitationLink(token))
       setEmail("")
       onRefresh()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Khong the tao loi moi")
+    } catch (reason) {
+      setError(errorMessage(reason, "Không thể tạo lời mời"))
     } finally {
-      setLoading(false)
+      setBusy(false)
     }
   }
 
-  async function handleRevoke(invitationId: string) {
-    if (!confirm("Thu hoi loi moi nay?")) return
+  async function revoke(id: string) {
+    if (busy || !confirm("Thu hồi lời mời này?")) return
+    setBusy(true)
+    setError(null)
     try {
-      await revokeInvitation(invitationId)
+      await revokeInvitation(id)
+      setLink(null)
       onRefresh()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Khong the thu hoi")
+    } catch (reason) {
+      setError(errorMessage(reason, "Không thể thu hồi lời mời"))
+    } finally {
+      setBusy(false)
     }
   }
 
-  async function copyLink(link: string, id: string) {
+  async function copy() {
+    if (!link) return
     try {
       await navigator.clipboard.writeText(link)
-      setCopiedId(id)
-      setTimeout(() => setCopiedId(null), 2000)
+      setCopied(true)
     } catch {
-      //  Clipboard may not be available
+      setError(
+        "Không thể sao chép tự động. Bạn có thể chọn và sao chép đường dẫn bên dưới."
+      )
     }
   }
 
-  const pendingInvitations = invitations.filter(
-    (inv) => inv.status === "pending"
-  )
-
   return (
-    <div className="flex flex-col gap-4">
-      {/*  Create invitation */}
-      <div className="flex flex-col gap-2">
-        <Label>Moi thanhVien moi</Label>
+    <div className="space-y-4">
+      <form onSubmit={invite} className="space-y-2">
+        <Label htmlFor="invite-email">Email thành viên mới</Label>
         <div className="flex gap-2">
-          <div className="relative flex-1">
-            <HugeiconsIcon
-              icon={Mail01Icon}
-              className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"
-            />
-            <Input
-              type="email"
-              placeholder="email@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="pl-9"
-              disabled={loading}
-            />
-          </div>
-          <Button onClick={handleInvite} disabled={loading || !email.trim()}>
-            <HugeiconsIcon icon={Add01Icon} className="size-4" />
-            {loading ? "Dang gui..." : "Moi"}
+          <Input
+            id="invite-email"
+            type="email"
+            required
+            disabled={busy}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="email@example.com"
+          />
+          <Button type="submit" disabled={busy || !email.trim()}>
+            {busy ? "Đang xử lý..." : "Mời"}
           </Button>
         </div>
-        {error && <p className="text-sm text-destructive">{error}</p>}
-      </div>
-
-      {/*  Success link */}
-      {successLink && (
-        <div className="rounded-xl border border-border bg-accent p-3">
-          <div className="flex items-center gap-2">
-            <HugeiconsIcon
-              icon={Link02Icon}
-              className="size-4 text-primary shrink-0"
-            />
-            <p className="text-sm font-medium text-foreground">
-              Link loi moi da tao
-            </p>
-          </div>
-          <div className="mt-2 flex items-center gap-2">
-            <code className="flex-1 truncate rounded-lg bg-background px-3 py-1.5 text-xs">
-              {successLink}
-            </code>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => copyLink(successLink, "success")}
-            >
-              <HugeiconsIcon icon={Copy01Icon} className="size-3.5" />
-              {copiedId === "success" ? "Da copy!" : "Copy"}
-            </Button>
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Chia sẻ link nay cho nguoi duoc moi. Link het han sau 7 ngay.
+      </form>
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      {link && (
+        <div className="space-y-2 rounded-xl border bg-accent p-3">
+          <p className="text-sm font-medium">Đường dẫn lời mời đã tạo</p>
+          <p className="text-xs break-all">
+            {link}
+          </p>
+          <Button variant="outline" size="sm" onClick={copy}>
+            {copied ? "Đã sao chép" : "Sao chép"}
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            Chia sẻ đường dẫn với người được mời. Lời mời có hiệu lực trong 7
+            ngày.
           </p>
         </div>
       )}
-
-      {/*  Pending invitations */}
-      {pendingInvitations.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <Label>Loi moi dang cho</Label>
-          {pendingInvitations.map((inv) => (
-            <div
-              key={inv.id}
-              className="flex items-center justify-between rounded-xl border border-border p-3"
-            >
-              <div>
-                <span className="text-sm font-medium text-foreground">
-                  {inv.email}
-                </span>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <Badge variant="secondary">
-                    {inv.role === "owner" ? "Chu nhom" : "Nguoi cham soc"}
-                  </Badge>
-                  <span className="text-xs text-muted-foreground">
-                    Het han:{" "}
-                    {new Date(inv.expires_at).toLocaleDateString("vi-VN")}
-                  </span>
-                </div>
-              </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleRevoke(inv.id)}
-                >
-                  <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" />
-                  Thu hoi
-                </Button>
-            </div>
-          ))}
-        </div>
+      {loading ? (
+        <Skeleton className="h-20" />
+      ) : loadError ? (
+        <LoadError message={loadError} retry={onRefresh} />
+      ) : (
+        <InvitationList
+          invitations={invitations}
+          now={now}
+          busy={busy}
+          onRevoke={revoke}
+        />
       )}
     </div>
   )

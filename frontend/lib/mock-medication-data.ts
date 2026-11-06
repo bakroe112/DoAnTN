@@ -30,27 +30,27 @@ export interface MedicationLog {
   notes?: string
 }
 
-// Mock data - empty by default
-let mockMedications: Medication[] = []
+//  Mock data - empty by default
+const mockMedications: Medication[] = []
 
-let mockLogs: MedicationLog[] = []
+const mockLogs: MedicationLog[] = []
 
-// Mock service functions
+//  Mock service functions
 export const medicationService = {
-  // Get all medications
+  //  Get all medications
   getAllMedications: async (): Promise<Medication[]> => {
-    // Simulate API delay
+    //  Simulate API delay
     await new Promise((resolve) => setTimeout(resolve, 300))
     return [...mockMedications]
   },
 
-  // Get medication by ID
+  //  Get medication by ID
   getMedicationById: async (id: string): Promise<Medication | null> => {
     await new Promise((resolve) => setTimeout(resolve, 200))
     return mockMedications.find((med) => med.id === id) || null
   },
 
-  // Create medication
+  //  Create medication
   createMedication: async (
     medication: Omit<Medication, "id" | "createdAt" | "updatedAt">
   ): Promise<Medication> => {
@@ -65,7 +65,7 @@ export const medicationService = {
     return newMed
   },
 
-  // Update medication
+  //  Update medication
   updateMedication: async (
     id: string,
     updates: Partial<Omit<Medication, "id" | "createdAt">>
@@ -82,7 +82,7 @@ export const medicationService = {
     return mockMedications[index]
   },
 
-  // Delete medication
+  //  Delete medication
   deleteMedication: async (id: string): Promise<boolean> => {
     await new Promise((resolve) => setTimeout(resolve, 300))
     const index = mockMedications.findIndex((med) => med.id === id)
@@ -92,7 +92,7 @@ export const medicationService = {
     return true
   },
 
-  // Update medication status
+  //  Update medication status
   updateMedicationStatus: async (
     id: string,
     status: MedicationStatus
@@ -100,30 +100,32 @@ export const medicationService = {
     return medicationService.updateMedication(id, { status })
   },
 
-  // Get all logs
+  //  Get all logs
   getAllLogs: async (): Promise<MedicationLog[]> => {
     await new Promise((resolve) => setTimeout(resolve, 300))
     return [...mockLogs].sort(
       (a, b) =>
-        new Date(b.scheduledTime).getTime() - new Date(a.scheduledTime).getTime()
+        new Date(b.scheduledTime).getTime() -
+        new Date(a.scheduledTime).getTime()
     )
   },
 
-  // Get logs for specific medication
-  getLogsByMedicationId: async (medicationId: string): Promise<MedicationLog[]> => {
+  //  Get logs for specific medication
+  getLogsByMedicationId: async (
+    medicationId: string
+  ): Promise<MedicationLog[]> => {
     await new Promise((resolve) => setTimeout(resolve, 200))
     return mockLogs
       .filter((log) => log.medicationId === medicationId)
       .sort(
         (a, b) =>
-          new Date(b.scheduledTime).getTime() - new Date(a.scheduledTime).getTime()
+          new Date(b.scheduledTime).getTime() -
+          new Date(a.scheduledTime).getTime()
       )
   },
 
-  // Create log entry
-  createLog: async (
-    log: Omit<MedicationLog, "id">
-  ): Promise<MedicationLog> => {
+  //  Create log entry
+  createLog: async (log: Omit<MedicationLog, "id">): Promise<MedicationLog> => {
     await new Promise((resolve) => setTimeout(resolve, 300))
     const newLog: MedicationLog = {
       ...log,

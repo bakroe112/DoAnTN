@@ -1,39 +1,40 @@
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
-import { NextRequest, NextResponse } from "next/server";
+import { createServerClient } from "@supabase/ssr"
+import { cookies } from "next/headers"
+import { NextRequest, NextResponse } from "next/server"
+import { safeRedirect, authLink } from "@/lib/auth/redirect"
 
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = new URL(request.url);
-  const code = searchParams.get("code");
-  // Nếu có 'next' param thì redirect về đó, không thì về trang chủ
-  const next = searchParams.get("next") ?? "/";
+  const { searchParams, origin } = new URL(request.url)
+  const code = searchParams.get("code")
+  const next = safeRedirect(searchParams.get("next"))
 
   if (code) {
-    const cookieStore = await cookies();
+    const cookieStore = await cookies()
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       {
         cookies: {
           getAll() {
-            return cookieStore.getAll();
+            return cookieStore.getAll()
           },
           setAll(cookiesToSet) {
             cookiesToSet.forEach(({ name, value, options }) => {
-              cookieStore.set(name, value, options);
-            });
+              cookieStore.set(name, value, options)
+            })
           },
         },
       }
-    );
+    )
 
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { error } = await supabase.auth.exchangeCodeForSession(code)
 
     if (!error) {
-      return NextResponse.redirect(`${origin}${next}`);
+      return NextResponse.redirect(`${origin}${next}`)
     }
   }
 
-  // Nếu lỗi hoặc không có code, redirect về trang đăng nhập với thông báo lỗi
-  return NextResponse.redirect(`${origin}/auth/signin?error=auth_callback_failed`);
+  return NextResponse.redirect(
+    `${origin}${authLink("signin", next)}&error=auth_callback_failed`
+  )
 }

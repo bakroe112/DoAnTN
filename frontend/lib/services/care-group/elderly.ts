@@ -37,19 +37,18 @@ export async function getMyElderlyProfiles(): Promise<ElderlyProfile[]> {
 }
 
 //  Lay elderly profile theo id
-export async function getElderlyById(id: string): Promise<ElderlyProfile | null> {
+export async function getElderlyById(
+  id: string
+): Promise<ElderlyProfile | null> {
   const supabase = getServiceClient()
 
   const { data, error } = await supabase
     .from("elderly_profiles")
     .select("*")
     .eq("id", id)
-    .single()
+    .maybeSingle()
 
-  if (error) {
-    if (error.code === "PGRST116") return null
-    throw error
-  }
+  if (error) throw error
 
   return data
 }
@@ -92,8 +91,15 @@ export async function updateElderly(
 export async function deleteElderly(id: string): Promise<boolean> {
   const supabase = getServiceClient()
 
-  const { error } = await supabase.from("elderly_profiles").delete().eq("id", id)
+  const { data, error } = await supabase
+    .from("elderly_profiles")
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .single()
 
   if (error) throw error
+  if (!data)
+    throw new Error("Hồ sơ không còn khả dụng hoặc bạn không có quyền xóa")
   return true
 }

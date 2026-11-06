@@ -17,11 +17,12 @@ export async function createInvitation(
 
   const { data: token, error } = await supabase.rpc("create_invitation", {
     p_group_id: groupId,
-    p_email: email.trim(),
+    p_email: email.trim().toLowerCase(),
     p_role: role,
   })
 
   if (error) throw error
+  if (!token) throw new Error("Không thể tạo đường dẫn lời mời")
   return token
 }
 
@@ -72,12 +73,18 @@ export async function acceptInvitation(token: string): Promise<boolean> {
 export async function revokeInvitation(invitationId: string): Promise<boolean> {
   const supabase = getServiceClient()
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("care_group_invitations")
     .update({ status: "revoked" })
     .eq("id", invitationId)
+    .select("id")
+    .single()
 
   if (error) throw error
+  if (!data)
+    throw new Error(
+      "Lời mời không còn khả dụng hoặc bạn không có quyền thu hồi"
+    )
   return true
 }
 

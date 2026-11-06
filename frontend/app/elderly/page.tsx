@@ -1,5 +1,6 @@
 import ElderlyContainerPage from "@/src/components/pages/Elderly/page"
 import { Metadata } from "next"
+import { Suspense } from "react"
 
 export const metadata: Metadata = {
   title: "Nguoi cao tuoi - ElderCare AI",
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  return <ElderlyContainerPage />
+  return (
+    <Suspense>
+      <ElderlyContainerPage />
+    </Suspense>
+  )
 }

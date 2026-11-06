@@ -1,5 +1,6 @@
 import SignUpContainerPage from "@/src/components/pages/SignUp/page"
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
 export const metadata: Metadata = {
   title: "Đăng ký - ElderCare AI",
@@ -11,5 +12,9 @@ export const metadata: Metadata = {
 }
 
 export default function SignUpPage() {
-  return <SignUpContainerPage />
+  return (
+    <Suspense>
+      <SignUpContainerPage />
+    </Suspense>
+  )
 }

@@ -2,7 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { getGroupInvitations, getGroupMembers } from "@/lib/services/care-group"
-import type { CareGroupInvitation, CareGroupMember } from "@/lib/types/care-group"
+import type {
+  CareGroupInvitation,
+  CareGroupMember,
+} from "@/lib/types/care-group"
+import { errorMessage } from "@/lib/utils/error-message"
 
 interface GroupDetails {
   groupId: string
@@ -12,14 +16,6 @@ interface GroupDetails {
   invitations: CareGroupInvitation[]
   membersError: string | null
   invitationsError: string | null
-}
-
-function loadError(reason: unknown, fallback: string) {
-  if (reason && typeof reason === "object" && "message" in reason &&
-      typeof reason.message === "string") {
-    return `${fallback}: ${reason.message}`
-  }
-  return fallback
 }
 
 export function useCareGroupDetails(groupId: string | null, isOwner: boolean) {
@@ -39,23 +35,39 @@ export function useCareGroupDetails(groupId: string | null, isOwner: boolean) {
       ])
       if (!active) return
       setDetails({
-        groupId: requestedGroupId, isOwner, revision,
+        groupId: requestedGroupId,
+        isOwner,
+        revision,
         members: members.status === "fulfilled" ? members.value : [],
-        invitations: invitations.status === "fulfilled" ? invitations.value : [],
-        membersError: members.status === "rejected"
-          ? loadError(members.reason, "Không thể tải danh sách thành viên") : null,
-        invitationsError: invitations.status === "rejected"
-          ? loadError(invitations.reason, "Không thể tải danh sách lời mời") : null,
+        invitations:
+          invitations.status === "fulfilled" ? invitations.value : [],
+        membersError:
+          members.status === "rejected"
+            ? errorMessage(members.reason, "Không thể tải danh sách thành viên")
+            : null,
+        invitationsError:
+          invitations.status === "rejected"
+            ? errorMessage(
+                invitations.reason,
+                "Không thể tải danh sách lời mời"
+              )
+            : null,
       })
     }
 
     void load()
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [groupId, isOwner, revision])
 
   //  Hide stale results while switching groups or retrying a request.
-  const current = details?.groupId === groupId && details?.isOwner === isOwner &&
-    details?.revision === revision ? details : null
+  const current =
+    details?.groupId === groupId &&
+    details?.isOwner === isOwner &&
+    details?.revision === revision
+      ? details
+      : null
 
   return {
     members: current?.members ?? [],
