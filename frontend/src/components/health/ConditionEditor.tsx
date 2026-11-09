@@ -2,6 +2,10 @@ import type { HealthCondition } from "@/lib/types/health"
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
 import { Textarea } from "@/src/components/ui/textarea"
+import { NativeSelect } from "@/src/components/ui/native-select"
+import { FormField } from "@/src/components/ui/form-field"
+import { Checkbox } from "@/src/components/ui/checkbox"
+import { EmptyState } from "@/src/components/ui/resource-state"
 
 export const conditionLabels = {
   active: "Đang điều trị",
@@ -48,26 +52,23 @@ export function ConditionEditor({
         </Button>
       </div>
       {!conditions.length && (
-        <p className="text-sm text-muted-foreground">Chưa cập nhật bệnh lý.</p>
+        <EmptyState description="Chưa cập nhật bệnh lý." />
       )}
       {conditions.map((condition, index) => (
         <fieldset
           key={condition.id}
           className="grid gap-3 rounded-xl border p-4 sm:grid-cols-2"
         >
-          <label className="space-y-1 text-sm">
-            Tên bệnh *
+          <FormField label="Tên bệnh *">
             <Input
               required
               value={condition.name}
               onChange={(e) => change(index, { name: e.target.value })}
             />
-          </label>
-          <label className="space-y-1 text-sm">
-            Tình trạng
-            <select
+          </FormField>
+          <FormField label="Tình trạng">
+            <NativeSelect
               value={condition.status}
-              className="block h-9 w-full rounded-lg border bg-background px-3"
               onChange={(e) =>
                 change(index, {
                   status: e.target.value as HealthCondition["status"],
@@ -79,10 +80,9 @@ export function ConditionEditor({
                   {label}
                 </option>
               ))}
-            </select>
-          </label>
-          <label className="space-y-1 text-sm">
-            Ngày phát hiện
+            </NativeSelect>
+          </FormField>
+          <FormField label="Ngày phát hiện">
             <Input
               type="date"
               value={condition.diagnosed_on ?? ""}
@@ -90,22 +90,22 @@ export function ConditionEditor({
                 change(index, { diagnosed_on: e.target.value || null })
               }
             />
-          </label>
+          </FormField>
           <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={condition.is_chronic}
-              onChange={(e) => change(index, { is_chronic: e.target.checked })}
+              onCheckedChange={(checked) =>
+                change(index, { is_chronic: checked })
+              }
             />
             Bệnh nền / bệnh mạn tính
           </label>
-          <label className="space-y-1 text-sm sm:col-span-2">
-            Ghi chú
+          <FormField className="sm:col-span-2" label="Ghi chú">
             <Textarea
               value={condition.notes}
               onChange={(e) => change(index, { notes: e.target.value })}
             />
-          </label>
+          </FormField>
           <Button
             type="button"
             variant="destructive-outline"

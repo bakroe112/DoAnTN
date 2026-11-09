@@ -9,7 +9,8 @@ import { AuthLayout } from "@/src/components/auth/AuthLayout"
 import { PasswordField } from "@/src/components/auth/PasswordField"
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
-import { Label } from "@/src/components/ui/label"
+import { FormField } from "@/src/components/ui/form-field"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 
 export default function SignInContainerPage() {
   const router = useRouter()
@@ -48,8 +49,7 @@ export default function SignInContainerPage() {
       link="Đăng ký ngay"
     >
       <form onSubmit={submit} className="space-y-5">
-        <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
+        <FormField className="space-y-2" label="Email" htmlFor="email">
           <Input
             id="email"
             type="email"
@@ -59,17 +59,17 @@ export default function SignInContainerPage() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
-        </div>
+        </FormField>
         <PasswordField
           value={password}
           onChange={setPassword}
           disabled={loading}
         />
         {(error || params.has("error")) && (
-          <p role="alert" className="text-sm text-destructive">
+          <FeedbackMessage>
             {error ??
               "Không thể xác nhận tài khoản. Vui lòng thử đăng nhập lại hoặc mở liên kết xác nhận mới nhất."}
-          </p>
+          </FeedbackMessage>
         )}
         <Button className="w-full" type="submit" disabled={loading}>
           {loading ? "Đang đăng nhập..." : "Đăng nhập"}

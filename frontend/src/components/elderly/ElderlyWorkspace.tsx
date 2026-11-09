@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { ConfirmDialog } from "@/src/components/ui/confirm-dialog"
 import type {
   ElderlyProfile,
   CreateElderlyPayload,
@@ -14,9 +15,10 @@ import {
 import { useElderlyByGroup } from "@/lib/hooks/use-elderly"
 import { errorMessage } from "@/lib/utils/error-message"
 import { Button } from "@/src/components/ui/button"
-import { GroupLoading, LoadError } from "@/src/components/care-group/GroupState"
 import { ElderlyCards } from "./ElderlyCards"
 import { ElderlyFormDialog } from "./ElderlyFormDialog"
+import { PageLoading, LoadError } from "@/src/components/ui/resource-state"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 
 export function ElderlyWorkspace({
   groupId,
@@ -31,6 +33,7 @@ export function ElderlyWorkspace({
   const [editing, setEditing] = useState<ElderlyProfile | null>(null)
   const [open, setOpen] = useState(false)
   const [deleting, setDeleting] = useState<string | null>(null)
+  const [removing, setRemoving] = useState<ElderlyProfile | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   async function submit(payload: CreateElderlyPayload | UpdateElderlyPayload) {
@@ -43,16 +46,12 @@ export function ElderlyWorkspace({
   }
 
   async function remove(id: string) {
-    if (
-      !canManage ||
-      deleting ||
-      !confirm("Bạn có chắc chắn muốn xóa hồ sơ này?")
-    )
-      return
+    if (!canManage || deleting) return
     setDeleting(id)
     setError(null)
     try {
       await deleteElderly(id)
+      setRemoving(null)
       resource.refresh()
       onChanged()
     } catch (reason) {
@@ -74,13 +73,9 @@ export function ElderlyWorkspace({
           Thêm người cao tuổi
         </Button>
       )}
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      <FeedbackMessage>{error}</FeedbackMessage>
       {resource.loading ? (
-        <GroupLoading />
+        <PageLoading />
       ) : resource.error ? (
         <LoadError message={resource.error} retry={resource.refresh} />
       ) : (
@@ -95,7 +90,41 @@ export function ElderlyWorkspace({
                 }
               : undefined
           }
-          onDelete={canManage ? remove : undefined}
+          onDelete={
+            canManage
+              ? (id) => {
+                  setError(null)
+                  setRemoving(
+                    resource.profiles.find((profile) => profile.id === id) ??
+                      null
+                  )
+                }
+              : undefined
+          }
+        />
+      )}
+      {canManage && (
+        <ConfirmDialog
+          open={!!removing}
+          onOpenChange={(value) => {
+            if (!value) {
+              setRemoving(null)
+              setError(null)
+            }
+          }}
+          title="Xác nhận xóa hồ sơ"
+          description={
+            <>
+              Bạn có chắc chắn muốn xóa hồ sơ &quot;{removing?.full_name}&quot;?
+            </>
+          }
+          confirmLabel="Xóa hồ sơ"
+          busyLabel="Đang xóa..."
+          busy={!!deleting}
+          error={error}
+          onConfirm={() => {
+            if (removing) void remove(removing.id)
+          }}
         />
       )}
       {canManage && (

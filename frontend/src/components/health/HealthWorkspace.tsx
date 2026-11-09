@@ -4,9 +4,9 @@ import { useState } from "react"
 import { getHealthRecord } from "@/lib/services/health"
 import { useResource } from "@/lib/hooks/use-resource"
 import { Button } from "@/src/components/ui/button"
-import { LoadError } from "@/src/components/care-group/GroupState"
 import { HealthRecordForm } from "./HealthRecordForm"
 import { HealthRecordView } from "./HealthRecordView"
+import { LoadingState, LoadError } from "@/src/components/ui/resource-state"
 
 export function HealthWorkspace({
   elderlyId,
@@ -21,7 +21,8 @@ export function HealthWorkspace({
     "Không thể tải hồ sơ sức khỏe"
   )
   const [editing, setEditing] = useState(false)
-  if (resource.loading) return <p>Đang tải hồ sơ sức khỏe...</p>
+  if (resource.loading)
+    return <LoadingState>Đang tải hồ sơ sức khỏe...</LoadingState>
   if (resource.error)
     return <LoadError message={resource.error} retry={resource.refresh} />
   if (!resource.data) return null

@@ -2,6 +2,7 @@ import { useState } from "react"
 import type { Medication, ScheduledDose } from "@/lib/types/medication"
 import { Input } from "@/src/components/ui/input"
 import { MedicationCard } from "./MedicationCard"
+import { EmptyState } from "@/src/components/ui/resource-state"
 
 interface Props {
   medications: Medication[]
@@ -38,7 +39,7 @@ export function MedicationList({
         onChange={(e) => setSearch(e.target.value)}
       />
       {filtered.length ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid mt-4 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((medication) => (
             <MedicationCard
               key={medication.id}
@@ -56,11 +57,14 @@ export function MedicationList({
           ))}
         </div>
       ) : (
-        <p className="py-12 text-center text-sm text-muted-foreground">
-          {search
-            ? "Không tìm thấy thuốc phù hợp."
-            : "Người cao tuổi này chưa có thuốc."}
-        </p>
+        <EmptyState
+          className="py-12 text-center"
+          description={
+            search
+              ? "Không tìm thấy thuốc phù hợp."
+              : "Người cao tuổi này chưa có thuốc."
+          }
+        />
       )}
     </>
   )

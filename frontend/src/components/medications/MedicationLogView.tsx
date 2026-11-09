@@ -4,13 +4,15 @@ import type { MedicationLog } from "@/lib/types/medication"
 import { formatMedicationDateTime } from "@/lib/medication-doses"
 import { Card } from "@/src/components/ui/card"
 import { MedicationStatusBadge } from "./MedicationStatusBadge"
+import { EmptyState } from "@/src/components/ui/resource-state"
 
 export function MedicationLogView({ logs }: { logs: MedicationLog[] }) {
   if (!logs.length)
     return (
-      <p className="py-8 text-center text-sm text-muted-foreground">
-        Chưa có lịch sử uống thuốc
-      </p>
+      <EmptyState
+        className="py-8 text-center"
+        description="Chưa có lịch sử uống thuốc"
+      />
     )
   const format = (iso: string) => {
     const { date, time } = formatMedicationDateTime(iso)

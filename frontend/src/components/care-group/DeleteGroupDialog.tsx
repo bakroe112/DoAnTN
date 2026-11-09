@@ -1,19 +1,11 @@
 "use client"
 
+import { ConfirmDialog } from "@/src/components/ui/confirm-dialog"
 import { useRef, useState } from "react"
 import { deleteCareGroup } from "@/lib/services/care-group"
 import type { CareGroup } from "@/lib/types/care-group"
 import { errorMessage } from "@/lib/utils/error-message"
 import { Button } from "@/src/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/src/components/ui/dialog"
 
 interface DeleteGroupDialogProps {
   group: CareGroup
@@ -53,45 +45,27 @@ export function DeleteGroupDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={<Button variant="destructive-outline" size="sm" />}
-      >
-        Xóa nhóm
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Xác nhận xóa nhóm chăm sóc</DialogTitle>
-          <DialogDescription>
-            Bạn có chắc chắn muốn xóa nhóm &quot;{group.name}&quot;? Toàn bộ
-            thành viên, lời mời, hồ sơ người cao tuổi và dữ liệu chăm sóc liên
-            quan trong nhóm sẽ bị xóa. Hành động này không thể hoàn tác.
-          </DialogDescription>
-        </DialogHeader>
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={loading}
-            onClick={() => handleOpenChange(false)}
-          >
-            Hủy
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={loading}
-            onClick={handleDelete}
-          >
-            {loading ? "Đang xóa..." : "Xóa nhóm"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={handleOpenChange}
+      title="Xác nhận xóa nhóm chăm sóc"
+      description={
+        <>
+          Bạn có chắc chắn muốn xóa nhóm &quot;{group.name}&quot;? Toàn bộ thành
+          viên, lời mời, hồ sơ người cao tuổi và dữ liệu chăm sóc liên quan
+          trong nhóm sẽ bị xóa. Hành động này không thể hoàn tác.
+        </>
+      }
+      confirmLabel="Xóa nhóm"
+      busyLabel="Đang xóa..."
+      busy={loading}
+      error={error}
+      onConfirm={() => void handleDelete()}
+      trigger={
+        <Button variant="destructive-outline" size="sm">
+          Xóa nhóm
+        </Button>
+      }
+    />
   )
 }

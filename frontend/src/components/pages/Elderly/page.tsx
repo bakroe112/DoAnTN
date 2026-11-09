@@ -1,21 +1,17 @@
 "use client"
 
 import { useEffect } from "react"
-import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useCareGroup } from "@/lib/hooks/use-care-group"
 import { useCurrentUser } from "@/lib/hooks/use-current-user"
 import { useElderlyDetail } from "@/lib/hooks/use-elderly"
-import { Button } from "@/src/components/ui/button"
-import {
-  GroupLoading,
-  GroupSelector,
-  LoadError,
-  NoGroups,
-} from "@/src/components/care-group/GroupState"
+import { GroupSelector, NoGroups } from "@/src/components/care-group/GroupState"
 import { ElderlyWorkspace } from "@/src/components/elderly/ElderlyWorkspace"
 import { ElderlyDetailDialog } from "@/src/components/elderly/ElderlyDetailDialog"
 import { ElderlyDetailPage } from "@/src/components/elderly/ElderlyDetailPage"
+import { PageLoading, LoadError } from "@/src/components/ui/resource-state"
+import { ButtonLink } from "@/src/components/ui/button-link"
+import { PageHeader } from "@/src/components/ui/page-header"
 
 export default function ElderlyContainerPage() {
   const group = useCareGroup()
@@ -42,10 +38,10 @@ export default function ElderlyContainerPage() {
 
   return (
     <div className="space-y-6 p-6">
-      <h1 className="text-xl font-semibold">Người cao tuổi</h1>
+      <PageHeader title="Người cao tuổi" />
       {auth.error && <LoadError message={auth.error} retry={auth.refresh} />}
       {group.loading ? (
-        <GroupLoading />
+        <PageLoading />
       ) : group.error ? (
         <LoadError message={group.error} retry={group.refresh} />
       ) : !group.currentGroup ? (
@@ -84,9 +80,9 @@ export default function ElderlyContainerPage() {
         }}
         onClose={closeDetail}
       />
-      <Link href="/care-group">
-        <Button variant="outline">Quản lý nhóm</Button>
-      </Link>
+      <ButtonLink href="/care-group" variant="outline">
+        Quản lý nhóm
+      </ButtonLink>
     </div>
   )
 }

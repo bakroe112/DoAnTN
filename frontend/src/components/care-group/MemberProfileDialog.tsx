@@ -1,4 +1,5 @@
 import type { CareGroupMember } from "@/lib/types/care-group"
+import { DetailsList } from "@/src/components/ui/details-list"
 import { ProfileAvatar } from "@/src/components/account/ProfileAvatar"
 import { Button } from "@/src/components/ui/button"
 import {
@@ -10,6 +11,7 @@ import {
   DialogDescription,
   DialogClose,
 } from "@/src/components/ui/dialog"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 
 export function MemberProfileDialog({ member }: { member: CareGroupMember }) {
   const profile = member.profile
@@ -41,31 +43,25 @@ export function MemberProfileDialog({ member }: { member: CareGroupMember }) {
             className="size-14"
           />
         ) : (
-          <p role="alert" className="text-sm text-muted-foreground">
+          <FeedbackMessage className="text-muted-foreground">
             Không tìm thấy hồ sơ hoặc bạn không có quyền xem thông tin cá nhân
             của thành viên này.
-          </p>
+          </FeedbackMessage>
         )}
-        <dl className="space-y-3 text-sm">
-          {fields.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="break-words whitespace-pre-wrap">{value}</dd>
-            </div>
-          ))}
-          <div>
-            <dt className="text-muted-foreground">Số điện thoại</dt>
-            <dd className="break-words">
-              {phone ? (
+        <DetailsList
+          layout="list"
+          items={[
+            ...fields.map(([label, value]) => ({ label, value })),
+            {
+              label: "Số điện thoại",
+              value: phone ? (
                 <a className="text-primary underline" href={`tel:${phone}`}>
                   {phone}
                 </a>
-              ) : (
-                "Chưa cập nhật"
-              )}
-            </dd>
-          </div>
-        </dl>
+              ) : null,
+            },
+          ]}
+        />
         <DialogClose render={<Button variant="outline" />}>Đóng</DialogClose>
       </DialogContent>
     </Dialog>

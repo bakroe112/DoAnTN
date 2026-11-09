@@ -2,11 +2,12 @@
 
 import Link from "next/link"
 import { useEffect, useState } from "react"
+import { LoadError, EmptyState } from "@/src/components/ui/resource-state"
 import { getElderlyByGroup } from "@/lib/services/care-group"
 import type { ElderlyProfile } from "@/lib/types/care-group"
-import { Button } from "@/src/components/ui/button"
 import { Skeleton } from "@/src/components/ui/skeleton"
 import { MedicationWorkspace } from "./MedicationWorkspace"
+import { NativeSelect } from "@/src/components/ui/native-select"
 
 export function MedicationGroup({
   groupId,
@@ -60,23 +61,23 @@ export function MedicationGroup({
   if (loading) return <Skeleton className="m-6 h-48" />
   if (error)
     return (
-      <div role="alert" className="p-6 text-destructive">
-        Không thể tải danh sách người cao tuổi.{" "}
-        <Button variant="outline" onClick={() => setAttempt((v) => v + 1)}>
-          Thử lại
-        </Button>
-      </div>
+      <LoadError
+        className="m-6"
+        message="Không thể tải danh sách người cao tuổi."
+        retry={() => setAttempt((v) => v + 1)}
+      />
     )
   if (!profiles.length)
     return (
-      <div className="space-y-3 p-6">
-        <p className="text-sm text-muted-foreground">
-          Nhóm chưa có người cao tuổi để quản lý thuốc.
-        </p>
-        <Link href="/elderly" className="text-sm text-primary underline">
-          Xem hồ sơ người cao tuổi
-        </Link>
-      </div>
+      <EmptyState
+        className="p-6"
+        description="Nhóm chưa có người cao tuổi để quản lý thuốc."
+        action={
+          <Link href="/elderly" className="text-sm text-primary underline">
+            Xem hồ sơ người cao tuổi
+          </Link>
+        }
+      />
     )
 
   return (
@@ -85,18 +86,18 @@ export function MedicationGroup({
         <label htmlFor="medication-profile" className="text-sm font-medium">
           Người cao tuổi
         </label>
-        <select
+        <NativeSelect
           id="medication-profile"
           value={activeId}
           onChange={(e) => select(e.target.value)}
-          className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
+          className="w-auto max-w-full"
         >
           {profiles.map((profile) => (
             <option key={profile.id} value={profile.id}>
               {profile.full_name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </div>
       <MedicationWorkspace
         key={activeId}

@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { GroupSelector } from "@/src/components/care-group/GroupState"
+import { EmptyState, LoadError } from "@/src/components/ui/resource-state"
 import { useRouter, useSearchParams } from "next/navigation"
 import { reminderUrl } from "@/lib/notifications/reminder-window"
 import { useCareGroup } from "@/lib/hooks/use-care-group"
@@ -8,7 +10,7 @@ import { createClient } from "@/lib/supabase/browser"
 import { Skeleton } from "@/src/components/ui/skeleton"
 import { MedicationGroup } from "@/src/components/medications/MedicationGroup"
 import { useCarePermissions } from "@/lib/hooks/use-care-permissions"
-import { LoadError } from "@/src/components/care-group/GroupState"
+import { PageHeader } from "@/src/components/ui/page-header"
 
 export default function MedicationsPage() {
   const router = useRouter()
@@ -39,34 +41,20 @@ export default function MedicationsPage() {
   return (
     <div className="flex h-full flex-col">
       <div className="space-y-4 border-b border-border bg-background px-6 py-4">
-        <div>
-          <h1 className="text-page-title">Quản lý thuốc</h1>
-          <p className="text-meta mt-1 text-muted-foreground">
-            Theo dõi thuốc và lịch sử uống thuốc theo từng người cao tuổi
-          </p>
-        </div>
-        {groups.length > 0 && (
-          <div className="flex flex-wrap items-center gap-3">
-            <label htmlFor="medication-group" className="text-sm font-medium">
-              Nhóm chăm sóc
-            </label>
-            <select
-              id="medication-group"
-              value={currentGroupId ?? ""}
-              onChange={(e) => {
-                switchGroup(e.target.value)
-                router.replace(reminderUrl(e.target.value))
-              }}
-              className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
-            >
-              {groups.map((group) => (
-                <option key={group.id} value={group.id}>
-                  {group.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+        <PageHeader
+          title="Quản lý thuốc"
+          description="Theo dõi thuốc và lịch sử uống thuốc theo từng người cao tuổi"
+          titleClassName="text-page-title"
+        />
+        <GroupSelector
+          groups={groups}
+          value={currentGroupId}
+          showSingle
+          onChange={(id) => {
+            switchGroup(id)
+            router.replace(reminderUrl(id))
+          }}
+        />
       </div>
       {permissions.error && (
         <div className="px-6 pt-4">
@@ -76,12 +64,11 @@ export default function MedicationsPage() {
       {loading ? (
         <Skeleton className="m-6 h-48" />
       ) : error ? (
-        <div role="alert" className="p-6 text-destructive">
-          Không thể tải nhóm chăm sóc.{" "}
-          <button className="underline" onClick={() => void refresh()}>
-            Thử lại
-          </button>
-        </div>
+        <LoadError
+          className="m-6"
+          message="Không thể tải nhóm chăm sóc."
+          retry={refresh}
+        />
       ) : currentGroup ? (
         <MedicationGroup
           key={currentGroup.id}
@@ -93,10 +80,10 @@ export default function MedicationsPage() {
           canManage={!!userId && permissions.canManageMedications}
         />
       ) : (
-        <p className="p-6 text-sm text-muted-foreground">
-          Bạn chưa có nhóm chăm sóc. Hãy tạo hoặc tham gia nhóm để quản lý
-          thuốc.
-        </p>
+        <EmptyState
+          className="p-6"
+          description="Bạn chưa có nhóm chăm sóc. Hãy tạo hoặc tham gia nhóm để quản lý thuốc."
+        />
       )}
     </div>
   )

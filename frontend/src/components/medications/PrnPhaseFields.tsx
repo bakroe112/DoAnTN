@@ -1,6 +1,7 @@
 import type { MedicationPhase } from "@/lib/types/medication"
 import { Input } from "@/src/components/ui/input"
 import { Textarea } from "@/src/components/ui/textarea"
+import { FormField } from "@/src/components/ui/form-field"
 
 export function PrnPhaseFields({
   phase,
@@ -11,25 +12,22 @@ export function PrnPhaseFields({
 }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <label className="space-y-1 text-sm">
-        Điều kiện sử dụng theo toa *
+      <FormField label="Điều kiện sử dụng theo toa *">
         <Input
           required
           value={phase.condition}
           onChange={(e) => onChange({ ...phase, condition: e.target.value })}
         />
-      </label>
-      <label className="space-y-1 text-sm">
-        Liều mỗi lần *
+      </FormField>
+      <FormField label="Liều mỗi lần *">
         <Input
           required
           value={phase.dosage}
           placeholder="Nhập đúng liều được hướng dẫn"
           onChange={(e) => onChange({ ...phase, dosage: e.target.value })}
         />
-      </label>
-      <label className="space-y-1 text-sm">
-        Tối đa số lần / ngày (nếu có)
+      </FormField>
+      <FormField label="Tối đa số lần / ngày (nếu có)">
         <Input
           type="number"
           min={1}
@@ -43,9 +41,8 @@ export function PrnPhaseFields({
             })
           }
         />
-      </label>
-      <label className="space-y-1 text-sm">
-        Khoảng cách tối thiểu, giờ (nếu có)
+      </FormField>
+      <FormField label="Khoảng cách tối thiểu, giờ (nếu có)">
         <Input
           type="number"
           min={0.01}
@@ -59,14 +56,13 @@ export function PrnPhaseFields({
             })
           }
         />
-      </label>
-      <label className="space-y-1 text-sm sm:col-span-2">
-        Hướng dẫn
+      </FormField>
+      <FormField className="sm:col-span-2" label="Hướng dẫn">
         <Textarea
           value={phase.instructions}
           onChange={(e) => onChange({ ...phase, instructions: e.target.value })}
         />
-      </label>
+      </FormField>
       <p className="text-xs text-muted-foreground sm:col-span-2">
         Chỉ nhập giới hạn theo toa / hướng dẫn đã có. Thuốc dùng khi cần không
         được nhắc theo giờ.

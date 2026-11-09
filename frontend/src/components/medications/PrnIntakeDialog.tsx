@@ -10,8 +10,10 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/src/components/ui/dialog"
-import { Button } from "@/src/components/ui/button"
 import { Textarea } from "@/src/components/ui/textarea"
+import { FormField } from "@/src/components/ui/form-field"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { FormActions } from "@/src/components/ui/form-actions"
 
 export function PrnIntakeDialog({
   medication: med,
@@ -81,40 +83,29 @@ export function PrnIntakeDialog({
           }}
         >
           <fieldset disabled={busy} className="space-y-3">
-            <label className="block space-y-1 text-sm">
-              Lý do / triệu chứng khi dùng *
+            <FormField label="Lý do / triệu chứng khi dùng *">
               <Textarea
                 required
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
               />
-            </label>
-            <label className="block space-y-1 text-sm">
-              Ghi chú
+            </FormField>
+            <FormField label="Ghi chú">
               <Textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
-            </label>
+            </FormField>
           </fieldset>
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={onClose}
-            >
-              Hủy
-            </Button>
-            <Button type="submit" disabled={busy || !phase}>
-              {busy ? "Đang ghi nhận..." : "Xác nhận đã dùng"}
-            </Button>
-          </div>
+          <FeedbackMessage>{error}</FeedbackMessage>
+          <FormActions
+            busy={busy}
+            disabled={busy || !phase}
+            confirmLabel="Xác nhận đã dùng"
+            busyLabel="Đang ghi nhận..."
+            onCancel={onClose}
+            className="flex justify-end gap-2"
+          />
         </form>
       </DialogContent>
     </Dialog>

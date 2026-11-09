@@ -13,10 +13,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-  DialogFooter,
 } from "@/src/components/ui/dialog"
-import { Button } from "@/src/components/ui/button"
 import { ElderlyFormFields, initialElderlyForm } from "./ElderlyFormFields"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { DialogActions } from "@/src/components/ui/form-actions"
 
 interface Props {
   open: boolean
@@ -60,24 +60,13 @@ function ElderlyForm({ groupId, elderly, onSubmit, onOpenChange }: Props) {
       <fieldset disabled={saving}>
         <ElderlyFormFields data={data} onChange={setData} />
       </fieldset>
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-      <DialogFooter>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => onOpenChange(false)}
-          disabled={saving}
-        >
-          Hủy
-        </Button>
-        <Button type="submit" disabled={saving}>
-          {saving ? "Đang lưu..." : elderly ? "Cập nhật" : "Thêm mới"}
-        </Button>
-      </DialogFooter>
+      <FeedbackMessage>{error}</FeedbackMessage>
+      <DialogActions
+        busy={saving}
+        confirmLabel={elderly ? "Cập nhật" : "Thêm mới"}
+        busyLabel="Đang lưu..."
+        onCancel={() => onOpenChange(false)}
+      />
     </form>
   )
 }

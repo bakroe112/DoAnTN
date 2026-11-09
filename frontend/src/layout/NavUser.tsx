@@ -31,6 +31,7 @@ import {
   Logout01Icon,
   UnfoldMoreIcon,
 } from "@hugeicons/core-free-icons"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 
 export function NavUser() {
   const { isMobile, setOpenMobile } = useSidebar()
@@ -54,9 +55,9 @@ export function NavUser() {
   return (
     <SidebarMenu>
       {signOutError && (
-        <p role="alert" className="px-2 text-xs text-destructive">
+        <FeedbackMessage className="px-2 text-xs">
           {signOutError}
-        </p>
+        </FeedbackMessage>
       )}
       <SidebarMenuItem>
         <DropdownMenu>

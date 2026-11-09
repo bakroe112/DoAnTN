@@ -1,6 +1,7 @@
 import type { CareGroupInvitation } from "@/lib/types/care-group"
 import { Badge } from "@/src/components/ui/badge"
 import { Button } from "@/src/components/ui/button"
+import { EmptyState } from "@/src/components/ui/resource-state"
 
 const labels = {
   pending: "Đang chờ",
@@ -21,7 +22,7 @@ export function InvitationList({
   onRevoke: (id: string) => void
 }) {
   if (!invitations.length)
-    return <p className="text-sm text-muted-foreground">Chưa có lời mời nào.</p>
+    return <EmptyState description="Chưa có lời mời nào." />
   return (
     <div className="space-y-2">
       <h3 className="text-sm font-medium">Lời mời của nhóm</h3>

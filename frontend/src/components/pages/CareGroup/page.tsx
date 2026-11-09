@@ -6,14 +6,11 @@ import { useCurrentUser } from "@/lib/hooks/use-current-user"
 import { MemberList } from "@/src/components/care-group/MemberList"
 import { InviteSection } from "@/src/components/care-group/InviteSection"
 import { DeleteGroupDialog } from "@/src/components/care-group/DeleteGroupDialog"
-import {
-  GroupLoading,
-  GroupSelector,
-  LoadError,
-  NoGroups,
-} from "@/src/components/care-group/GroupState"
+import { GroupSelector, NoGroups } from "@/src/components/care-group/GroupState"
 import { Card } from "@/src/components/ui/card"
 import { Skeleton } from "@/src/components/ui/skeleton"
+import { PageLoading, LoadError } from "@/src/components/ui/resource-state"
+import { PageHeader } from "@/src/components/ui/page-header"
 
 export default function CareGroupContainerPage() {
   const group = useCareGroup()
@@ -23,7 +20,7 @@ export default function CareGroupContainerPage() {
   )
   const details = useCareGroupDetails(group.currentGroupId, isOwner)
 
-  if (group.loading) return <GroupLoading />
+  if (group.loading) return <PageLoading />
   if (group.error)
     return (
       <div className="p-6">
@@ -39,7 +36,7 @@ export default function CareGroupContainerPage() {
 
   return (
     <div className="space-y-6 p-6">
-      <h1 className="text-xl font-semibold">Quản lý nhóm chăm sóc</h1>
+      <PageHeader title="Quản lý nhóm chăm sóc" />
       {auth.error && <LoadError message={auth.error} retry={auth.refresh} />}
       <GroupSelector
         groups={group.groups}

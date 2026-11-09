@@ -3,6 +3,7 @@ import type { Medication } from "@/lib/types/medication"
 import { updateMedication } from "@/lib/services/medication"
 import { errorMessage } from "@/lib/utils/error-message"
 import { Button } from "@/src/components/ui/button"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 
 export function MedicationTreatmentActions({
   medication: med,
@@ -51,11 +52,7 @@ export function MedicationTreatmentActions({
           hoạch.
         </p>
       )}
-      {error && (
-        <p role="alert" className="text-xs text-destructive">
-          {error}
-        </p>
-      )}
+      <FeedbackMessage className="text-xs">{error}</FeedbackMessage>
     </div>
   )
 }

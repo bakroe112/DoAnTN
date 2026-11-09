@@ -1,14 +1,15 @@
 "use client"
 
-import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useCurrentUser } from "@/lib/hooks/use-current-user"
+import { useReminderSound } from "@/lib/hooks/use-reminder-sound"
 import {
   loadReminders,
   type ReminderGroup,
 } from "@/lib/notifications/reminders"
 import { syncPush } from "@/lib/notifications/push"
 import { isReminderDue } from "@/lib/notifications/reminder-window"
+import { MedicationReminderToast } from "./MedicationReminderToast"
 
 export function MedicationReminders() {
   const { user, loading } = useCurrentUser()
@@ -74,36 +75,25 @@ export function MedicationReminders() {
           )
         )
       : []
+  useReminderSound(
+    userId,
+    groups.map((group) => group.key)
+  )
   if (!groups.length) return null
   return (
     <aside
       aria-label="Nhắc uống thuốc"
       aria-live="polite"
-      className="space-y-2 border-b border-primary/20 bg-primary/5 px-4 py-3"
+      className="pointer-events-none fixed top-2 right-2 z-40 w-[calc(100%-1rem)] max-w-[25rem] sm:top-4 sm:right-4 print:hidden"
     >
-      {groups.map((group) => (
-        <div
-          key={group.key}
-          className="flex flex-wrap items-center justify-between gap-2 text-sm"
-        >
-          <div>
-            <p className="font-semibold">
-              Đến giờ uống thuốc: {group.elderlyName} - {group.time}
-            </p>
-            <p>
-              {group.doses
-                .map((dose) => `${dose.medication_name} (${dose.dosage})`)
-                .join(", ")}
-            </p>
-          </div>
-          <Link
-            href={group.url}
-            className="shrink-0 font-medium text-primary underline"
-          >
-            Xem lịch uống
-          </Link>
-        </div>
-      ))}
+      <div className="max-h-[calc(100dvh-1rem)] space-y-3 overflow-y-auto overscroll-contain p-2 sm:max-h-[calc(100dvh-2rem)]">
+        {groups.map((group) => (
+          <MedicationReminderToast
+            key={`${userId}:${group.key}`}
+            group={group}
+          />
+        ))}
+      </div>
     </aside>
   )
 }

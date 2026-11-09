@@ -11,6 +11,8 @@ import { Button } from "@/src/components/ui/button"
 import { Card } from "@/src/components/ui/card"
 import { Input } from "@/src/components/ui/input"
 import { Label } from "@/src/components/ui/label"
+import { FormField } from "@/src/components/ui/form-field"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 
 export function AccountForm({
   user,
@@ -94,8 +96,7 @@ export function AccountForm({
             }}
           />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="account-name">Họ tên</Label>
+        <FormField className="space-y-2" label="Họ tên" htmlFor="account-name">
           <Input
             id="account-name"
             name="full_name"
@@ -108,9 +109,12 @@ export function AccountForm({
               clearFeedback()
             }}
           />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="account-phone">Số điện thoại</Label>
+        </FormField>
+        <FormField
+          className="space-y-2"
+          label="Số điện thoại"
+          htmlFor="account-phone"
+        >
           <Input
             id="account-phone"
             name="phone"
@@ -124,7 +128,7 @@ export function AccountForm({
               clearFeedback()
             }}
           />
-        </div>
+        </FormField>
         <div className="space-y-2">
           <Label htmlFor="account-email">Email đăng nhập</Label>
           <Input
@@ -143,15 +147,11 @@ export function AccountForm({
             trang này.
           </p>
         </div>
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
+        <FeedbackMessage>{error}</FeedbackMessage>
         {success && (
-          <p role="status" className="text-sm text-primary">
+          <FeedbackMessage variant="success">
             Đã lưu thông tin tài khoản.
-          </p>
+          </FeedbackMessage>
         )}
         <Button type="submit" disabled={saving}>
           {saving ? "Đang lưu..." : "Lưu thay đổi"}

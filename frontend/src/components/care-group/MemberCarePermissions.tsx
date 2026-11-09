@@ -12,13 +12,14 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/src/components/ui/dialog"
 import { ProfileAvatar } from "@/src/components/account/ProfileAvatar"
-import { CarePermissionOption } from "./CarePermissionOption"
+import { SwitchField } from "@/src/components/ui/switch-field"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { DialogActions } from "@/src/components/ui/form-actions"
 
 export function MemberCarePermissions({
   member,
@@ -123,21 +124,21 @@ export function MemberCarePermissions({
               <legend className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                 Quyền được cấp
               </legend>
-              <CarePermissionOption
+              <SwitchField
                 title="Sửa hồ sơ sức khỏe"
                 description="Cập nhật bệnh lý, dị ứng, tiền sử và thói quen sinh hoạt."
                 icon={UserGroupIcon}
                 checked={health}
                 disabled={busy}
-                onChange={setHealth}
+                onCheckedChange={setHealth}
               />
-              <CarePermissionOption
+              <SwitchField
                 title="Quản lý thuốc và kế hoạch dùng"
                 description="Thêm, chỉnh sửa thuốc, lịch uống và trạng thái điều trị."
                 icon={Medicine02Icon}
                 checked={medications}
                 disabled={busy}
-                onChange={setMedications}
+                onCheckedChange={setMedications}
               />
             </fieldset>
             <p className="text-xs leading-relaxed text-muted-foreground">
@@ -152,27 +153,18 @@ export function MemberCarePermissions({
               </p>
             )}
             {error && (
-              <p
-                role="alert"
-                className="rounded-lg border border-destructive/25 bg-destructive/5 p-3 text-sm text-destructive"
-              >
+              <FeedbackMessage className="rounded-lg border border-destructive/25 bg-destructive/5 p-3">
                 {error}
-              </p>
+              </FeedbackMessage>
             )}
           </div>
-          <DialogFooter className="gap-2 border-t bg-muted/30 px-6 py-4 sm:space-x-0">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={() => changeOpen(false)}
-            >
-              Hủy
-            </Button>
-            <Button type="submit" disabled={busy}>
-              {busy ? "Đang lưu..." : "Lưu quyền"}
-            </Button>
-          </DialogFooter>
+          <DialogActions
+            busy={busy}
+            confirmLabel="Lưu quyền"
+            busyLabel="Đang lưu..."
+            onCancel={() => changeOpen(false)}
+            className="gap-2 border-t bg-muted/30 px-6 py-4 sm:space-x-0"
+          />
         </form>
       </DialogContent>
     </Dialog>

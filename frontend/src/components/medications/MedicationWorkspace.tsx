@@ -1,6 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useId, useState } from "react"
+import { TabNavigation } from "@/src/components/ui/tab-navigation"
+import { LoadError } from "@/src/components/ui/resource-state"
+import { SkeletonList } from "@/src/components/ui/skeleton"
 import type {
   CreateMedicationPayload,
   Medication,
@@ -9,7 +12,6 @@ import type {
 import type { ElderlyProfile } from "@/lib/types/care-group"
 import { medicationService } from "@/lib/services/medication"
 import { Button } from "@/src/components/ui/button"
-import { Skeleton } from "@/src/components/ui/skeleton"
 import { MedicationList } from "./MedicationList"
 import { MedicationForm } from "./MedicationForm"
 import { MedicationLogView } from "./MedicationLogView"
@@ -17,6 +19,7 @@ import { DeleteConfirmDialog } from "./DeleteConfirmDialog"
 import { DoseRecordDialog } from "./DoseRecordDialog"
 import { useElderlyMedications } from "./use-elderly-medications"
 import { errorMessage } from "@/lib/utils/error-message"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 
 interface Props {
   elderlyId: string
@@ -34,6 +37,7 @@ export function MedicationWorkspace({
   const { medications, logs, doses, now, loading, error, reload } =
     useElderlyMedications(elderlyId)
   const [tab, setTab] = useState<"list" | "logs">("list")
+  const tabId = useId()
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Medication | null>(null)
   const [deleting, setDeleting] = useState<Medication | null>(null)
@@ -91,67 +95,52 @@ export function MedicationWorkspace({
           thông tin thuốc và lịch uống, hoặc cấp quyền cho thành viên.
         </p>
       )}
-      <div className="flex gap-2" role="tablist" aria-label="Quản lý thuốc">
-        <Button
-          role="tab"
-          aria-selected={tab === "list"}
-          variant={tab === "list" ? "default" : "outline"}
-          onClick={() => setTab("list")}
-        >
-          Danh sách thuốc
-        </Button>
-        <Button
-          role="tab"
-          aria-selected={tab === "logs"}
-          variant={tab === "logs" ? "default" : "outline"}
-          onClick={() => setTab("logs")}
-        >
-          Lịch sử uống thuốc
-        </Button>
+      <TabNavigation
+        items={{ list: "Danh sách thuốc", logs: "Lịch sử uống thuốc" }}
+        value={tab}
+        onValueChange={setTab}
+        label="Quản lý thuốc"
+        idPrefix={tabId}
+      />
+      <FeedbackMessage>{actionError}</FeedbackMessage>
+      <div
+        role="tabpanel"
+        id={`${tabId}-panel-${tab}`}
+        aria-labelledby={`${tabId}-tab-${tab}`}
+      >
+        {error ? (
+          <LoadError message={error} retry={() => void reload()} />
+        ) : loading ? (
+          <SkeletonList
+            className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
+            itemClassName="h-64 rounded-2xl"
+          />
+        ) : tab === "logs" ? (
+          <div className="mx-auto max-w-3xl">
+            <MedicationLogView logs={logs} />
+          </div>
+        ) : (
+          <MedicationList
+            medications={medications}
+            doses={doses}
+            now={now}
+            canManage={canManage}
+            onEdit={(med) => {
+              setEditing(med)
+              setFormOpen(true)
+            }}
+            onDelete={(med) => {
+              setActionError(null)
+              setDeleting(med)
+            }}
+            onRecord={(dose) => {
+              setActionError(null)
+              setUpdating(dose)
+            }}
+            onChanged={reload}
+          />
+        )}
       </div>
-      {actionError && (
-        <p role="alert" className="text-sm text-destructive">
-          {actionError}
-        </p>
-      )}
-      {error ? (
-        <div role="alert" className="space-y-3 text-sm text-destructive">
-          <p>{error}</p>
-          <Button variant="outline" onClick={() => void reload()}>
-            Thử lại
-          </Button>
-        </div>
-      ) : loading ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((id) => (
-            <Skeleton key={id} className="h-64 rounded-2xl" />
-          ))}
-        </div>
-      ) : tab === "logs" ? (
-        <div className="mx-auto max-w-3xl">
-          <MedicationLogView logs={logs} />
-        </div>
-      ) : (
-        <MedicationList
-          medications={medications}
-          doses={doses}
-          now={now}
-          canManage={canManage}
-          onEdit={(med) => {
-            setEditing(med)
-            setFormOpen(true)
-          }}
-          onDelete={(med) => {
-            setActionError(null)
-            setDeleting(med)
-          }}
-          onRecord={(dose) => {
-            setActionError(null)
-            setUpdating(dose)
-          }}
-          onChanged={reload}
-        />
-      )}
       {canManage && (
         <MedicationForm
           open={formOpen}

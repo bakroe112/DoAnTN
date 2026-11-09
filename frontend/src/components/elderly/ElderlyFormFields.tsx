@@ -1,7 +1,8 @@
 import type { ElderlyProfile } from "@/lib/types/care-group"
 import { Input } from "@/src/components/ui/input"
-import { Label } from "@/src/components/ui/label"
 import { Textarea } from "@/src/components/ui/textarea"
+import { NativeSelect } from "@/src/components/ui/native-select"
+import { FormField } from "@/src/components/ui/form-field"
 
 export function initialElderlyForm(profile?: ElderlyProfile | null) {
   return {
@@ -38,8 +39,7 @@ export function ElderlyFormFields({
   return (
     <div className="space-y-4">
       {fields.map(([key, label, type]) => (
-        <div key={key} className="space-y-2">
-          <Label htmlFor={key}>{label}</Label>
+        <FormField key={key} className="space-y-2" label={label} htmlFor={key}>
           <Input
             id={key}
             type={type}
@@ -49,27 +49,24 @@ export function ElderlyFormFields({
               onChange({ ...data, [key]: event.target.value })
             }
           />
-        </div>
+        </FormField>
       ))}
-      <div className="space-y-2">
-        <Label htmlFor="gender">Giới tính</Label>
-        <select
+      <FormField className="space-y-2" label="Giới tính" htmlFor="gender">
+        <NativeSelect
           id="gender"
           value={data.gender}
           onChange={(event) =>
             onChange({ ...data, gender: event.target.value })
           }
-          className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm"
         >
           <option value="">Chọn</option>
           <option value="male">Nam</option>
           <option value="female">Nữ</option>
           <option value="other">Khác</option>
-        </select>
-      </div>
+        </NativeSelect>
+      </FormField>
       {textareas.map(([key, label]) => (
-        <div key={key} className="space-y-2">
-          <Label htmlFor={key}>{label}</Label>
+        <FormField key={key} className="space-y-2" label={label} htmlFor={key}>
           <Textarea
             id={key}
             value={data[key]}
@@ -78,7 +75,7 @@ export function ElderlyFormFields({
               onChange({ ...data, [key]: event.target.value })
             }
           />
-        </div>
+        </FormField>
       ))}
     </div>
   )

@@ -1,4 +1,5 @@
 import type { ElderlyProfile } from "@/lib/types/care-group"
+import { DetailsList } from "@/src/components/ui/details-list"
 
 export function ElderlyInfo({ profile }: { profile: ElderlyProfile }) {
   const genders: Record<string, string> = {
@@ -14,17 +15,8 @@ export function ElderlyInfo({ profile }: { profile: ElderlyProfile }) {
     ["Địa chỉ", profile.address],
     ["Liên lạc khẩn cấp", profile.emergency_contact],
     ["Ghi chú", profile.notes],
-  ]
+  ] as const
   return (
-    <dl className="grid gap-4 text-sm sm:grid-cols-2">
-      {rows.map(([label, value]) => (
-        <div key={label}>
-          <dt className="font-medium">{label}</dt>
-          <dd className="mt-1 break-words whitespace-pre-wrap text-muted-foreground">
-            {value || "Chưa cập nhật"}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <DetailsList items={rows.map(([label, value]) => ({ label, value }))} />
   )
 }

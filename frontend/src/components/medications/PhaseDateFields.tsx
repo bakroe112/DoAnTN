@@ -2,6 +2,8 @@ import { useState } from "react"
 import type { MedicationPhase } from "@/lib/types/medication"
 import { durationEnd } from "@/lib/medication-plan"
 import { Input } from "@/src/components/ui/input"
+import { NativeSelect } from "@/src/components/ui/native-select"
+import { FormField } from "@/src/components/ui/form-field"
 
 export function PhaseDateFields({
   phase,
@@ -15,8 +17,7 @@ export function PhaseDateFields({
   const [unit, setUnit] = useState<"days" | "months">("days")
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <label className="space-y-1 text-sm">
-        Ngày bắt đầu *
+      <FormField label="Ngày bắt đầu *">
         <Input
           required
           type="date"
@@ -32,12 +33,10 @@ export function PhaseDateFields({
             })
           }
         />
-      </label>
-      <label className="space-y-1 text-sm">
-        Thời hạn dùng
-        <select
+      </FormField>
+      <FormField label="Thời hạn dùng">
+        <NativeSelect
           value={mode}
-          className="block h-9 w-full rounded-lg border bg-background px-3"
           onChange={(e) => {
             setMode(e.target.value)
             onChange({
@@ -54,12 +53,11 @@ export function PhaseDateFields({
           <option value="longterm">Dùng dài hạn</option>
           <option value="date">Đến ngày cụ thể</option>
           <option value="duration">Theo số ngày / tháng</option>
-        </select>
-      </label>
+        </NativeSelect>
+      </FormField>
       {mode === "duration" && (
         <div className="flex gap-2 sm:col-span-2">
-          <label className="flex-1 text-sm">
-            Thời lượng
+          <FormField className="flex-1" label="Thời lượng">
             <Input
               required
               type="number"
@@ -75,12 +73,10 @@ export function PhaseDateFields({
                 })
               }}
             />
-          </label>
-          <label className="flex-1 text-sm">
-            Đơn vị
-            <select
+          </FormField>
+          <FormField className="flex-1" label="Đơn vị">
+            <NativeSelect
               value={unit}
-              className="block h-9 w-full rounded-lg border bg-background px-3"
               onChange={(e) => {
                 const u = e.target.value as typeof unit
                 setUnit(u)
@@ -92,13 +88,15 @@ export function PhaseDateFields({
             >
               <option value="days">Ngày</option>
               <option value="months">Tháng lịch</option>
-            </select>
-          </label>
+            </NativeSelect>
+          </FormField>
         </div>
       )}
       {mode !== "longterm" && (
-        <label className="space-y-1 text-sm sm:col-span-2">
-          Ngày kết thúc (có dùng trong ngày này) *
+        <FormField
+          className="sm:col-span-2"
+          label="Ngày kết thúc (có dùng trong ngày này) *"
+        >
           <Input
             required
             type="date"
@@ -107,7 +105,7 @@ export function PhaseDateFields({
             value={phase.end_date ?? ""}
             onChange={(e) => onChange({ ...phase, end_date: e.target.value })}
           />
-        </label>
+        </FormField>
       )}
     </div>
   )

@@ -3,6 +3,8 @@ import { weekdays } from "@/lib/medication-validation"
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
 import { newSchedule } from "./medication-form-state"
+import { FormField } from "@/src/components/ui/form-field"
+import { Checkbox } from "@/src/components/ui/checkbox"
 
 export function MedicationScheduleFields({
   phase,
@@ -29,41 +31,37 @@ export function MedicationScheduleFields({
           className="space-y-3 rounded-lg bg-muted/30 p-3"
         >
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="space-y-1 text-sm">
-              Giờ uống *
+            <FormField label="Giờ uống *">
               <Input
                 required
                 type="time"
                 value={slot.time}
                 onChange={(e) => update(index, { time: e.target.value })}
               />
-            </label>
-            <label className="space-y-1 text-sm">
-              Liều mỗi lần *
+            </FormField>
+            <FormField label="Liều mỗi lần *">
               <Input
                 required
                 value={slot.dosage}
                 placeholder="VD: 1 viên"
                 onChange={(e) => update(index, { dosage: e.target.value })}
               />
-            </label>
+            </FormField>
           </div>
-          <label className="block space-y-1 text-sm">
-            Hướng dẫn tại khung giờ này
+          <FormField label="Hướng dẫn tại khung giờ này">
             <Input
               value={slot.instructions}
               onChange={(e) => update(index, { instructions: e.target.value })}
             />
-          </label>
+          </FormField>
           <div className="flex flex-wrap gap-3">
             {weekdays.map((day, i) => (
               <label key={day} className="flex items-center gap-1 text-sm">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={slot.days.includes(day)}
-                  onChange={(e) =>
+                  onCheckedChange={(checked) =>
                     update(index, {
-                      days: e.target.checked
+                      days: checked
                         ? [...slot.days, day]
                         : slot.days.filter((d) => d !== day),
                     })

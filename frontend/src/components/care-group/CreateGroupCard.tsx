@@ -7,6 +7,8 @@ import { Button } from "@/src/components/ui/button"
 import { Card } from "@/src/components/ui/card"
 import { Input } from "@/src/components/ui/input"
 import { Label } from "@/src/components/ui/label"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { FormActions } from "@/src/components/ui/form-actions"
 
 export function CreateGroupCard({
   onCreated,
@@ -52,27 +54,18 @@ export function CreateGroupCard({
             required
             disabled={saving}
           />
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-          <div className="flex gap-2">
-            <Button type="submit" disabled={saving || !name.trim()}>
-              {saving ? "Đang tạo..." : "Tạo nhóm"}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={saving}
-              onClick={() => {
-                setOpen(false)
-                setError(null)
-              }}
-            >
-              Hủy
-            </Button>
-          </div>
+          <FeedbackMessage>{error}</FeedbackMessage>
+          <FormActions
+            busy={saving}
+            disabled={saving || !name.trim()}
+            confirmLabel="Tạo nhóm"
+            busyLabel="Đang tạo..."
+            onCancel={() => {
+              setOpen(false)
+              setError(null)
+            }}
+            className="flex gap-2"
+          />
         </form>
       ) : (
         <Button className="mt-6" onClick={() => setOpen(true)}>

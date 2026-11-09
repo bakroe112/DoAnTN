@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { createClient } from "@/lib/supabase/browser"
 import { authLink, safeRedirect } from "@/lib/auth/redirect"
@@ -10,7 +9,9 @@ import { AuthLayout } from "@/src/components/auth/AuthLayout"
 import { PasswordField } from "@/src/components/auth/PasswordField"
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
-import { Label } from "@/src/components/ui/label"
+import { FormField } from "@/src/components/ui/form-field"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { ButtonLink } from "@/src/components/ui/button-link"
 
 export default function SignUpContainerPage() {
   const router = useRouter()
@@ -83,14 +84,13 @@ export default function SignUpContainerPage() {
             Mở liên kết xác nhận được gửi đến <strong>{email}</strong> để tiếp
             tục. Sau khi xác nhận, bạn sẽ quay lại luồng đang thực hiện.
           </p>
-          <Link href={authLink("signin", redirect)}>
-            <Button variant="outline">Quay lại đăng nhập</Button>
-          </Link>
+          <ButtonLink href={authLink("signin", redirect)} variant="outline">
+            Quay lại đăng nhập
+          </ButtonLink>
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-5">
-          <div className="space-y-2">
-            <Label htmlFor="full-name">Họ tên</Label>
+          <FormField className="space-y-2" label="Họ tên" htmlFor="full-name">
             <Input
               id="full-name"
               value={name}
@@ -99,9 +99,8 @@ export default function SignUpContainerPage() {
               required
               disabled={loading}
             />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+          </FormField>
+          <FormField className="space-y-2" label="Email" htmlFor="email">
             <Input
               id="email"
               type="email"
@@ -111,7 +110,7 @@ export default function SignUpContainerPage() {
               required
               disabled={loading}
             />
-          </div>
+          </FormField>
           <PasswordField
             value={password}
             onChange={setPassword}
@@ -138,11 +137,7 @@ export default function SignUpContainerPage() {
             disabled={loading}
             newPassword
           />
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
+          <FeedbackMessage>{error}</FeedbackMessage>
           <Button className="w-full" type="submit" disabled={loading}>
             {loading ? "Đang tạo tài khoản..." : "Đăng ký"}
           </Button>

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { useVoicePipeline } from "@/hooks/use-voice-pipeline"
 import { ChatMessages } from "./ChatMessages"
 import { ChatComposer } from "./ChatComposer"
@@ -14,6 +15,7 @@ export default function ChatContainerPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState("")
   const [loading, setLoading] = useState(false)
+  const [voiceError, setVoiceError] = useState<string | null>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
 
   //  Voice pipeline
@@ -33,7 +35,7 @@ export default function ChatContainerPage() {
     },
     onError: (error) => {
       console.error("Voice error:", error)
-      alert(`Lỗi giọng nói: ${error.message}`)
+      setVoiceError(`Lỗi giọng nói: ${error.message}`)
     },
   })
 
@@ -136,12 +138,14 @@ export default function ChatContainerPage() {
   }
 
   function handleVoiceToggle() {
+    setVoiceError(null)
     console.log("Toggle voice - current state:", voice.state)
     voice.toggleVoice()
   }
 
   return (
     <div className="flex h-screen flex-col">
+      <FeedbackMessage className="px-4 pt-3">{voiceError}</FeedbackMessage>
       <ChatMessages
         messages={messages}
         loading={loading}

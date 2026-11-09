@@ -1,6 +1,8 @@
 import type { HealthProfile } from "@/lib/types/health"
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
+import { NativeSelect } from "@/src/components/ui/native-select"
+import { FormField } from "@/src/components/ui/form-field"
 
 export const allergyLabels = {
   unknown: "Chưa cập nhật",
@@ -18,10 +20,10 @@ export function AllergyEditor({
   return (
     <section className="space-y-3">
       <h3 className="font-semibold">Dị ứng và phản ứng thuốc</h3>
-      <select
+      <NativeSelect
         aria-label="Tình trạng dị ứng"
         value={profile.allergy_status}
-        className="h-10 w-full rounded-lg border bg-background px-3 text-sm"
+        className="h-10"
         onChange={(e) =>
           onChange({
             ...profile,
@@ -35,7 +37,7 @@ export function AllergyEditor({
             {label}
           </option>
         ))}
-      </select>
+      </NativeSelect>
       {profile.allergy_status === "known" && (
         <>
           {profile.allergies.map((item, index) => (
@@ -43,8 +45,7 @@ export function AllergyEditor({
               key={index}
               className="grid gap-2 rounded-xl border p-3 sm:grid-cols-2"
             >
-              <label className="text-sm">
-                Thuốc / chất gây dị ứng *
+              <FormField label="Thuốc / chất gây dị ứng *">
                 <Input
                   required
                   value={item.name}
@@ -57,9 +58,8 @@ export function AllergyEditor({
                     })
                   }
                 />
-              </label>
-              <label className="text-sm">
-                Biểu hiện phản ứng
+              </FormField>
+              <FormField label="Biểu hiện phản ứng">
                 <Input
                   value={item.reaction}
                   onChange={(e) =>
@@ -71,7 +71,7 @@ export function AllergyEditor({
                     })
                   }
                 />
-              </label>
+              </FormField>
               <Button
                 type="button"
                 variant="destructive-outline"

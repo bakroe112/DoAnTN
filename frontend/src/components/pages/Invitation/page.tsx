@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import { useParams } from "next/navigation"
-import Link from "next/link"
 import { useInvitation } from "@/lib/hooks/use-invitation"
 import { authLink } from "@/lib/auth/redirect"
 import { createClient } from "@/lib/supabase/browser"
@@ -10,8 +9,11 @@ import { errorMessage } from "@/lib/utils/error-message"
 import { Button } from "@/src/components/ui/button"
 import { Card } from "@/src/components/ui/card"
 import { Skeleton } from "@/src/components/ui/skeleton"
-import { LoadError } from "@/src/components/care-group/GroupState"
 import { InvitationStatus } from "@/src/components/invitation/InvitationStatus"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { ButtonLink } from "@/src/components/ui/button-link"
+import { LoadError } from "@/src/components/ui/resource-state"
+import { PageHeader } from "@/src/components/ui/page-header"
 
 export default function InvitationContainerPage() {
   const { token } = useParams<{ token: string }>()
@@ -46,15 +48,11 @@ export default function InvitationContainerPage() {
               Đăng xuất để đổi tài khoản
             </Button>
           )}
-          {signOutError && (
-            <p role="alert" className="text-destructive">
-              {signOutError}
-            </p>
-          )}
+          <FeedbackMessage>{signOutError}</FeedbackMessage>
         </InvitationStatus>
       ) : (
         <Card className="w-full max-w-md p-8 text-center">
-          <h1 className="text-xl font-semibold">Bạn được mời tham gia</h1>
+          <PageHeader title="Bạn được mời tham gia" />
           <p className="mt-2 text-sm text-muted-foreground">
             {invitation.invitation?.invited_by_name || "Chủ nhóm"} mời bạn tham
             gia nhóm <strong>{invitation.invitation?.group_name}</strong> với
@@ -64,20 +62,25 @@ export default function InvitationContainerPage() {
             Email: {invitation.invitation?.email}
           </p>
           {invitation.actionError && (
-            <p role="alert" className="mt-4 text-sm text-destructive">
+            <FeedbackMessage className="mt-4">
               {invitation.actionError}
-            </p>
+            </FeedbackMessage>
           )}
           {invitation.state === "not_auth" ? (
             <div className="mt-6 flex flex-col gap-2">
-              <Link href={authLink("signin", redirect)}>
-                <Button className="w-full">Đăng nhập để chấp nhận</Button>
-              </Link>
-              <Link href={authLink("signup", redirect)}>
-                <Button variant="outline" className="w-full">
-                  Đăng ký tài khoản mới
-                </Button>
-              </Link>
+              <ButtonLink
+                href={authLink("signin", redirect)}
+                className="w-full"
+              >
+                Đăng nhập để chấp nhận
+              </ButtonLink>
+              <ButtonLink
+                href={authLink("signup", redirect)}
+                variant="outline"
+                className="w-full"
+              >
+                Đăng ký tài khoản mới
+              </ButtonLink>
             </div>
           ) : (
             <Button

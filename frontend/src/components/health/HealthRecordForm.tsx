@@ -4,10 +4,12 @@ import { useState } from "react"
 import type { HealthRecord } from "@/lib/types/health"
 import { healthTextFields, saveHealthRecord } from "@/lib/services/health"
 import { errorMessage } from "@/lib/utils/error-message"
-import { Button } from "@/src/components/ui/button"
 import { Textarea } from "@/src/components/ui/textarea"
 import { ConditionEditor } from "./ConditionEditor"
 import { AllergyEditor } from "./AllergyEditor"
+import { FormField } from "@/src/components/ui/form-field"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { FormActions } from "@/src/components/ui/form-actions"
 
 export function HealthRecordForm({
   record,
@@ -52,10 +54,10 @@ export function HealthRecordForm({
       }}
     >
       {!canEdit && (
-        <p role="status" className="text-sm text-muted-foreground">
+        <FeedbackMessage variant="info">
           Chưa thể chỉnh sửa hoặc lưu hồ sơ. Thông tin đang nhập vẫn được giữ
           lại.
-        </p>
+        </FeedbackMessage>
       )}
       <fieldset disabled={busy || !canEdit} className="space-y-6">
         <ConditionEditor
@@ -69,8 +71,7 @@ export function HealthRecordForm({
         />
         <div className="grid gap-4 sm:grid-cols-2">
           {healthTextFields.map(([key, label]) => (
-            <label key={key} className="space-y-2 text-sm">
-              {label}
+            <FormField key={key} className="space-y-2" label={label}>
               <Textarea
                 rows={3}
                 value={value.profile[key]}
@@ -81,28 +82,19 @@ export function HealthRecordForm({
                   })
                 }
               />
-            </label>
+            </FormField>
           ))}
         </div>
       </fieldset>
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-      <div className="flex gap-3">
-        <Button type="submit" disabled={busy || !canEdit}>
-          {busy ? "Đang lưu..." : "Lưu hồ sơ sức khỏe"}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={busy}
-          onClick={onCancel}
-        >
-          Hủy
-        </Button>
-      </div>
+      <FeedbackMessage>{error}</FeedbackMessage>
+      <FormActions
+        busy={busy}
+        disabled={busy || !canEdit}
+        confirmLabel="Lưu hồ sơ sức khỏe"
+        busyLabel="Đang lưu..."
+        onCancel={onCancel}
+        className="flex gap-3"
+      />
     </form>
   )
 }

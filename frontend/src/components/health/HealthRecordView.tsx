@@ -1,7 +1,9 @@
 import type { HealthRecord } from "@/lib/types/health"
+import { DetailsList } from "@/src/components/ui/details-list"
 import { healthTextFields } from "@/lib/services/health"
 import { conditionLabels } from "./ConditionEditor"
 import { allergyLabels } from "./AllergyEditor"
+import { EmptyState } from "@/src/components/ui/resource-state"
 
 export function HealthRecordView({ record }: { record: HealthRecord }) {
   const { profile, conditions } = record
@@ -9,9 +11,7 @@ export function HealthRecordView({ record }: { record: HealthRecord }) {
     <div className="space-y-6 break-words">
       <section className="space-y-3">
         <h3 className="font-semibold">Bệnh lý và bệnh nền</h3>
-        {!conditions.length && (
-          <p className="text-sm text-muted-foreground">Chưa cập nhật</p>
-        )}
+        {!conditions.length && <EmptyState description="Chưa cập nhật" />}
         {conditions.map((c) => (
           <article key={c.id} className="rounded-xl border p-3 text-sm">
             <p className="font-medium">
@@ -40,16 +40,12 @@ export function HealthRecordView({ record }: { record: HealthRecord }) {
             </p>
           ))}
       </section>
-      <dl className="grid gap-4 text-sm sm:grid-cols-2">
-        {healthTextFields.map(([key, label]) => (
-          <div key={key}>
-            <dt className="font-medium">{label}</dt>
-            <dd className="mt-1 whitespace-pre-wrap text-muted-foreground">
-              {profile[key] || "Chưa cập nhật"}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <DetailsList
+        items={healthTextFields.map(([key, label]) => ({
+          label,
+          value: profile[key],
+        }))}
+      />
       <p className="text-xs text-muted-foreground">
         {profile.updated_at
           ? `Cập nhật bởi ${profile.updater_name || "Thành viên"} lúc ${new Date(profile.updated_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}`

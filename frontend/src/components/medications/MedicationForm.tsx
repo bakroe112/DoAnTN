@@ -19,6 +19,8 @@ import { MedicationScheduleFields } from "./MedicationScheduleFields"
 import { PhaseDateFields } from "./PhaseDateFields"
 import { PrnPhaseFields } from "./PrnPhaseFields"
 import { MedicationPlanPreview } from "./MedicationPlanPreview"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { FormActions } from "@/src/components/ui/form-actions"
 
 interface Props {
   open: boolean
@@ -118,27 +120,15 @@ function FormContent(props: Props) {
             <MedicationPlanPreview phases={data.phases} mode={data.use_mode} />
           </section>
         </fieldset>
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
-        <div className="flex justify-end gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={loading}
-            onClick={() => props.onOpenChange(false)}
-          >
-            Hủy
-          </Button>
-          <Button
-            type="submit"
-            disabled={loading || !props.elderlyProfiles.length}
-          >
-            {loading ? "Đang lưu..." : "Lưu kế hoạch"}
-          </Button>
-        </div>
+        <FeedbackMessage>{error}</FeedbackMessage>
+        <FormActions
+          busy={loading}
+          disabled={loading || !props.elderlyProfiles.length}
+          confirmLabel="Lưu kế hoạch"
+          busyLabel="Đang lưu..."
+          onCancel={() => props.onOpenChange(false)}
+          className="flex justify-end gap-3"
+        />
       </form>
     </DialogContent>
   )

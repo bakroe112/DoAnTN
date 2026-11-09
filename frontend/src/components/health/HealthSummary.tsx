@@ -6,11 +6,15 @@ import { getHealthRecord } from "@/lib/services/health"
 import { getMedicationsByElderlyId } from "@/lib/services/medication"
 import { useResource } from "@/lib/hooks/use-resource"
 import { treatmentLabels, treatmentStatus } from "@/lib/medication-plan"
-import { LoadError } from "@/src/components/care-group/GroupState"
 import { Button } from "@/src/components/ui/button"
 import { ElderlyInfo } from "@/src/components/elderly/ElderlyInfo"
 import { MedicationPlanPreview } from "@/src/components/medications/MedicationPlanPreview"
 import { HealthRecordView } from "./HealthRecordView"
+import {
+  LoadingState,
+  LoadError,
+  EmptyState,
+} from "@/src/components/ui/resource-state"
 
 async function loadSummary(id: string) {
   const [health, medications] = await Promise.all([
@@ -53,7 +57,7 @@ function SummaryContent({
           Kế hoạch thuốc hiện tại và tạm ngừng
         </h2>
         {!medications.length && (
-          <p className="text-sm">Chưa có kế hoạch thuốc hiện tại.</p>
+          <EmptyState description="Chưa có kế hoạch thuốc hiện tại." />
         )}
         {medications.map((m) => {
           const plan = m.plans.find((p) => !p.valid_until)
@@ -98,7 +102,8 @@ export function HealthSummary({ profile }: { profile: ElderlyProfile }) {
     loadSummary,
     "Không thể tải bản tổng hợp sức khỏe"
   )
-  if (resource.loading) return <p>Đang tải bản tổng hợp...</p>
+  if (resource.loading)
+    return <LoadingState>Đang tải bản tổng hợp...</LoadingState>
   if (resource.error)
     return <LoadError message={resource.error} retry={resource.refresh} />
   if (!resource.data) return null

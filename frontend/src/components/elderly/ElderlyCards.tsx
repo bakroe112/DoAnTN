@@ -1,5 +1,6 @@
 import Link from "next/link"
 import type { ElderlyProfile } from "@/lib/types/care-group"
+import { EmptyState } from "@/src/components/ui/resource-state"
 import { Button } from "@/src/components/ui/button"
 import { Card } from "@/src/components/ui/card"
 
@@ -17,7 +18,7 @@ export function ElderlyCards({
   if (profiles.length === 0)
     return (
       <Card className="p-8 text-center text-sm text-muted-foreground">
-        Chưa có người cao tuổi nào trong nhóm này.
+        <EmptyState description="Chưa có người cao tuổi nào trong nhóm này." />
       </Card>
     )
   return (

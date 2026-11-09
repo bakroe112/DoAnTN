@@ -2,17 +2,19 @@
 
 import Link from "next/link"
 import { useState } from "react"
+import { TabNavigation } from "@/src/components/ui/tab-navigation"
 import { useElderlyDetail } from "@/lib/hooks/use-elderly"
 import { useCarePermissions } from "@/lib/hooks/use-care-permissions"
-import { Button } from "@/src/components/ui/button"
 import { Card } from "@/src/components/ui/card"
-import { LoadError } from "@/src/components/care-group/GroupState"
 import { HealthWorkspace } from "@/src/components/health/HealthWorkspace"
 import { HealthSummary } from "@/src/components/health/HealthSummary"
 import { MedicationWorkspace } from "@/src/components/medications/MedicationWorkspace"
 import { useElderlyMedications } from "@/src/components/medications/use-elderly-medications"
 import { MedicationLogView } from "@/src/components/medications/MedicationLogView"
 import { ElderlyInfo } from "./ElderlyInfo"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { LoadingState, LoadError } from "@/src/components/ui/resource-state"
+import { PageHeader } from "@/src/components/ui/page-header"
 
 const tabs = {
   info: "Thông tin chung",
@@ -24,7 +26,7 @@ const tabs = {
 
 function MedicationHistory({ elderlyId }: { elderlyId: string }) {
   const resource = useElderlyMedications(elderlyId)
-  if (resource.loading) return <p>Đang tải lịch sử...</p>
+  if (resource.loading) return <LoadingState>Đang tải lịch sử...</LoadingState>
   if (resource.error)
     return (
       <LoadError
@@ -45,48 +47,33 @@ export function ElderlyDetailPage({ id }: { id: string }) {
         Về danh sách người cao tuổi
       </Link>
       {detail.loading ? (
-        <p>Đang tải hồ sơ...</p>
+        <LoadingState>Đang tải hồ sơ...</LoadingState>
       ) : detail.error ? (
         <LoadError message={detail.error} retry={detail.refresh} />
       ) : !detail.data ? (
-        <p role="alert">
+        <FeedbackMessage>
           Không tìm thấy hồ sơ hoặc bạn không có quyền truy cập.
-        </p>
+        </FeedbackMessage>
       ) : (
         <>
-          <div>
-            <h1 className="text-2xl font-semibold break-words">
-              {detail.data.full_name}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Hồ sơ và quá trình chăm sóc sức khỏe
-            </p>
-          </div>
+          <PageHeader
+            title={detail.data.full_name}
+            description="Hồ sơ và quá trình chăm sóc sức khỏe"
+            titleClassName="text-2xl font-semibold break-words"
+          />
           {permissions.error && (
             <LoadError
               message={permissions.error}
               retry={permissions.refresh}
             />
           )}
-          <div
-            className="flex gap-2 overflow-x-auto pb-2"
-            role="tablist"
-            aria-label="Hồ sơ người cao tuổi"
-          >
-            {Object.entries(tabs).map(([key, label]) => (
-              <Button
-                key={key}
-                id={`elderly-tab-${key}`}
-                role="tab"
-                aria-selected={tab === key}
-                aria-controls={`elderly-panel-${key}`}
-                variant={tab === key ? "default" : "outline"}
-                onClick={() => setTab(key as keyof typeof tabs)}
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
+          <TabNavigation
+            items={tabs}
+            value={tab}
+            onValueChange={setTab}
+            label="Hồ sơ người cao tuổi"
+            idPrefix="elderly"
+          />
           <Card
             role="tabpanel"
             id={`elderly-panel-${tab}`}

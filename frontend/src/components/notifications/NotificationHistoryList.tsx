@@ -1,5 +1,5 @@
-import { Button } from "@/src/components/ui/button"
-import { Skeleton } from "@/src/components/ui/skeleton"
+import { SkeletonList } from "@/src/components/ui/skeleton"
+import { LoadError, EmptyState } from "@/src/components/ui/resource-state"
 import { formatMedicationDateTime } from "@/lib/medication-doses"
 import type { MedicationNotification } from "@/lib/notifications/history"
 import { cn } from "@/lib/utils"
@@ -23,27 +23,15 @@ export function NotificationHistoryList({
 }: Props) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
-      {error && (
-        <div role="alert" className="mb-4 space-y-2 text-sm text-destructive">
-          <p>{error}</p>
-          <Button variant="outline" onClick={onRetry}>
-            Thử lại
-          </Button>
-        </div>
-      )}
+      {error && <LoadError className="mb-4" message={error} retry={onRetry} />}
       {loading ? (
-        <div className="space-y-3">
-          {[0, 1, 2].map((key) => (
-            <Skeleton key={key} className="h-28 rounded-xl" />
-          ))}
-        </div>
+        <SkeletonList className="space-y-3" itemClassName="h-28 rounded-xl" />
       ) : !items.length && !error ? (
-        <div className="py-14 text-center">
-          <p className="font-medium">Chưa có thông báo</p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Các lần nhắc uống thuốc sẽ được lưu tại đây.
-          </p>
-        </div>
+        <EmptyState
+          className="py-14 text-center"
+          title="Chưa có thông báo"
+          description="Các lần nhắc uống thuốc sẽ được lưu tại đây."
+        />
       ) : (
         <ul className="space-y-3" aria-label="Lịch sử thông báo">
           {items.map((item) => {

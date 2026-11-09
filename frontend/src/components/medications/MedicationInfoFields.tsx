@@ -4,6 +4,11 @@ import { getHealthRecord } from "@/lib/services/health"
 import { useResource } from "@/lib/hooks/use-resource"
 import { Input } from "@/src/components/ui/input"
 import { Textarea } from "@/src/components/ui/textarea"
+import { NativeSelect } from "@/src/components/ui/native-select"
+import { FormField } from "@/src/components/ui/form-field"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { Checkbox } from "@/src/components/ui/checkbox"
+import { LoadingState, EmptyState } from "@/src/components/ui/resource-state"
 
 export function MedicationInfoFields({
   data,
@@ -23,13 +28,11 @@ export function MedicationInfoFields({
   )
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <label className="space-y-1 text-sm">
-        Người cao tuổi *
-        <select
+      <FormField label="Người cao tuổi *">
+        <NativeSelect
           required
           disabled={editing}
           value={data.elderly_id}
-          className="block h-9 w-full rounded-lg border bg-background px-3"
           onChange={(e) =>
             onChange({ ...data, elderly_id: e.target.value, condition_ids: [] })
           }
@@ -40,14 +43,12 @@ export function MedicationInfoFields({
               {p.full_name}
             </option>
           ))}
-        </select>
-      </label>
-      <label className="space-y-1 text-sm">
-        Cách dùng
-        <select
+        </NativeSelect>
+      </FormField>
+      <FormField label="Cách dùng">
+        <NativeSelect
           disabled={editing}
           value={data.use_mode}
-          className="block h-9 w-full rounded-lg border bg-background px-3"
           onChange={(e) =>
             onChange({
               ...data,
@@ -57,56 +58,54 @@ export function MedicationInfoFields({
         >
           <option value="scheduled">Theo lịch cố định</option>
           <option value="as_needed">Dùng khi cần</option>
-        </select>
-      </label>
-      <label className="space-y-1 text-sm">
-        Tên thuốc *
+        </NativeSelect>
+      </FormField>
+      <FormField label="Tên thuốc *">
         <Input
           required
           value={data.name}
           onChange={(e) => onChange({ ...data, name: e.target.value })}
         />
-      </label>
-      <label className="space-y-1 text-sm">
-        Hàm lượng
+      </FormField>
+      <FormField label="Hàm lượng">
         <Input
           value={data.strength}
           placeholder="VD: 500 mg / viên"
           onChange={(e) => onChange({ ...data, strength: e.target.value })}
         />
-      </label>
-      <label className="space-y-1 text-sm sm:col-span-2">
-        Mục đích sử dụng / dùng cho bệnh gì *
+      </FormField>
+      <FormField
+        className="sm:col-span-2"
+        label="Mục đích sử dụng / dùng cho bệnh gì *"
+      >
         <Textarea
           required
           value={data.indication}
           onChange={(e) => onChange({ ...data, indication: e.target.value })}
         />
-      </label>
+      </FormField>
       <fieldset className="space-y-2 sm:col-span-2">
         <legend className="mb-2 text-sm">
           Liên kết bệnh lý trong hồ sơ (tùy chọn)
         </legend>
         {health.loading ? (
-          <p className="text-xs">Đang tải bệnh lý...</p>
+          <LoadingState className="text-xs">Đang tải bệnh lý...</LoadingState>
         ) : health.error ? (
-          <p role="alert" className="text-xs text-destructive">
-            {health.error}
-          </p>
+          <FeedbackMessage className="text-xs">{health.error}</FeedbackMessage>
         ) : !health.data?.conditions.length ? (
-          <p className="text-xs text-muted-foreground">
-            Chưa có bệnh lý được cập nhật trong hồ sơ sức khỏe.
-          </p>
+          <EmptyState
+            className="text-xs"
+            description="Chưa có bệnh lý được cập nhật trong hồ sơ sức khỏe."
+          />
         ) : (
           health.data.conditions.map((c) => (
             <label key={c.id} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={data.condition_ids.includes(c.id)}
-                onChange={(e) =>
+                onCheckedChange={(checked) =>
                   onChange({
                     ...data,
-                    condition_ids: e.target.checked
+                    condition_ids: checked
                       ? [...data.condition_ids, c.id]
                       : data.condition_ids.filter((id) => id !== c.id),
                   })
@@ -123,16 +122,14 @@ export function MedicationInfoFields({
           ["facility", "Cơ sở kê đơn"],
         ] as const
       ).map(([key, label]) => (
-        <label key={key} className="space-y-1 text-sm">
-          {label}
+        <FormField key={key} label={label}>
           <Input
             value={data[key]}
             onChange={(e) => onChange({ ...data, [key]: e.target.value })}
           />
-        </label>
+        </FormField>
       ))}
-      <label className="space-y-1 text-sm">
-        Ngày kê đơn
+      <FormField label="Ngày kê đơn">
         <Input
           type="date"
           value={data.prescribed_on ?? ""}
@@ -140,7 +137,7 @@ export function MedicationInfoFields({
             onChange({ ...data, prescribed_on: e.target.value || null })
           }
         />
-      </label>
+      </FormField>
     </div>
   )
 }

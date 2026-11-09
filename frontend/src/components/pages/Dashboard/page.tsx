@@ -1,17 +1,14 @@
 "use client"
 
-import Link from "next/link"
 import { useCareGroup } from "@/lib/hooks/use-care-group"
 import { useCurrentUser } from "@/lib/hooks/use-current-user"
 import { useElderlyByGroup } from "@/lib/hooks/use-elderly"
-import { Button } from "@/src/components/ui/button"
 import { CreateGroupCard } from "@/src/components/care-group/CreateGroupCard"
-import {
-  GroupLoading,
-  GroupSelector,
-  LoadError,
-} from "@/src/components/care-group/GroupState"
+import { GroupSelector } from "@/src/components/care-group/GroupState"
 import { ElderlyCards } from "@/src/components/elderly/ElderlyCards"
+import { PageLoading, LoadError } from "@/src/components/ui/resource-state"
+import { ButtonLink } from "@/src/components/ui/button-link"
+import { PageHeader } from "@/src/components/ui/page-header"
 
 export default function DashboardContainerPage() {
   const group = useCareGroup()
@@ -19,7 +16,7 @@ export default function DashboardContainerPage() {
   const elderly = useElderlyByGroup(group.currentGroupId)
   const isOwner = auth.user?.id === group.currentGroup?.owner_id
 
-  if (group.loading) return <GroupLoading />
+  if (group.loading) return <PageLoading />
   if (group.error)
     return (
       <div className="p-6">
@@ -40,14 +37,16 @@ export default function DashboardContainerPage() {
 
   return (
     <div className="space-y-6 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">Dashboard</h1>
-        {isOwner && (
-          <Link href="/elderly">
-            <Button variant="outline">Quản lý người cao tuổi</Button>
-          </Link>
-        )}
-      </div>
+      <PageHeader
+        title="Dashboard"
+        actions={
+          isOwner && (
+            <ButtonLink href="/elderly" variant="outline">
+              Quản lý người cao tuổi
+            </ButtonLink>
+          )
+        }
+      />
       {auth.error && <LoadError message={auth.error} retry={auth.refresh} />}
       <GroupSelector
         groups={group.groups}
@@ -61,19 +60,19 @@ export default function DashboardContainerPage() {
         </span>
       </p>
       {elderly.loading ? (
-        <GroupLoading />
+        <PageLoading />
       ) : elderly.error ? (
         <LoadError message={elderly.error} retry={elderly.refresh} />
       ) : (
         <ElderlyCards profiles={elderly.profiles} />
       )}
       <div className="flex flex-wrap gap-3">
-        <Link href="/care-group">
-          <Button variant="outline">Quản lý nhóm</Button>
-        </Link>
-        <Link href="/medications">
-          <Button variant="outline">Theo dõi thuốc</Button>
-        </Link>
+        <ButtonLink href="/care-group" variant="outline">
+          Quản lý nhóm
+        </ButtonLink>
+        <ButtonLink href="/medications" variant="outline">
+          Theo dõi thuốc
+        </ButtonLink>
       </div>
     </div>
   )

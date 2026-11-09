@@ -1,49 +1,21 @@
-import Link from "next/link"
 import type { CareGroup } from "@/lib/types/care-group"
-import { Button } from "@/src/components/ui/button"
+import { useId } from "react"
+import { EmptyState } from "@/src/components/ui/resource-state"
 import { Card } from "@/src/components/ui/card"
-import { Skeleton } from "@/src/components/ui/skeleton"
-
-export function LoadError({
-  message,
-  retry,
-}: {
-  message: string
-  retry: () => void
-}) {
-  return (
-    <div
-      role="alert"
-      className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive"
-    >
-      <p>{message}</p>
-      <Button variant="outline" size="sm" className="mt-2" onClick={retry}>
-        Thử lại
-      </Button>
-    </div>
-  )
-}
-
-export function GroupLoading() {
-  return (
-    <div aria-label="Đang tải" className="space-y-4 p-6">
-      <Skeleton className="h-8 w-48" />
-      <Skeleton className="h-40" />
-    </div>
-  )
-}
+import { NativeSelect } from "@/src/components/ui/native-select"
+import { ButtonLink } from "@/src/components/ui/button-link"
 
 export function NoGroups() {
   return (
     <Card className="p-8 text-center">
-      <p className="text-sm text-muted-foreground">
-        Bạn chưa có nhóm chăm sóc đang hoạt động.
-      </p>
-      <Link href="/">
-        <Button variant="outline" className="mt-4">
-          Về Dashboard
-        </Button>
-      </Link>
+      <EmptyState
+        description="Bạn chưa có nhóm chăm sóc đang hoạt động."
+        action={
+          <ButtonLink href="/" variant="outline" className="mt-2">
+            Về Dashboard
+          </ButtonLink>
+        }
+      />
     </Card>
   )
 }
@@ -52,29 +24,32 @@ export function GroupSelector({
   groups,
   value,
   onChange,
+  showSingle = false,
 }: {
   groups: CareGroup[]
   value: string | null
   onChange: (id: string) => void
+  showSingle?: boolean
 }) {
-  if (groups.length < 2) return null
+  const id = useId()
+  if (groups.length < (showSingle ? 1 : 2)) return null
   return (
     <div className="flex items-center gap-2 text-sm">
-      <label htmlFor="care-group-select" className="text-muted-foreground">
+      <label htmlFor={id} className="text-muted-foreground">
         Nhóm chăm sóc:
       </label>
-      <select
-        id="care-group-select"
+      <NativeSelect
+        id={id}
         value={value ?? ""}
         onChange={(event) => onChange(event.target.value)}
-        className="max-w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+        className="w-auto max-w-full"
       >
         {groups.map((group) => (
           <option key={group.id} value={group.id}>
             {group.name}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     </div>
   )
 }

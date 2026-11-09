@@ -1,4 +1,5 @@
 import type { ElderlyProfile } from "@/lib/types/care-group"
+import { DetailsList } from "@/src/components/ui/details-list"
 import {
   Dialog,
   DialogContent,
@@ -7,8 +8,9 @@ import {
   DialogDescription,
 } from "@/src/components/ui/dialog"
 import { Button } from "@/src/components/ui/button"
-import { LoadError } from "@/src/components/care-group/GroupState"
 import { Skeleton } from "@/src/components/ui/skeleton"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { LoadError } from "@/src/components/ui/resource-state"
 
 const fields = [
   ["gender", "Giới tính"],
@@ -57,32 +59,30 @@ export function ElderlyDetailDialog({
         ) : error ? (
           <LoadError message={error} retry={retry} />
         ) : !profile ? (
-          <p role="alert" className="text-sm text-muted-foreground">
+          <FeedbackMessage className="text-muted-foreground">
             Không tìm thấy hồ sơ hoặc bạn không có quyền truy cập.
-          </p>
+          </FeedbackMessage>
         ) : (
-          <dl className="space-y-3 text-sm">
-            <div>
-              <dt className="text-muted-foreground">Ngày sinh</dt>
-              <dd>
-                {profile.date_of_birth
+          <DetailsList
+            layout="list"
+            items={[
+              {
+                label: "Ngày sinh",
+                value: profile.date_of_birth
                   ? new Date(
                       `${profile.date_of_birth}T00:00:00`
                     ).toLocaleDateString("vi-VN")
-                  : "Chưa cập nhật"}
-              </dd>
-            </div>
-            {fields.map(([key, label]) => (
-              <div key={key}>
-                <dt className="text-muted-foreground">{label}</dt>
-                <dd className="break-words whitespace-pre-wrap">
-                  {(key === "gender"
+                  : null,
+              },
+              ...fields.map(([key, label]) => ({
+                label,
+                value:
+                  key === "gender"
                     ? (genders[profile[key]] ?? profile[key])
-                    : profile[key]) || "Chưa cập nhật"}
-                </dd>
-              </div>
-            ))}
-          </dl>
+                    : profile[key],
+              })),
+            ]}
+          />
         )}
         <Button variant="outline" onClick={onClose}>
           Đóng

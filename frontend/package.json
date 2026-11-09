@@ -10,6 +10,7 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
+    "test:ui": "tsx --import ./tests/dom-setup.mjs --test tests/shared-controls.test.tsx tests/shared-fields.test.tsx tests/shared-dialogs.test.tsx tests/shared-tabs.test.tsx",
     "test:reminders": "node --experimental-strip-types --test tests/medication-reminders.test.mjs",
     "test:medications": "node --experimental-strip-types --test tests/medication-doses.test.mjs tests/medication-plan.test.mjs",
     "test:healthcare-db": "node --experimental-strip-types --test tests/healthcare-database.test.mjs tests/healthcare-intake.test.mjs tests/healthcare-profile.test.mjs tests/healthcare-reminder-parity.test.mjs tests/healthcare-legacy-regressions.test.mjs",

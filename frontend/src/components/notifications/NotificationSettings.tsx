@@ -1,14 +1,14 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { openNotificationPanel } from "@/lib/notifications/panel"
-import { Button } from "@/src/components/ui/button"
+import { Switch } from "@/src/components/ui/switch"
 import { disablePush, enablePush } from "@/lib/notifications/push"
 import {
   pushEnabled,
   pushOwner,
   pushSupported,
 } from "@/lib/notifications/push-state"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 
 export function NotificationSettings({ userId }: { userId: string }) {
   const [supported, setSupported] = useState(false)
@@ -89,45 +89,35 @@ export function NotificationSettings({ userId }: { userId: string }) {
       className="scroll-mt-6 space-y-3 rounded-xl border p-4"
       aria-labelledby="notifications-title"
     >
-      <h2 id="notifications-title" className="font-semibold">
-        Thông báo nhắc thuốc
-      </h2>
-      <p className="text-sm text-muted-foreground">
-        Banner nhắc thuốc luôn hiển thị khi bạn mở ứng dụng. Bật thêm thông báo
-        trình duyệt trên thiết bị này để nhận khi chuyển hoặc đóng tab.
-      </p>
-      <p className="text-sm" role="status">
-        {!supported
-          ? "Trình duyệt chưa hỗ trợ Web Push. Hãy dùng Chrome/Edge trên localhost hoặc HTTPS."
-          : permission === "denied"
-            ? "Thông báo đang bị chặn. Mở quyền của trang trong thanh địa chỉ, cho phép Thông báo rồi thử lại."
-            : enabled
-              ? "Đã bật thông báo trên thiết bị này."
-              : "Chưa bật thông báo trên thiết bị này."}
-      </p>
-      <Button
-        onClick={() => void toggle()}
-        disabled={!supported || busy || permission === "denied"}
-        variant="outline"
-      >
-        {busy
-          ? "Đang cập nhật..."
-          : enabled
-            ? "Tắt thông báo"
-            : "Bật thông báo"}
-      </Button>
-      <button
-        type="button"
-        onClick={openNotificationPanel}
-        className="ml-4 text-sm text-primary underline"
-      >
-        Lịch sử thông báo
-      </button>
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0 space-y-1">
+          <h2 id="notifications-title" className="font-semibold">
+            Thông báo nhắc thuốc
+          </h2>
+          <FeedbackMessage id="notification-status" variant="info">
+            {busy
+              ? "Đang cập nhật..."
+              : !supported
+                ? "Trình duyệt chưa hỗ trợ Web Push. Hãy dùng Chrome/Edge trên localhost hoặc HTTPS."
+                : permission === "denied"
+                  ? "Thông báo đang bị chặn. Mở quyền của trang trong thanh địa chỉ, cho phép Thông báo rồi thử lại."
+                  : enabled
+                    ? "Đã bật thông báo trên thiết bị này."
+                    : "Chưa bật thông báo trên thiết bị này."}
+          </FeedbackMessage>
+        </div>
+        <div className="flex min-h-10 shrink-0 items-center">
+          <Switch
+            aria-labelledby="notifications-title"
+            aria-describedby="notification-status"
+            aria-busy={busy}
+            checked={enabled}
+            disabled={!supported || busy || permission === "denied"}
+            onCheckedChange={() => void toggle()}
+          />
+        </div>
+      </div>
+      <FeedbackMessage>{error}</FeedbackMessage>
     </section>
   )
 }

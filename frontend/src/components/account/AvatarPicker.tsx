@@ -5,6 +5,7 @@ import { validateAvatar } from "@/lib/utils/profile-avatar"
 import { errorMessage } from "@/lib/utils/error-message"
 import { ProfileAvatar } from "./ProfileAvatar"
 import { Button } from "@/src/components/ui/button"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 
 export function useAvatarSelection() {
   const [selection, setSelection] = useState<{
@@ -88,9 +89,9 @@ export function AvatarPicker({
           JPG, PNG hoặc WebP, tối đa 5 MB.
         </p>
         {selected && (
-          <p role="status" className="text-xs text-muted-foreground">
+          <FeedbackMessage variant="info" className="text-xs">
             Nhấn Lưu thay đổi để cập nhật ảnh.
-          </p>
+          </FeedbackMessage>
         )}
       </div>
     </div>

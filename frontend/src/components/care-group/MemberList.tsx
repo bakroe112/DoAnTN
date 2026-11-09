@@ -9,6 +9,9 @@ import { Badge } from "@/src/components/ui/badge"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { PauseIcon, PlayIcon, Delete02Icon } from "@hugeicons/core-free-icons"
 import { useState } from "react"
+import { ConfirmDialog } from "@/src/components/ui/confirm-dialog"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { EmptyState } from "@/src/components/ui/resource-state"
 import { errorMessage } from "@/lib/utils/error-message"
 import { MemberProfileDialog } from "./MemberProfileDialog"
 import { ProfileAvatar } from "@/src/components/account/ProfileAvatar"
@@ -23,6 +26,7 @@ interface MemberListProps {
 export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
   const [actionError, setActionError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [removing, setRemoving] = useState<CareGroupMember | null>(null)
 
   async function handleSuspend(memberId: string, currentStatus: MemberStatus) {
     if (busy) return
@@ -42,11 +46,11 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
 
   async function handleRemove(memberId: string) {
     if (busy) return
-    if (!confirm("Loại bỏ thành viên này khỏi nhóm chăm sóc?")) return
     setBusy(true)
     setActionError(null)
     try {
       await removeMember(memberId)
+      setRemoving(null)
       onRefresh()
     } catch (err) {
       setActionError(errorMessage(err, "Không thể loại bỏ thành viên"))
@@ -55,32 +59,12 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
     }
   }
 
-  if (members.length === 0) {
-    return (
-      <div className="flex flex-col gap-2">
-        {actionError && (
-          <div
-            role="alert"
-            className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
-          >
-            {actionError}
-          </div>
-        )}
-        <p className="text-sm text-muted-foreground">Chưa có thành viên nào.</p>
-      </div>
-    )
-  }
-
   return (
     <div className="flex flex-col gap-2">
-      {actionError && (
-        <div
-          role="alert"
-          className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
-        >
-          {actionError}
-        </div>
-      )}
+      <FeedbackMessage className="rounded-xl bg-destructive/10 px-4 py-3">
+        {actionError}
+      </FeedbackMessage>
+      {!members.length && <EmptyState description="Chưa có thành viên nào." />}
       {members.map((member) => (
         <div
           key={member.id}
@@ -136,7 +120,10 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
                 <Button
                   variant="destructive-outline"
                   size="sm"
-                  onClick={() => handleRemove(member.id)}
+                  onClick={() => {
+                    setActionError(null)
+                    setRemoving(member)
+                  }}
                   disabled={busy}
                   aria-label="Loại bỏ thành viên"
                 >
@@ -148,6 +135,28 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
           </div>
         </div>
       ))}
+      <ConfirmDialog
+        open={!!removing}
+        onOpenChange={(value) => {
+          if (!value) {
+            setRemoving(null)
+            setActionError(null)
+          }
+        }}
+        title="Loại bỏ thành viên"
+        description={
+          <>
+            Loại bỏ &quot;{removing?.profile?.full_name?.trim() || "Thành viên"}
+            &quot; khỏi nhóm chăm sóc?
+          </>
+        }
+        confirmLabel="Loại bỏ"
+        busy={busy}
+        error={actionError}
+        onConfirm={() => {
+          if (removing) void handleRemove(removing.id)
+        }}
+      />
     </div>
   )
 }

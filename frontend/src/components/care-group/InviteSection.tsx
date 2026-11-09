@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { ConfirmDialog } from "@/src/components/ui/confirm-dialog"
 import type { CareGroupInvitation } from "@/lib/types/care-group"
 import {
   createInvitation,
@@ -12,8 +13,9 @@ import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
 import { Label } from "@/src/components/ui/label"
 import { InvitationList } from "./InvitationList"
-import { LoadError } from "./GroupState"
 import { Skeleton } from "@/src/components/ui/skeleton"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { LoadError } from "@/src/components/ui/resource-state"
 
 export function InviteSection({
   groupId,
@@ -33,6 +35,7 @@ export function InviteSection({
   const [error, setError] = useState<string | null>(null)
   const [link, setLink] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [revoking, setRevoking] = useState<string | null>(null)
   const [now, setNow] = useState(Date.now)
 
   useEffect(() => {
@@ -60,11 +63,12 @@ export function InviteSection({
   }
 
   async function revoke(id: string) {
-    if (busy || !confirm("Thu hồi lời mời này?")) return
+    if (busy) return
     setBusy(true)
     setError(null)
     try {
       await revokeInvitation(id)
+      setRevoking(null)
       setLink(null)
       onRefresh()
     } catch (reason) {
@@ -105,17 +109,11 @@ export function InviteSection({
           </Button>
         </div>
       </form>
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      <FeedbackMessage>{error}</FeedbackMessage>
       {link && (
         <div className="space-y-2 rounded-xl border bg-accent p-3">
           <p className="text-sm font-medium">Đường dẫn lời mời đã tạo</p>
-          <p className="text-xs break-all">
-            {link}
-          </p>
+          <p className="text-xs break-all">{link}</p>
           <Button variant="outline" size="sm" onClick={copy}>
             {copied ? "Đã sao chép" : "Sao chép"}
           </Button>
@@ -134,9 +132,29 @@ export function InviteSection({
           invitations={invitations}
           now={now}
           busy={busy}
-          onRevoke={revoke}
+          onRevoke={(id) => {
+            setError(null)
+            setRevoking(id)
+          }}
         />
       )}
+      <ConfirmDialog
+        open={!!revoking}
+        onOpenChange={(value) => {
+          if (!value) {
+            setRevoking(null)
+            setError(null)
+          }
+        }}
+        title="Thu hồi lời mời"
+        description="Bạn có chắc chắn muốn thu hồi lời mời này?"
+        confirmLabel="Thu hồi"
+        busy={busy}
+        error={error}
+        onConfirm={() => {
+          if (revoking) void revoke(revoking)
+        }}
+      />
     </div>
   )
 }

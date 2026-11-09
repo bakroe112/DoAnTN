@@ -2,6 +2,7 @@ import type { ScheduledDose } from "@/lib/types/medication"
 import { isDoseOverdue } from "@/lib/medication-doses"
 import { Button } from "@/src/components/ui/button"
 import { MedicationStatusBadge } from "./MedicationStatusBadge"
+import { EmptyState } from "@/src/components/ui/resource-state"
 
 interface Props {
   doses: ScheduledDose[]
@@ -13,11 +14,7 @@ export function TodayMedicationDoses({ doses, now, onRecord }: Props) {
   return (
     <div className="space-y-2 border-t pt-3">
       <p className="text-sm font-medium">Liều hôm nay</p>
-      {!doses.length && (
-        <p className="text-sm text-muted-foreground">
-          Hôm nay không có lịch uống
-        </p>
-      )}
+      {!doses.length && <EmptyState description="Hôm nay không có lịch uống" />}
       {doses.map((dose) => (
         <div
           key={dose.scheduled_time}

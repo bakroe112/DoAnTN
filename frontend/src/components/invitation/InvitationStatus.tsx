@@ -1,6 +1,5 @@
-import Link from "next/link"
-import { Button } from "@/src/components/ui/button"
 import { Card } from "@/src/components/ui/card"
+import { ButtonLink } from "@/src/components/ui/button-link"
 
 const messages = {
   not_found: ["Không tìm thấy lời mời", "Đường dẫn lời mời không hợp lệ."],
@@ -29,11 +28,9 @@ export function InvitationStatus({
       <h1 className="text-xl font-semibold">{title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{message}</p>
       {children}
-      <Link href="/">
-        <Button variant="outline" className="mt-6">
-          Về Dashboard
-        </Button>
-      </Link>
+      <ButtonLink href="/" variant="outline" className="mt-6">
+        Về Dashboard
+      </ButtonLink>
     </Card>
   )
 }
