@@ -39,15 +39,28 @@ export async function updateMedication(
 }
 
 export async function deleteMedication(id: string): Promise<boolean> {
-  const { data, error } = await getServiceClient()
-    .from("medications")
-    .delete()
-    .eq("id", id)
-    .select("id")
-    .single()
+  await updateMedication(id, { treatment_state: "stopped" })
+  return true
+}
+
+export async function recordPrnIntake(
+  id: string,
+  requestId: string,
+  reason: string,
+  notes: string
+) {
+  const { data, error } = await getServiceClient().rpc(
+    "record_prn_medication_intake",
+    {
+      p_medication_id: id,
+      p_request_id: requestId,
+      p_reason: reason,
+      p_notes: notes,
+    }
+  )
   if (error) throw error
   notifyMedicationChanged()
-  return !!data
+  return data as MedicationLog
 }
 
 //  Ghi nhận đúng lần xuất hiện của lịch uống, không đổi trạng thái chung của thuốc.

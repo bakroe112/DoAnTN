@@ -11,6 +11,7 @@ interface Props {
   onEdit: (medication: Medication) => void
   onDelete: (medication: Medication) => void
   onRecord: (dose: ScheduledDose) => void
+  onChanged: () => Promise<void>
 }
 
 export function MedicationList({
@@ -21,6 +22,7 @@ export function MedicationList({
   onEdit,
   onDelete,
   onRecord,
+  onChanged,
 }: Props) {
   const [search, setSearch] = useState("")
   const filtered = medications.filter((med) =>
@@ -49,6 +51,7 @@ export function MedicationList({
               onEdit={onEdit}
               onDelete={() => onDelete(medication)}
               onRecord={onRecord}
+              onChanged={onChanged}
             />
           ))}
         </div>

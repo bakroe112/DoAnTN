@@ -54,7 +54,9 @@ export function DeleteGroupDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="destructive" size="sm" />}>
+      <DialogTrigger
+        render={<Button variant="destructive-outline" size="sm" />}
+      >
         Xóa nhóm
       </DialogTrigger>
       <DialogContent>

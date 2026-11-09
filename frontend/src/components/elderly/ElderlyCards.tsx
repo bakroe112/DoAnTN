@@ -45,17 +45,12 @@ export function ElderlyCards({
             {profile.phone && (
               <p className="text-sm text-muted-foreground">{profile.phone}</p>
             )}
-            {profile.health_conditions && (
-              <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
-                {profile.health_conditions}
-              </p>
-            )}
             <p className="mt-3 text-sm text-primary">Xem chi tiết</p>
           </Link>
           {onEdit && onDelete && (
             <div className="flex gap-2 border-t pt-3">
               <Button
-                variant="outline"
+                variant="primary-outline"
                 size="sm"
                 disabled={Boolean(deleting)}
                 onClick={() => onEdit(profile)}
@@ -63,7 +58,7 @@ export function ElderlyCards({
                 Sửa
               </Button>
               <Button
-                variant="outline"
+                variant="destructive-outline"
                 size="sm"
                 disabled={Boolean(deleting)}
                 onClick={() => onDelete(profile.id)}

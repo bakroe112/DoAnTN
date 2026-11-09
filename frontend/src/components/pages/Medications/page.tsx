@@ -7,6 +7,8 @@ import { useCareGroup } from "@/lib/hooks/use-care-group"
 import { createClient } from "@/lib/supabase/browser"
 import { Skeleton } from "@/src/components/ui/skeleton"
 import { MedicationGroup } from "@/src/components/medications/MedicationGroup"
+import { useCarePermissions } from "@/lib/hooks/use-care-permissions"
+import { LoadError } from "@/src/components/care-group/GroupState"
 
 export default function MedicationsPage() {
   const router = useRouter()
@@ -20,6 +22,7 @@ export default function MedicationsPage() {
     error,
     refresh,
   } = useCareGroup(search.get("groupId"))
+  const permissions = useCarePermissions(currentGroupId)
   const [userId, setUserId] = useState<string | null>(null)
   useEffect(() => {
     let active = true
@@ -65,6 +68,11 @@ export default function MedicationsPage() {
           </div>
         )}
       </div>
+      {permissions.error && (
+        <div className="px-6 pt-4">
+          <LoadError message={permissions.error} retry={permissions.refresh} />
+        </div>
+      )}
       {loading ? (
         <Skeleton className="m-6 h-48" />
       ) : error ? (
@@ -82,7 +90,7 @@ export default function MedicationsPage() {
           onSelectElderly={(id) =>
             router.replace(reminderUrl(currentGroup.id, id))
           }
-          canManage={userId === currentGroup.owner_id}
+          canManage={!!userId && permissions.canManageMedications}
         />
       ) : (
         <p className="p-6 text-sm text-muted-foreground">

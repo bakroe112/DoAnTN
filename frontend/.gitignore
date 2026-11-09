@@ -44,3 +44,4 @@ cloud_API_Service.json
 /supabase/.temp
 
 *.sql
+!/scripts/medication_schema.sql

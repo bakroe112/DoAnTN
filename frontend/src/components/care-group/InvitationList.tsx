@@ -52,7 +52,7 @@ export function InvitationList({
             </div>
             {status === "pending" && (
               <Button
-                variant="outline"
+                variant="destructive-outline"
                 size="sm"
                 disabled={busy}
                 onClick={() => onRevoke(invitation.id)}

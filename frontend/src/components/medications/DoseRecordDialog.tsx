@@ -60,7 +60,7 @@ export function DoseRecordDialog({ dose, doses, onClose, onReload }: Props) {
       }}
       onConfirm={record}
       loading={busy}
-      medicationName={dose.medication_name}
+      medicationName={`${dose.medication_name} (${dose.dosage})`}
       scheduledTime={dose.scheduled_time}
       initialNotes={dose.log?.notes}
       currentStatus={dose.status === "PENDING" ? "TAKEN" : dose.status}

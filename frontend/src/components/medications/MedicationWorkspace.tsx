@@ -16,6 +16,7 @@ import { MedicationLogView } from "./MedicationLogView"
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog"
 import { DoseRecordDialog } from "./DoseRecordDialog"
 import { useElderlyMedications } from "./use-elderly-medications"
+import { errorMessage } from "@/lib/utils/error-message"
 
 interface Props {
   elderlyId: string
@@ -58,10 +59,8 @@ export function MedicationWorkspace({
       await medicationService.deleteMedication(deleting.id)
       setDeleting(null)
       await reload()
-    } catch {
-      setActionError(
-        "Không thể xóa thuốc. Vui lòng kiểm tra quyền truy cập và thử lại."
-      )
+    } catch (cause) {
+      setActionError(errorMessage(cause, "Không thể ngừng thuốc"))
     } finally {
       setBusy(false)
     }
@@ -89,7 +88,7 @@ export function MedicationWorkspace({
       {!canManage && (
         <p className="text-sm text-muted-foreground">
           Bạn có thể xem thuốc và ghi nhận việc uống thuốc. Chủ nhóm quản lý
-          thông tin thuốc và lịch uống.
+          thông tin thuốc và lịch uống, hoặc cấp quyền cho thành viên.
         </p>
       )}
       <div className="flex gap-2" role="tablist" aria-label="Quản lý thuốc">
@@ -150,6 +149,7 @@ export function MedicationWorkspace({
             setActionError(null)
             setUpdating(dose)
           }}
+          onChanged={reload}
         />
       )}
       {canManage && (

@@ -14,7 +14,6 @@ const fields = [
   ["gender", "Giới tính"],
   ["phone", "Điện thoại"],
   ["address", "Địa chỉ"],
-  ["health_conditions", "Tình trạng sức khỏe"],
   ["emergency_contact", "Liên lạc khẩn cấp"],
   ["notes", "Ghi chú"],
 ] as const

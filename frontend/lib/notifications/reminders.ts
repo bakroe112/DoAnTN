@@ -43,6 +43,7 @@ export async function loadReminders(now: Date): Promise<ReminderGroup[]> {
       if (seen.has(id)) continue
       seen.add(id)
       const medication = medications.find((m) => m.id === dose.medication_id)!
+      if (medication.treatment_state !== "active") continue
       const elderly = profiles.find((p) => p.id === medication.elderly_id)
       //  Do not show snapshots whose group access has disappeared.
       if (medication.elderly_id && !elderly) continue

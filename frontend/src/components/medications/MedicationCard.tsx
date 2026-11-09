@@ -1,23 +1,17 @@
 "use client"
 
 import type { Medication, ScheduledDose } from "@/lib/types/medication"
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/src/components/ui/card"
-import { TodayMedicationDoses } from "./TodayMedicationDoses"
+import { treatmentLabels, treatmentStatus } from "@/lib/medication-plan"
+import { Card } from "@/src/components/ui/card"
+import { Badge } from "@/src/components/ui/badge"
 import { Button } from "@/src/components/ui/button"
-import { HugeiconsIcon } from "@hugeicons/react"
-import {
-  PencilEdit02Icon,
-  Delete02Icon,
-  ClockIcon,
-} from "@hugeicons/core-free-icons"
+import { TodayMedicationDoses } from "./TodayMedicationDoses"
+import { MedicationPlanPreview } from "./MedicationPlanPreview"
+import { MedicationTreatmentActions } from "./MedicationTreatmentActions"
+import { PrnIntakeDialog } from "./PrnIntakeDialog"
+import { useState } from "react"
 
-interface MedicationCardProps {
+interface Props {
   medication: Medication
   doses: ScheduledDose[]
   now: Date
@@ -25,101 +19,107 @@ interface MedicationCardProps {
   onEdit: (medication: Medication) => void
   onDelete: (id: string) => void
   onRecord: (dose: ScheduledDose) => void
-}
-
-const daysInVietnamese: Record<string, string> = {
-  monday: "T2",
-  tuesday: "T3",
-  wednesday: "T4",
-  thursday: "T5",
-  friday: "T6",
-  saturday: "T7",
-  sunday: "CN",
+  onChanged: () => Promise<void>
 }
 
 export function MedicationCard({
-  medication,
+  medication: med,
   doses,
   now,
+  canManage = false,
   onEdit,
   onDelete,
   onRecord,
-  canManage = true,
-}: MedicationCardProps) {
+  onChanged,
+}: Props) {
+  const [prnOpen, setPrnOpen] = useState(false)
+  const status = treatmentStatus(med, now)
+  const plan = med.plans.find((p) => !p.valid_until)
   return (
-    <Card className="transition-shadow hover:shadow-md">
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex-1">
-            <CardTitle className="text-lg">{medication.name}</CardTitle>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {medication.dosage}
+    <Card className="min-w-0 gap-4 p-4 break-words">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="text-lg font-semibold break-words">{med.name}</h3>
+          {med.strength && (
+            <p className="text-sm text-muted-foreground">
+              Hàm lượng: {med.strength}
             </p>
+          )}
+        </div>
+        <Badge variant={status === "active" ? "default" : "secondary"}>
+          {treatmentLabels[status]}
+        </Badge>
+      </div>
+      <div className="space-y-1 text-sm">
+        <p>
+          <strong>Mục đích:</strong>{" "}
+          {med.indication || "Cần bổ sung mục đích sử dụng"}
+        </p>
+        <p className="text-muted-foreground">
+          {med.use_mode === "as_needed"
+            ? "Dùng khi cần, không nhắc theo giờ"
+            : "Dùng theo lịch cố định"}
+        </p>
+        {!!med.condition_names?.length && (
+          <p>Bệnh lý liên quan: {med.condition_names.join(", ")}</p>
+        )}
+        {(med.doctor || med.facility || med.prescribed_on) && (
+          <p className="text-muted-foreground">
+            {[med.doctor, med.facility, med.prescribed_on]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        )}
+      </div>
+      {plan && (
+        <details>
+          <summary className="text-sm font-medium">
+            Kế hoạch dùng thuốc ({plan.phases.length} giai đoạn)
+          </summary>
+          <div className="mt-3">
+            <MedicationPlanPreview phases={plan.phases} mode={med.use_mode} />
           </div>
-        </div>
-      </CardHeader>
-
-      <CardContent className="space-y-3">
-        <div>
-          <p className="text-sm text-muted-foreground">Hướng dẫn:</p>
-          <p className="text-sm">{medication.instructions}</p>
-        </div>
-
-        <div>
-          <p className="mb-2 text-sm text-muted-foreground">Lịch uống:</p>
-          <div className="space-y-2">
-            {medication.schedules.map((schedule) => (
-              <div
-                key={schedule.id}
-                className="flex items-center gap-2 rounded-lg bg-muted/30 p-2 text-sm"
-              >
-                <HugeiconsIcon
-                  icon={ClockIcon}
-                  className="h-4 w-4 text-muted-foreground"
-                />
-                <span className="font-medium">{schedule.time}</span>
-                <span className="text-muted-foreground">•</span>
-                <div className="flex gap-1">
-                  {schedule.days.map((day) => (
-                    <span
-                      key={day}
-                      className="rounded bg-primary/10 px-1.5 py-0.5 text-xs text-primary"
-                    >
-                      {daysInVietnamese[day]}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        </details>
+      )}
+      {med.use_mode === "scheduled" ? (
         <TodayMedicationDoses doses={doses} now={now} onRecord={onRecord} />
-      </CardContent>
-
-      <CardFooter className="flex gap-2 pt-3">
-        {canManage && (
+      ) : (
+        <Button
+          variant="primary-outline"
+          disabled={status !== "active"}
+          onClick={() => setPrnOpen(true)}
+        >
+          Ghi nhận dùng khi cần
+        </Button>
+      )}
+      {canManage && (
+        <div className="flex flex-wrap gap-2 border-t pt-3">
           <Button
-            variant="outline"
+            variant="primary-outline"
             size="sm"
-            onClick={() => onEdit(medication)}
-            className="flex-1"
+            onClick={() => onEdit(med)}
           >
-            <HugeiconsIcon icon={PencilEdit02Icon} />
-            Sửa
+            Sửa kế hoạch
           </Button>
-        )}
-        {canManage && (
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => onDelete(medication.id)}
-            className="flex-1"
-          >
-            <HugeiconsIcon icon={Delete02Icon} />
-            Xóa
-          </Button>
-        )}
-      </CardFooter>
+          <MedicationTreatmentActions medication={med} onChanged={onChanged} />
+          {med.treatment_state !== "stopped" && (
+            <Button
+              variant="destructive-outline"
+              size="sm"
+              onClick={() => onDelete(med.id)}
+            >
+              Ngừng thuốc
+            </Button>
+          )}
+        </div>
+      )}
+      {prnOpen && (
+        <PrnIntakeDialog
+          medication={med}
+          onClose={() => setPrnOpen(false)}
+          onChanged={onChanged}
+        />
+      )}
     </Card>
   )
 }

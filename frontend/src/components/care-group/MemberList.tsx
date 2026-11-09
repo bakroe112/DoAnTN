@@ -12,6 +12,7 @@ import { useState } from "react"
 import { errorMessage } from "@/lib/utils/error-message"
 import { MemberProfileDialog } from "./MemberProfileDialog"
 import { ProfileAvatar } from "@/src/components/account/ProfileAvatar"
+import { MemberCarePermissions } from "./MemberCarePermissions"
 
 interface MemberListProps {
   members: CareGroupMember[]
@@ -41,14 +42,14 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
 
   async function handleRemove(memberId: string) {
     if (busy) return
-    if (!confirm("Ban co chac chan muon xoa thanhVien nay?")) return
+    if (!confirm("Loại bỏ thành viên này khỏi nhóm chăm sóc?")) return
     setBusy(true)
     setActionError(null)
     try {
       await removeMember(memberId)
       onRefresh()
     } catch (err) {
-      setActionError(errorMessage(err, "Không thể xóa thành viên"))
+      setActionError(errorMessage(err, "Không thể loại bỏ thành viên"))
     } finally {
       setBusy(false)
     }
@@ -117,8 +118,11 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
             <MemberProfileDialog member={member} />
             {isOwner && member.role !== "owner" && (
               <>
+                <MemberCarePermissions member={member} onRefresh={onRefresh} />
                 <Button
-                  variant="outline"
+                  variant={
+                    member.status === "active" ? "warning" : "primary-outline"
+                  }
                   size="sm"
                   onClick={() => handleSuspend(member.id, member.status)}
                   disabled={busy}
@@ -130,13 +134,14 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
                   {member.status === "active" ? "Tạm ngưng" : "Kích hoạt"}
                 </Button>
                 <Button
-                  variant="outline"
+                  variant="destructive-outline"
                   size="sm"
                   onClick={() => handleRemove(member.id)}
                   disabled={busy}
-                  aria-label="Xóa thành viên"
+                  aria-label="Loại bỏ thành viên"
                 >
                   <HugeiconsIcon icon={Delete02Icon} className="size-3.5" />
+                  Loại bỏ
                 </Button>
               </>
             )}

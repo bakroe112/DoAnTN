@@ -40,16 +40,17 @@ export function DeleteConfirmDialog({
                 className="h-5 w-5 text-destructive"
               />
             </div>
-            <DialogTitle>Xác nhận xóa thuốc</DialogTitle>
+            <DialogTitle>Xác nhận ngừng thuốc</DialogTitle>
           </div>
           <DialogDescription>
-            Bạn có chắc chắn muốn xóa thuốc{" "}
+            Bạn có chắc chắn muốn ngừng thuốc{" "}
             {medicationName && (
               <span className="font-medium text-foreground">
                 &quot;{medicationName}&quot;
               </span>
             )}{" "}
-            không? Hành động này không thể hoàn tác.
+            không? Các lần uống trong tương lai sẽ dừng nhắc. Lịch sử đã ghi
+            nhận được giữ lại.
           </DialogDescription>
         </DialogHeader>
 
@@ -73,7 +74,7 @@ export function DeleteConfirmDialog({
             onClick={onConfirm}
             disabled={loading}
           >
-            {loading ? "Đang xóa..." : "Xóa"}
+            {loading ? "Đang lưu..." : "Ngừng thuốc"}
           </Button>
         </DialogFooter>
       </DialogContent>

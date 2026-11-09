@@ -16,16 +16,18 @@ export async function getAllLogs(): Promise<MedicationLog[]> {
       medications!inner(user_id)
     `
     )
-    .order("scheduled_time", { ascending: false })
+    .order("occurred_at", { ascending: false })
 
   if (error) throw error
 
   // Loại bỏ field join thừa trước khi return
-  return (data ?? []).map((row) => {
-    const log = { ...row }
-    delete log.medications
-    return log as MedicationLog
-  })
+  return attachRecorders(
+    (data ?? []).map((row) => {
+      const log = { ...row }
+      delete log.medications
+      return log as MedicationLog
+    })
+  )
 }
 
 // Lấy logs theo elderly_id (group-based access qua medications.elderly_id)
@@ -43,15 +45,17 @@ export async function getLogsByElderlyId(
     `
     )
     .eq("medications.elderly_id", elderlyId)
-    .order("scheduled_time", { ascending: false })
+    .order("occurred_at", { ascending: false })
 
   if (error) throw error
 
-  return (data ?? []).map((row) => {
-    const log = { ...row }
-    delete log.medications
-    return log as MedicationLog
-  })
+  return attachRecorders(
+    (data ?? []).map((row) => {
+      const log = { ...row }
+      delete log.medications
+      return log as MedicationLog
+    })
+  )
 }
 
 // Lấy logs theo medication_id
@@ -64,8 +68,26 @@ export async function getLogsByMedicationId(
     .from("medication_logs")
     .select("*")
     .eq("medication_id", medicationId)
-    .order("scheduled_time", { ascending: false })
+    .order("occurred_at", { ascending: false })
 
   if (error) throw error
-  return data ?? []
+  return attachRecorders(data ?? [])
+}
+
+async function attachRecorders(logs: MedicationLog[]) {
+  const ids = [
+    ...new Set(
+      logs.flatMap((log) => (log.recorded_by ? [log.recorded_by] : []))
+    ),
+  ]
+  if (!ids.length) return logs
+  const { data, error } = await getServiceClient()
+    .from("profiles")
+    .select("id,full_name")
+    .in("id", ids)
+  if (error) throw error
+  return logs.map((log) => ({
+    ...log,
+    recorded_by_name: data?.find((p) => p.id === log.recorded_by)?.full_name,
+  }))
 }

@@ -294,3 +294,16 @@
         @apply cursor-not-allowed;
     }
 }
+
+.health-print-root { display: none; }
+@media print {
+    @page { size: A4; margin: 14mm; }
+    body:has(> .health-print-root) { margin: 0 !important; color: #111 !important; background: white !important; }
+    body:has(> .health-print-root) > :not(.health-print-root) { display: none !important; }
+    .health-print-root { display: block !important; color: #111; background: white; }
+    .health-print-root * { color: #111 !important; background: transparent !important; box-shadow: none !important; }
+    .health-print-root h1, .health-print-root h2, .health-print-root h3, .health-print-root h4 { break-after: avoid; }
+    .health-print-root article, .health-print-root section { overflow: visible; }
+    .health-print-root dl > div, .health-print-root li { break-inside: avoid; }
+    .health-print-root p, .health-print-root dd { overflow-wrap: anywhere; }
+}

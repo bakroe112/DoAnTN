@@ -2,7 +2,8 @@ import type {
   Medication,
   MedicationLog,
   ScheduledDose,
-} from "./types/medication"
+} from "./types/medication.ts"
+import { planAt } from "./medication-plan.ts"
 
 export const MEDICATION_TIME_ZONE = "Asia/Ho_Chi_Minh"
 const DAY_MS = 86_400_000
@@ -104,9 +105,9 @@ export function buildScheduledDoses(
   const weekday = DAY_NAMES[new Date(`${dateKey}T00:00:00Z`).getUTCDay()]
   const logMap = new Map(
     logs
-      .filter((log) => log.scheduled_time_verified)
+      .filter((log) => log.scheduled_time_verified && log.scheduled_time)
       .map((log) => [
-        `${log.medication_id}:${+new Date(log.scheduled_time)}`,
+        `${log.medication_id}:${+new Date(log.scheduled_time!)}`,
         log,
       ])
   )
@@ -114,16 +115,29 @@ export function buildScheduledDoses(
   for (const med of medications) {
     if (elderlyId && med.elderly_id !== elderlyId) continue
     for (const schedule of med.schedules) {
-      if (!schedule.days.includes(weekday)) continue
+      if (
+        !schedule.days.includes(weekday) ||
+        dateKey < schedule.start_date ||
+        (schedule.end_date && dateKey > schedule.end_date)
+      )
+        continue
       const scheduled = new Date(`${dateKey}T${schedule.time}:00+07:00`)
+      const plan = planAt(med.plans, scheduled)
+      if (
+        !plan ||
+        plan.id !== schedule.plan_id ||
+        plan.state !== "active" ||
+        plan.use_mode !== "scheduled"
+      )
+        continue
       const key = `${med.id}:${+scheduled}`
       const log = logMap.get(key) ?? null
       if (doses.has(key)) continue
       doses.set(key, {
         medication_id: med.id,
-        medication_name: med.name,
-        dosage: med.dosage,
-        instructions: med.instructions,
+        medication_name: log?.medication_name ?? plan.name,
+        dosage: log?.dosage_snapshot ?? schedule.dosage,
+        instructions: log?.instructions_snapshot ?? schedule.instructions,
         schedule_id: schedule.id,
         time: schedule.time,
         scheduled_time: scheduled.toISOString(),
@@ -131,6 +145,37 @@ export function buildScheduledDoses(
         status: log?.status ?? "PENDING",
       })
     }
+  }
+  //  An early recorded dose retains its original identity even after a plan edit.
+  for (const log of logs) {
+    if (
+      !log.scheduled_time_verified ||
+      !log.scheduled_time ||
+      !log.schedule_id ||
+      medicationDateKey(new Date(log.scheduled_time)) !== dateKey ||
+      !medications.some(
+        (m) =>
+          m.id === log.medication_id &&
+          (!elderlyId || m.elderly_id === elderlyId)
+      )
+    )
+      continue
+    const key = `${log.medication_id}:${+new Date(log.scheduled_time)}`
+    doses.set(key, {
+      medication_id: log.medication_id,
+      medication_name: log.medication_name,
+      dosage:
+        log.dosage_snapshot ??
+        doses.get(key)?.dosage ??
+        "Chưa lưu liều tại thời điểm ghi nhận",
+      instructions:
+        log.instructions_snapshot ?? doses.get(key)?.instructions ?? "",
+      scheduled_time: log.scheduled_time,
+      schedule_id: log.schedule_id,
+      time: formatMedicationDateTime(log.scheduled_time).time,
+      log,
+      status: log.status,
+    })
   }
   return [...doses.values()].sort(
     (a, b) =>

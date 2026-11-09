@@ -11,7 +11,6 @@ export function initialElderlyForm(profile?: ElderlyProfile | null) {
     phone: profile?.phone ?? "",
     address: profile?.address ?? "",
     notes: profile?.notes ?? "",
-    health_conditions: profile?.health_conditions ?? "",
     emergency_contact: profile?.emergency_contact ?? "",
   }
 }
@@ -26,7 +25,6 @@ const fields = [
 ] as const
 const textareas = [
   ["address", "Địa chỉ"],
-  ["health_conditions", "Tình trạng sức khỏe"],
   ["notes", "Ghi chú"],
 ] as const
 

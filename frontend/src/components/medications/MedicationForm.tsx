@@ -9,18 +9,18 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/src/components/ui/dialog"
 import { Button } from "@/src/components/ui/button"
-import { Input } from "@/src/components/ui/input"
-import { Textarea } from "@/src/components/ui/textarea"
-import { Label } from "@/src/components/ui/label"
 import { useMedicationForm } from "./medication-form-state"
+import { MedicationInfoFields } from "./MedicationInfoFields"
 import { MedicationScheduleFields } from "./MedicationScheduleFields"
+import { PhaseDateFields } from "./PhaseDateFields"
+import { PrnPhaseFields } from "./PrnPhaseFields"
+import { MedicationPlanPreview } from "./MedicationPlanPreview"
 
-interface MedicationFormProps {
+interface Props {
   open: boolean
   onOpenChange: (open: boolean) => void
   medication?: Medication | null
@@ -28,148 +28,117 @@ interface MedicationFormProps {
   elderlyProfiles: ElderlyProfile[]
   selectedElderlyId: string
 }
-
-//  Mỗi lần mở form đều có dữ liệu ban đầu mới.
-export function MedicationForm(props: MedicationFormProps) {
+export function MedicationForm(props: Props) {
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       {props.open && (
-        <MedicationFormContent key={props.medication?.id ?? "new"} {...props} />
+        <FormContent key={props.medication?.id ?? "new"} {...props} />
       )}
     </Dialog>
   )
 }
 
-function MedicationFormContent({
-  medication,
-  onOpenChange,
-  onSubmit,
-  elderlyProfiles,
-  selectedElderlyId,
-}: MedicationFormProps) {
-  const {
-    formData,
-    setFormData,
-    errors,
-    loading,
-    submit,
-    addSchedule,
-    removeSchedule,
-    updateSchedule,
-  } = useMedicationForm(medication, elderlyProfiles, selectedElderlyId)
+function FormContent(props: Props) {
+  const form = useMedicationForm(props.medication, props.selectedElderlyId)
+  const { formData: data, setFormData, loading, error, updatePhase } = form
   return (
-    <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+    <DialogContent className="max-h-[90vh] w-[calc(100%-1rem)] max-w-3xl overflow-y-auto">
       <DialogHeader>
         <DialogTitle>
-          {medication ? "Sửa thông tin thuốc" : "Thêm thuốc mới"}
+          {props.medication ? "Cập nhật kế hoạch thuốc" : "Thêm kế hoạch thuốc"}
         </DialogTitle>
         <DialogDescription>
-          Điền thông tin thuốc và lịch uống cho người cao tuổi được chọn
+          Nhập theo toa hoặc hướng dẫn đã có. Thay đổi chỉ áp dụng cho những lần
+          uống trong tương lai.
         </DialogDescription>
       </DialogHeader>
       <form
-        className="space-y-4"
+        className="space-y-5"
         onSubmit={async (e) => {
           e.preventDefault()
-          if (await submit(onSubmit)) onOpenChange(false)
+          if (await form.submit(props.onSubmit)) props.onOpenChange(false)
         }}
       >
-        <fieldset disabled={loading} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="medication-elderly">Người cao tuổi *</Label>
-            <select
-              id="medication-elderly"
-              value={formData.elderly_id}
-              disabled={!!medication}
-              onChange={(e) =>
-                setFormData({ ...formData, elderly_id: e.target.value })
-              }
-              aria-invalid={!!errors.elderly_id}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
-            >
-              <option value="">Chọn người cao tuổi</option>
-              {elderlyProfiles.map((elderly) => (
-                <option key={elderly.id} value={elderly.id}>
-                  {elderly.full_name}
-                </option>
-              ))}
-            </select>
-            {errors.elderly_id && (
-              <p className="text-sm text-destructive">{errors.elderly_id}</p>
-            )}
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="name">Tên thuốc *</Label>
-            <Input
-              id="name"
-              value={formData.name}
-              placeholder="VD: Aspirin 100mg"
-              onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
-              }
-              aria-invalid={!!errors.name}
-            />
-            {errors.name && (
-              <p className="text-sm text-destructive">{errors.name}</p>
-            )}
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="dosage">Liều lượng *</Label>
-            <Input
-              id="dosage"
-              value={formData.dosage}
-              placeholder="VD: 1 viên"
-              onChange={(e) =>
-                setFormData({ ...formData, dosage: e.target.value })
-              }
-              aria-invalid={!!errors.dosage}
-            />
-            {errors.dosage && (
-              <p className="text-sm text-destructive">{errors.dosage}</p>
-            )}
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="instructions">Hướng dẫn sử dụng *</Label>
-            <Textarea
-              id="instructions"
-              value={formData.instructions}
-              placeholder="VD: Uống sau bữa ăn sáng"
-              rows={3}
-              onChange={(e) =>
-                setFormData({ ...formData, instructions: e.target.value })
-              }
-              aria-invalid={!!errors.instructions}
-            />
-            {errors.instructions && (
-              <p className="text-sm text-destructive">{errors.instructions}</p>
-            )}
-          </div>
-          <MedicationScheduleFields
-            schedules={formData.schedules}
-            errors={errors}
-            add={addSchedule}
-            remove={removeSchedule}
-            update={updateSchedule}
+        <fieldset disabled={loading} className="space-y-5">
+          <MedicationInfoFields
+            data={data}
+            onChange={setFormData}
+            profiles={props.elderlyProfiles}
+            editing={!!props.medication}
           />
+          {data.phases.map((phase, index) => (
+            <section
+              key={phase.id ?? index}
+              className="space-y-4 rounded-xl border p-4"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-semibold">Giai đoạn {index + 1}</h3>
+                {data.phases.length > 1 && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="destructive-outline"
+                    onClick={() =>
+                      setFormData({
+                        ...data,
+                        phases: data.phases.filter((_, i) => i !== index),
+                      })
+                    }
+                  >
+                    Bỏ giai đoạn
+                  </Button>
+                )}
+              </div>
+              <PhaseDateFields
+                phase={phase}
+                onChange={(p) => updatePhase(index, p)}
+              />
+              {data.use_mode === "scheduled" ? (
+                <MedicationScheduleFields
+                  phase={phase}
+                  onChange={(p) => updatePhase(index, p)}
+                />
+              ) : (
+                <PrnPhaseFields
+                  phase={phase}
+                  onChange={(p) => updatePhase(index, p)}
+                />
+              )}
+            </section>
+          ))}
+          <Button
+            type="button"
+            variant="primary-outline"
+            onClick={form.addPhase}
+          >
+            Thêm giai đoạn
+          </Button>
+          <section className="space-y-3 rounded-xl bg-muted/30 p-4">
+            <h3 className="font-semibold">Xem trước kế hoạch</h3>
+            <MedicationPlanPreview phases={data.phases} mode={data.use_mode} />
+          </section>
         </fieldset>
-        {errors.submit && (
+        {error && (
           <p role="alert" className="text-sm text-destructive">
-            {errors.submit}
+            {error}
           </p>
         )}
-        <DialogFooter>
+        <div className="flex justify-end gap-3">
           <Button
             type="button"
             variant="outline"
             disabled={loading}
-            onClick={() => onOpenChange(false)}
+            onClick={() => props.onOpenChange(false)}
           >
             Hủy
           </Button>
-          <Button type="submit" disabled={loading || !elderlyProfiles.length}>
-            {loading ? "Đang lưu..." : medication ? "Cập nhật" : "Thêm thuốc"}
+          <Button
+            type="submit"
+            disabled={loading || !props.elderlyProfiles.length}
+          >
+            {loading ? "Đang lưu..." : "Lưu kế hoạch"}
           </Button>
-        </DialogFooter>
+        </div>
       </form>
     </DialogContent>
   )

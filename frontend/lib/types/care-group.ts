@@ -32,6 +32,8 @@ export interface CareGroupMember {
   relationship: string
   status: MemberStatus
   joined_at: string
+  can_edit_health: boolean
+  can_manage_medications: boolean
   created_at: string
   //  Join voi profiles
   profile?: Profile
@@ -89,9 +91,10 @@ export type CreateElderlyPayload = {
   address?: string
   notes?: string
   avatar_url?: string
-  health_conditions?: string
   emergency_contact?: string
 }
 
 //  Payload khi cap nhat elderly profile
-export type UpdateElderlyPayload = Partial<Omit<CreateElderlyPayload, "care_group_id">>
+export type UpdateElderlyPayload = Partial<
+  Omit<CreateElderlyPayload, "care_group_id">
+>

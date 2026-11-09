@@ -1,101 +1,104 @@
+import type { MedicationPhase } from "@/lib/types/medication"
+import { weekdays } from "@/lib/medication-validation"
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
-import { Label } from "@/src/components/ui/label"
-import { Checkbox } from "@/src/components/ui/checkbox"
-import { allDays, type FormSchedule } from "./medication-form-state"
-
-interface Props {
-  schedules: FormSchedule[]
-  errors: Record<string, string>
-  add: () => void
-  remove: (index: number) => void
-  update: (index: number, schedule: FormSchedule) => void
-}
+import { newSchedule } from "./medication-form-state"
 
 export function MedicationScheduleFields({
-  schedules,
-  errors,
-  add,
-  remove,
-  update,
-}: Props) {
+  phase,
+  onChange,
+}: {
+  phase: MedicationPhase
+  onChange: (value: MedicationPhase) => void
+}) {
+  const update = (
+    index: number,
+    value: Partial<MedicationPhase["schedules"][number]>
+  ) =>
+    onChange({
+      ...phase,
+      schedules: phase.schedules.map((s, i) =>
+        i === index ? { ...s, ...value } : s
+      ),
+    })
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <Label>Lịch uống thuốc *</Label>
-        <Button type="button" variant="outline" size="sm" onClick={add}>
-          Thêm lịch
-        </Button>
-      </div>
-      {errors.schedules && (
-        <p className="text-sm text-destructive">{errors.schedules}</p>
-      )}
-      {schedules.map((schedule, index) => (
+      {phase.schedules.map((slot, index) => (
         <div
-          key={schedule.tempId}
-          className="space-y-3 rounded-2xl border border-border p-4"
+          key={slot.id ?? index}
+          className="space-y-3 rounded-lg bg-muted/30 p-3"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Lịch {index + 1}</span>
-            {schedules.length > 1 && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => remove(index)}
-              >
-                Xóa lịch
-              </Button>
-            )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="space-y-1 text-sm">
+              Giờ uống *
+              <Input
+                required
+                type="time"
+                value={slot.time}
+                onChange={(e) => update(index, { time: e.target.value })}
+              />
+            </label>
+            <label className="space-y-1 text-sm">
+              Liều mỗi lần *
+              <Input
+                required
+                value={slot.dosage}
+                placeholder="VD: 1 viên"
+                onChange={(e) => update(index, { dosage: e.target.value })}
+              />
+            </label>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor={`time-${index}`}>Giờ uống</Label>
+          <label className="block space-y-1 text-sm">
+            Hướng dẫn tại khung giờ này
             <Input
-              id={`time-${index}`}
-              type="time"
-              value={schedule.time}
-              onChange={(e) =>
-                update(index, { ...schedule, time: e.target.value })
-              }
-              aria-invalid={!!errors[`schedule-${index}-time`]}
+              value={slot.instructions}
+              onChange={(e) => update(index, { instructions: e.target.value })}
             />
-            {errors[`schedule-${index}-time`] && (
-              <p className="text-sm text-destructive">
-                {errors[`schedule-${index}-time`]}
-              </p>
-            )}
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {allDays.map((day) => (
-              <div key={day.id} className="flex items-center gap-2">
-                <Checkbox
-                  id={`${schedule.tempId}-${day.id}`}
-                  checked={schedule.days.includes(day.id)}
-                  onCheckedChange={() =>
+          </label>
+          <div className="flex flex-wrap gap-3">
+            {weekdays.map((day, i) => (
+              <label key={day} className="flex items-center gap-1 text-sm">
+                <input
+                  type="checkbox"
+                  checked={slot.days.includes(day)}
+                  onChange={(e) =>
                     update(index, {
-                      ...schedule,
-                      days: schedule.days.includes(day.id)
-                        ? schedule.days.filter((d) => d !== day.id)
-                        : [...schedule.days, day.id],
+                      days: e.target.checked
+                        ? [...slot.days, day]
+                        : slot.days.filter((d) => d !== day),
                     })
                   }
                 />
-                <Label
-                  htmlFor={`${schedule.tempId}-${day.id}`}
-                  className="cursor-pointer text-sm font-normal"
-                >
-                  {day.label}
-                </Label>
-              </div>
+                {i === 6 ? "CN" : `T${i + 2}`}
+              </label>
             ))}
           </div>
-          {errors[`schedule-${index}-days`] && (
-            <p className="text-sm text-destructive">
-              {errors[`schedule-${index}-days`]}
-            </p>
+          {phase.schedules.length > 1 && (
+            <Button
+              type="button"
+              variant="destructive-outline"
+              size="sm"
+              onClick={() =>
+                onChange({
+                  ...phase,
+                  schedules: phase.schedules.filter((_, i) => i !== index),
+                })
+              }
+            >
+              Bỏ khung giờ
+            </Button>
           )}
         </div>
       ))}
+      <Button
+        type="button"
+        variant="primary-outline"
+        onClick={() =>
+          onChange({ ...phase, schedules: [...phase.schedules, newSchedule()] })
+        }
+      >
+        Thêm khung giờ
+      </Button>
     </div>
   )
 }

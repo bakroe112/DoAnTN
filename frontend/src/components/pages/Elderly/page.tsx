@@ -15,6 +15,7 @@ import {
 } from "@/src/components/care-group/GroupState"
 import { ElderlyWorkspace } from "@/src/components/elderly/ElderlyWorkspace"
 import { ElderlyDetailDialog } from "@/src/components/elderly/ElderlyDetailDialog"
+import { ElderlyDetailPage } from "@/src/components/elderly/ElderlyDetailPage"
 
 export default function ElderlyContainerPage() {
   const group = useCareGroup()
@@ -36,6 +37,8 @@ export default function ElderlyContainerPage() {
     next.delete("id")
     router.replace(`/elderly${next.size ? `?${next}` : ""}`, { scroll: false })
   }
+
+  if (selectedId) return <ElderlyDetailPage key={selectedId} id={selectedId} />
 
   return (
     <div className="space-y-6 p-6">

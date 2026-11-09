@@ -27,6 +27,12 @@ export function TodayMedicationDoses({ doses, now, onRecord }: Props) {
             <span className="text-sm font-medium">{dose.time}</span>
             <MedicationStatusBadge status={dose.status} />
           </div>
+          <p className="text-sm font-medium">Liều: {dose.dosage}</p>
+          {dose.instructions && (
+            <p className="text-sm whitespace-pre-wrap text-muted-foreground">
+              {dose.instructions}
+            </p>
+          )}
           {isDoseOverdue(dose, now) && (
             <p className="text-xs text-risk-medium">Quá giờ, chưa xác nhận</p>
           )}

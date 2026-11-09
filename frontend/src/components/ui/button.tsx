@@ -8,7 +8,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        default:
+          "bg-primary-dark text-white hover:bg-primary-dark/90 dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/85",
+        "primary-outline":
+          "border-primary/35 bg-primary/5 text-primary-dark hover:border-primary/60 hover:bg-primary/10 dark:bg-primary/10 dark:text-primary dark:hover:bg-primary/20",
+        "secondary-outline":
+          "border-secondary/30 bg-accent text-accent-foreground hover:border-secondary/50 hover:bg-secondary/15 dark:hover:bg-secondary/20",
+        warning:
+          "border-risk-medium/40 bg-risk-medium/10 text-amber-800 hover:bg-risk-medium/20 focus-visible:border-risk-medium focus-visible:ring-risk-medium/30 dark:text-risk-medium",
         outline:
           "border-border bg-input/30 hover:bg-input/50 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         secondary:
@@ -16,7 +23,9 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+          "border-destructive bg-destructive text-white hover:border-rose-700 hover:bg-rose-700 focus-visible:border-destructive focus-visible:ring-destructive/30 dark:text-background dark:hover:border-destructive dark:hover:bg-destructive/90",
+        "destructive-outline":
+          "border-destructive/35 bg-destructive/5 text-rose-700 hover:border-destructive/60 hover:bg-destructive/10 focus-visible:border-destructive focus-visible:ring-destructive/25 dark:bg-destructive/10 dark:text-destructive",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

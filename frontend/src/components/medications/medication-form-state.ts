@@ -2,114 +2,108 @@ import { useState } from "react"
 import type {
   CreateMedicationPayload,
   Medication,
+  MedicationPhase,
 } from "@/lib/types/medication"
-import type { ElderlyProfile } from "@/lib/types/care-group"
+import { localDateKey } from "@/lib/medication-plan"
+import {
+  validateMedicationPayload,
+  weekdays,
+} from "@/lib/medication-validation"
+import { errorMessage } from "@/lib/utils/error-message"
 
-export const allDays = [
-  { id: "monday", label: "Thứ 2" },
-  { id: "tuesday", label: "Thứ 3" },
-  { id: "wednesday", label: "Thứ 4" },
-  { id: "thursday", label: "Thứ 5" },
-  { id: "friday", label: "Thứ 6" },
-  { id: "saturday", label: "Thứ 7" },
-  { id: "sunday", label: "Chủ nhật" },
-]
-export type FormSchedule = { tempId: string; time: string; days: string[] }
-const newSchedule = (): FormSchedule => ({
-  tempId: crypto.randomUUID(),
+export const newSchedule = () => ({
+  id: crypto.randomUUID(),
   time: "08:00",
-  days: allDays.map((day) => day.id),
+  days: [...weekdays],
+  dosage: "",
+  instructions: "",
+})
+export const newPhase = (
+  start = localDateKey(new Date())
+): MedicationPhase => ({
+  id: crypto.randomUUID(),
+  start_date: start,
+  end_date: null,
+  schedules: [newSchedule()],
+  dosage: "",
+  instructions: "",
+  condition: "",
+  max_doses_per_day: null,
+  min_interval_hours: null,
 })
 
 export function useMedicationForm(
   medication: Medication | null | undefined,
-  profiles: ElderlyProfile[],
-  selectedElderlyId?: string
+  elderlyId: string
 ) {
   const [loading, setLoading] = useState(false)
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [formData, setFormData] = useState(() => ({
+  const [error, setError] = useState<string | null>(null)
+  const [formData, setFormData] = useState<CreateMedicationPayload>(() => ({
+    elderly_id: medication?.elderly_id ?? elderlyId,
     name: medication?.name ?? "",
-    dosage: medication?.dosage ?? "",
-    instructions: medication?.instructions ?? "",
-    elderly_id:
-      medication?.elderly_id ??
-      selectedElderlyId ??
-      (profiles.length === 1 ? profiles[0].id : ""),
-    schedules: medication
-      ? medication.schedules.map((s) => ({ ...s, tempId: s.id }))
-      : [newSchedule()],
+    strength: medication?.strength ?? "",
+    indication: medication?.indication ?? "",
+    use_mode: medication?.use_mode ?? "scheduled",
+    doctor: medication?.doctor ?? "",
+    facility: medication?.facility ?? "",
+    prescribed_on: medication?.prescribed_on ?? null,
+    condition_ids: medication?.condition_ids ?? [],
+    phases: (
+      medication?.plans.find((p) => !p.valid_until)?.phases ?? [newPhase()]
+    ).map((p) => ({ ...p, id: p.id ?? crypto.randomUUID() })),
   }))
-
-  function validate() {
-    const next: Record<string, string> = {}
-    if (!profiles.some((p) => p.id === formData.elderly_id))
-      next.elderly_id = "Vui lòng chọn người cao tuổi"
-    if (!formData.name.trim()) next.name = "Tên thuốc không được để trống"
-    if (!formData.dosage.trim()) next.dosage = "Liều lượng không được để trống"
-    if (!formData.instructions.trim())
-      next.instructions = "Hướng dẫn không được để trống"
-    if (!formData.schedules.length)
-      next.schedules = "Phải có ít nhất một lịch uống thuốc"
-    formData.schedules.forEach((s, i) => {
-      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(s.time))
-        next[`schedule-${i}-time`] = "Giờ uống không hợp lệ"
-      if (!s.days.length)
-        next[`schedule-${i}-days`] = "Phải chọn ít nhất một ngày"
-    })
-    setErrors(next)
-    return Object.keys(next).length === 0
-  }
 
   async function submit(
     onSubmit: (payload: CreateMedicationPayload) => Promise<void>
   ) {
-    if (!validate()) return false
+    if (loading) return false
+    const validation = validateMedicationPayload(formData)
+    setError(validation)
+    if (validation) return false
     setLoading(true)
     try {
       await onSubmit({
         ...formData,
         name: formData.name.trim(),
-        dosage: formData.dosage.trim(),
-        instructions: formData.instructions.trim(),
-        schedules: formData.schedules.map(({ time, days }) => ({ time, days })),
+        indication: formData.indication.trim(),
       })
       return true
-    } catch (error) {
-      setErrors({
-        submit:
-          error instanceof Error
-            ? error.message
-            : "Không thể lưu thuốc. Vui lòng thử lại.",
-      })
+    } catch (cause) {
+      setError(errorMessage(cause, "Không thể lưu kế hoạch thuốc"))
       return false
     } finally {
       setLoading(false)
     }
   }
-
-  function updateSchedule(index: number, schedule: FormSchedule) {
+  function updatePhase(index: number, phase: MedicationPhase) {
     setFormData((prev) => ({
       ...prev,
-      schedules: prev.schedules.map((s, i) => (i === index ? schedule : s)),
+      phases: prev.phases.map((p, i) => (i === index ? phase : p)),
     }))
+  }
+  function addPhase() {
+    const last = formData.phases.at(-1)
+    if (!last?.end_date) {
+      setError(
+        "Hãy nhập ngày kết thúc giai đoạn cuối trước khi thêm giai đoạn tiếp theo"
+      )
+      return
+    }
+    const next = new Date(`${last.end_date}T00:00:00Z`)
+    next.setUTCDate(next.getUTCDate() + 1)
+    setFormData((prev) => ({
+      ...prev,
+      phases: [...prev.phases, newPhase(next.toISOString().slice(0, 10))],
+    }))
+    setError(null)
   }
   return {
     formData,
     setFormData,
-    errors,
+    error,
     loading,
     submit,
-    updateSchedule,
-    addSchedule: () =>
-      setFormData((prev) => ({
-        ...prev,
-        schedules: [...prev.schedules, newSchedule()],
-      })),
-    removeSchedule: (index: number) =>
-      setFormData((prev) => ({
-        ...prev,
-        schedules: prev.schedules.filter((_, i) => i !== index),
-      })),
+    updatePhase,
+    addPhase,
   }
 }
