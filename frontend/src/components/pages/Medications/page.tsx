@@ -1,12 +1,11 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { GroupSelector } from "@/src/components/care-group/GroupState"
 import { EmptyState, LoadError } from "@/src/components/ui/resource-state"
 import { useRouter, useSearchParams } from "next/navigation"
 import { reminderUrl } from "@/lib/notifications/reminder-window"
 import { useCareGroup } from "@/lib/hooks/use-care-group"
-import { createClient } from "@/lib/supabase/browser"
+import { useCurrentUser } from "@/lib/hooks/use-current-user"
 import { Skeleton } from "@/src/components/ui/skeleton"
 import { MedicationGroup } from "@/src/components/medications/MedicationGroup"
 import { useCarePermissions } from "@/lib/hooks/use-care-permissions"
@@ -25,18 +24,7 @@ export default function MedicationsPage() {
     refresh,
   } = useCareGroup(search.get("groupId"))
   const permissions = useCarePermissions(currentGroupId)
-  const [userId, setUserId] = useState<string | null>(null)
-  useEffect(() => {
-    let active = true
-    createClient()
-      .auth.getUser()
-      .then(({ data }) => {
-        if (active) setUserId(data.user?.id ?? null)
-      })
-    return () => {
-      active = false
-    }
-  }, [])
+  const { user } = useCurrentUser()
 
   return (
     <div className="flex h-full flex-col">
@@ -77,7 +65,7 @@ export default function MedicationsPage() {
           onSelectElderly={(id) =>
             router.replace(reminderUrl(currentGroup.id, id))
           }
-          canManage={!!userId && permissions.canManageMedications}
+          canManage={!!user && permissions.canManageMedications}
         />
       ) : (
         <EmptyState

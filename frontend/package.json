@@ -13,6 +13,8 @@
     "test:ui": "tsx --import ./tests/dom-setup.mjs --test tests/shared-controls.test.tsx tests/shared-fields.test.tsx tests/shared-dialogs.test.tsx tests/shared-tabs.test.tsx",
     "test:reminders": "node --experimental-strip-types --test tests/medication-reminders.test.mjs",
     "test:medications": "node --experimental-strip-types --test tests/medication-doses.test.mjs tests/medication-plan.test.mjs",
+    "test:medication-filters": "node --experimental-strip-types --test tests/medication-filters.test.mjs",
+    "test:tab-resume": "node --experimental-test-module-mocks --import tsx --import ./tests/tab-resume-setup.mjs --test tests/resource-refresh.test.tsx tests/tab-resume.test.tsx tests/medication-draft-resume.test.tsx",
     "test:healthcare-db": "node --experimental-strip-types --test tests/healthcare-database.test.mjs tests/healthcare-intake.test.mjs tests/healthcare-profile.test.mjs tests/healthcare-reminder-parity.test.mjs tests/healthcare-legacy-regressions.test.mjs",
     "test:healthcare-concurrency": "node tests/native-healthcare-concurrency.mjs",
     "test:healthcare-ui": "tsx --import ./tests/dom-setup.mjs --test tests/health-record-draft.test.tsx tests/care-permissions.test.tsx",

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { errorMessage } from "@/lib/utils/error-message"
 
-//  Results belong to a request key and revision, so old responses stay hidden.
+//  Keep same-key content mounted during refresh; never reuse another key's data.
 export function useResource<T>(
   key: string | null,
   load: (key: string) => Promise<T>,
@@ -16,12 +16,14 @@ export function useResource<T>(
     revision: number
     data: T | null
     error: string | null
+    resolved: boolean
   } | null>(null)
   const refresh = useCallback(() => setRevision((value) => value + 1), [])
   const replace = useCallback(
     (data: T) => {
       request.current += 1
-      if (key !== null) setResult({ key, revision, data, error: null })
+      if (key !== null)
+        setResult({ key, revision, data, error: null, resolved: true })
     },
     [key, revision]
   )
@@ -33,16 +35,17 @@ export function useResource<T>(
     load(key).then(
       (data) => {
         if (active && requestId === request.current)
-          setResult({ key, revision, data, error: null })
+          setResult({ key, revision, data, error: null, resolved: true })
       },
       (error: unknown) => {
         if (active && requestId === request.current)
-          setResult({
+          setResult((previous) => ({
             key,
             revision,
-            data: null,
+            data: previous?.key === key ? previous.data : null,
             error: errorMessage(error, fallback),
-          })
+            resolved: previous?.key === key && previous.resolved,
+          }))
       }
     )
     return () => {
@@ -50,12 +53,15 @@ export function useResource<T>(
     }
   }, [key, revision, load, fallback])
 
-  const current =
-    result?.key === key && result?.revision === revision ? result : null
+  const current = result?.key === key ? result : null
+  const pending = key !== null && current?.revision !== revision
+  const error = current?.error ?? null
   return {
     data: current?.data ?? null,
-    error: current?.error ?? null,
-    loading: key !== null && current === null,
+    error: current?.resolved ? null : error,
+    refreshError: current?.resolved ? error : null,
+    loading: pending && !current?.resolved,
+    refreshing: pending,
     refresh,
     replace,
   }

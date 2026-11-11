@@ -3,9 +3,11 @@
 import { useEffect } from "react"
 import { getServiceClient } from "@/lib/services/client"
 import { useResource } from "./use-resource"
+import { useCurrentUser } from "./use-current-user"
 import type { CarePermissions } from "@/lib/types/health"
 
-async function loadPermissions(groupId: string): Promise<CarePermissions> {
+async function loadPermissions(key: string): Promise<CarePermissions> {
+  const groupId = key.slice(key.indexOf(":") + 1)
   const { data, error } = await getServiceClient().rpc("get_care_permissions", {
     p_group_id: groupId,
   })
@@ -14,8 +16,9 @@ async function loadPermissions(groupId: string): Promise<CarePermissions> {
 }
 
 export function useCarePermissions(groupId: string | null) {
+  const auth = useCurrentUser()
   const resource = useResource(
-    groupId,
+    auth.user && groupId ? `${auth.user.id}:${groupId}` : null,
     loadPermissions,
     "Không thể tải quyền chăm sóc"
   )
@@ -23,18 +26,18 @@ export function useCarePermissions(groupId: string | null) {
   useEffect(() => {
     window.addEventListener("focus", refresh)
     window.addEventListener("care-permissions-changed", refresh)
-    const { data } = getServiceClient().auth.onAuthStateChange((event) => {
-      if (event !== "INITIAL_SESSION" && event !== "TOKEN_REFRESHED") refresh()
-    })
     return () => {
       window.removeEventListener("focus", refresh)
       window.removeEventListener("care-permissions-changed", refresh)
-      data.subscription.unsubscribe()
     }
   }, [refresh])
+  const error = auth.error ?? resource.error ?? resource.refreshError
   return {
     ...resource,
-    canEditHealth: resource.data?.can_edit_health ?? false,
-    canManageMedications: resource.data?.can_manage_medications ?? false,
+    loading: auth.loading || resource.loading,
+    error,
+    canEditHealth: !error && (resource.data?.can_edit_health ?? false),
+    canManageMedications:
+      !error && (resource.data?.can_manage_medications ?? false),
   }
 }

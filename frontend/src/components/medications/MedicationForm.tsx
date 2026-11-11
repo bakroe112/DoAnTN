@@ -29,6 +29,7 @@ interface Props {
   onSubmit: (data: CreateMedicationPayload) => Promise<void>
   elderlyProfiles: ElderlyProfile[]
   selectedElderlyId: string
+  canManage: boolean
 }
 export function MedicationForm(props: Props) {
   return (
@@ -58,10 +59,20 @@ function FormContent(props: Props) {
         className="space-y-5"
         onSubmit={async (e) => {
           e.preventDefault()
+          if (!props.canManage) return
           if (await form.submit(props.onSubmit)) props.onOpenChange(false)
         }}
       >
-        <fieldset disabled={loading} className="space-y-5">
+        {!props.canManage && (
+          <FeedbackMessage variant="info">
+            Chưa thể chỉnh sửa hoặc lưu kế hoạch. Thông tin đang nhập vẫn được
+            giữ lại.
+          </FeedbackMessage>
+        )}
+        <fieldset
+          disabled={loading || !props.canManage}
+          className="space-y-5"
+        >
           <MedicationInfoFields
             data={data}
             onChange={setFormData}
@@ -123,7 +134,9 @@ function FormContent(props: Props) {
         <FeedbackMessage>{error}</FeedbackMessage>
         <FormActions
           busy={loading}
-          disabled={loading || !props.elderlyProfiles.length}
+          disabled={
+            loading || !props.canManage || !props.elderlyProfiles.length
+          }
           confirmLabel="Lưu kế hoạch"
           busyLabel="Đang lưu..."
           onCancel={() => props.onOpenChange(false)}

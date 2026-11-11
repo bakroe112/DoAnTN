@@ -1,9 +1,6 @@
 "use client"
 
-import { useId, useState } from "react"
-import { TabNavigation } from "@/src/components/ui/tab-navigation"
-import { LoadError } from "@/src/components/ui/resource-state"
-import { SkeletonList } from "@/src/components/ui/skeleton"
+import { useState } from "react"
 import type {
   CreateMedicationPayload,
   Medication,
@@ -12,9 +9,8 @@ import type {
 import type { ElderlyProfile } from "@/lib/types/care-group"
 import { medicationService } from "@/lib/services/medication"
 import { Button } from "@/src/components/ui/button"
-import { MedicationList } from "./MedicationList"
+import { MedicationBrowser } from "./MedicationBrowser"
 import { MedicationForm } from "./MedicationForm"
-import { MedicationLogView } from "./MedicationLogView"
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog"
 import { DoseRecordDialog } from "./DoseRecordDialog"
 import { useElderlyMedications } from "./use-elderly-medications"
@@ -36,8 +32,6 @@ export function MedicationWorkspace({
 }: Props) {
   const { medications, logs, doses, now, loading, error, reload } =
     useElderlyMedications(elderlyId)
-  const [tab, setTab] = useState<"list" | "logs">("list")
-  const tabId = useId()
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Medication | null>(null)
   const [deleting, setDeleting] = useState<Medication | null>(null)
@@ -95,62 +89,38 @@ export function MedicationWorkspace({
           thông tin thuốc và lịch uống, hoặc cấp quyền cho thành viên.
         </p>
       )}
-      <TabNavigation
-        items={{ list: "Danh sách thuốc", logs: "Lịch sử uống thuốc" }}
-        value={tab}
-        onValueChange={setTab}
-        label="Quản lý thuốc"
-        idPrefix={tabId}
-      />
       <FeedbackMessage>{actionError}</FeedbackMessage>
-      <div
-        role="tabpanel"
-        id={`${tabId}-panel-${tab}`}
-        aria-labelledby={`${tabId}-tab-${tab}`}
-      >
-        {error ? (
-          <LoadError message={error} retry={() => void reload()} />
-        ) : loading ? (
-          <SkeletonList
-            className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
-            itemClassName="h-64 rounded-2xl"
-          />
-        ) : tab === "logs" ? (
-          <div className="mx-auto max-w-3xl">
-            <MedicationLogView logs={logs} />
-          </div>
-        ) : (
-          <MedicationList
-            medications={medications}
-            doses={doses}
-            now={now}
-            canManage={canManage}
-            onEdit={(med) => {
-              setEditing(med)
-              setFormOpen(true)
-            }}
-            onDelete={(med) => {
-              setActionError(null)
-              setDeleting(med)
-            }}
-            onRecord={(dose) => {
-              setActionError(null)
-              setUpdating(dose)
-            }}
-            onChanged={reload}
-          />
-        )}
-      </div>
-      {canManage && (
-        <MedicationForm
-          open={formOpen}
-          onOpenChange={setFormOpen}
-          medication={editing}
-          onSubmit={save}
-          elderlyProfiles={profiles}
-          selectedElderlyId={elderlyId}
-        />
-      )}
+      <MedicationBrowser
+        logs={logs}
+        loading={loading}
+        error={error}
+        medications={medications}
+        doses={doses}
+        now={now}
+        canManage={canManage}
+        onEdit={(med) => {
+          setEditing(med)
+          setFormOpen(true)
+        }}
+        onDelete={(med) => {
+          setActionError(null)
+          setDeleting(med)
+        }}
+        onRecord={(dose) => {
+          setActionError(null)
+          setUpdating(dose)
+        }}
+        onChanged={reload}
+      />
+      <MedicationForm
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        medication={editing}
+        onSubmit={save}
+        elderlyProfiles={profiles}
+        selectedElderlyId={elderlyId}
+        canManage={canManage}
+      />
       <DeleteConfirmDialog
         open={!!deleting}
         onOpenChange={(open) => {

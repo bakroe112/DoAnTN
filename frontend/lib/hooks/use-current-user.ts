@@ -12,12 +12,13 @@ async function loadUser() {
 
 export function useCurrentUser() {
   const resource = useResource("user", loadUser, "Không thể kiểm tra tài khoản")
-  const { refresh } = resource
+  const { replace } = resource
   useEffect(() => {
-    const { data } = createClient().auth.onAuthStateChange((event) => {
-      if (event !== "INITIAL_SESSION") refresh()
+    const { data } = createClient().auth.onAuthStateChange((event, session) => {
+      //  Refocusing can repeat SIGNED_IN. Update in place without another request.
+      if (event !== "INITIAL_SESSION") replace(session?.user ?? null)
     })
     return () => data.subscription.unsubscribe()
-  }, [refresh])
+  }, [replace])
   return { ...resource, user: resource.data }
 }

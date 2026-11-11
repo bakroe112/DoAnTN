@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { getMyCareGroups } from "@/lib/services/care-group"
-import { createClient } from "@/lib/supabase/browser"
+import { useCurrentUser } from "./use-current-user"
 import { useResource } from "./use-resource"
 
 const STORAGE_KEY = "eldercare:currentGroupId"
@@ -18,8 +18,9 @@ function savedGroup() {
 }
 
 export function useCareGroup(preferredId?: string | null) {
+  const auth = useCurrentUser()
   const resource = useResource(
-    "groups",
+    auth.user?.id ?? null,
     getMyCareGroups,
     "Không thể tải nhóm chăm sóc"
   )
@@ -44,16 +45,18 @@ export function useCareGroup(preferredId?: string | null) {
   }, [])
 
   useEffect(() => {
-    //  Recheck membership when returning to a tab or changing accounts.
+    //  Recheck membership in the background when returning to a tab.
     window.addEventListener("focus", refresh)
-    const { data } = createClient().auth.onAuthStateChange((event) => {
-      if (event !== "INITIAL_SESSION" && event !== "TOKEN_REFRESHED") refresh()
-    })
-    return () => {
-      window.removeEventListener("focus", refresh)
-      data.subscription.unsubscribe()
-    }
+    return () => window.removeEventListener("focus", refresh)
   }, [refresh])
 
-  return { ...resource, groups, currentGroup, currentGroupId, switchGroup }
+  return {
+    ...resource,
+    loading: auth.loading || resource.loading,
+    error: auth.error ?? resource.error,
+    groups,
+    currentGroup,
+    currentGroupId,
+    switchGroup,
+  }
 }

@@ -5,13 +5,40 @@ import { formatMedicationDateTime } from "@/lib/medication-doses"
 import { Card } from "@/src/components/ui/card"
 import { MedicationStatusBadge } from "./MedicationStatusBadge"
 import { EmptyState } from "@/src/components/ui/resource-state"
+import { Button } from "@/src/components/ui/button"
+import {
+  filterMedicationLogs,
+  emptyLogFilters,
+  type MedicationLogFilters,
+} from "@/lib/medication-filters"
 
-export function MedicationLogView({ logs }: { logs: MedicationLog[] }) {
-  if (!logs.length)
+export function MedicationLogView({
+  logs,
+  filters = emptyLogFilters,
+  onReset,
+}: {
+  logs: MedicationLog[]
+  filters?: MedicationLogFilters
+  onReset?: () => void
+}) {
+  const filtered = filterMedicationLogs(logs, filters)
+  if (!filtered.length)
     return (
       <EmptyState
         className="py-8 text-center"
-        description="Chưa có lịch sử uống thuốc"
+        description={
+          logs.length
+            ? "Không có lịch sử uống thuốc phù hợp với bộ lọc."
+            : "Chưa có lịch sử uống thuốc"
+        }
+        action={
+          logs.length > 0 &&
+          onReset && (
+            <Button variant="destructive" onClick={onReset}>
+              Xóa bộ lọc
+            </Button>
+          )
+        }
       />
     )
   const format = (iso: string) => {
@@ -19,8 +46,11 @@ export function MedicationLogView({ logs }: { logs: MedicationLog[] }) {
     return `${date} · ${time}`
   }
   return (
-    <div className="space-y-3">
-      {logs.map((log) => (
+    <div className="mx-auto max-w-3xl space-y-3">
+      <p role="status" className="text-sm text-muted-foreground">
+        Hiển thị {filtered.length} / {logs.length} lượt ghi nhận
+      </p>
+      {filtered.map((log) => (
         <Card key={log.id} className="gap-2 p-4 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-semibold">{log.medication_name}</h3>
