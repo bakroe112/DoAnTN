@@ -10,6 +10,7 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
+    "test:todos": "node --experimental-strip-types --test tests/todos-domain.test.mjs tests/todos-calendar.test.mjs && node --experimental-test-module-mocks --import tsx --import ./tests/todos-setup.mjs --test tests/todos-ui.test.tsx tests/todos-calendar-ui.test.tsx tests/todos-resource.test.tsx tests/todos-service.test.tsx",
     "test:ui": "tsx --import ./tests/dom-setup.mjs --test tests/shared-controls.test.tsx tests/shared-fields.test.tsx tests/shared-dialogs.test.tsx tests/shared-tabs.test.tsx",
     "test:reminders": "node --experimental-strip-types --test tests/medication-reminders.test.mjs",
     "test:medications": "node --experimental-strip-types --test tests/medication-doses.test.mjs tests/medication-plan.test.mjs",

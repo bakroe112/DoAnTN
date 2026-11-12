@@ -31,6 +31,7 @@ import {
   Medicine02Icon,
   UserMultipleIcon,
   UserGroupIcon,
+  CheckListIcon,
 } from "@hugeicons/core-free-icons"
 
 //  Navigation items
@@ -39,6 +40,11 @@ const navItems = [
     label: "Dashboard",
     icon: DashboardSquare01Icon,
     href: "/",
+  },
+  {
+    label: "Todo List",
+    icon: CheckListIcon,
+    href: "/todos",
   },
   {
     label: "Elderly",
