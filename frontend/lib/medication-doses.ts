@@ -121,7 +121,9 @@ export function buildScheduledDoses(
         (schedule.end_date && dateKey > schedule.end_date)
       )
         continue
-      const scheduled = new Date(`${dateKey}T${schedule.time}:00+07:00`)
+      const time =
+        schedule.time.length === 5 ? `${schedule.time}:00` : schedule.time
+      const scheduled = new Date(`${dateKey}T${time}+07:00`)
       const plan = planAt(med.plans, scheduled)
       if (
         !plan ||
@@ -139,7 +141,7 @@ export function buildScheduledDoses(
         dosage: log?.dosage_snapshot ?? schedule.dosage,
         instructions: log?.instructions_snapshot ?? schedule.instructions,
         schedule_id: schedule.id,
-        time: schedule.time,
+        time: schedule.time.slice(0, 5),
         scheduled_time: scheduled.toISOString(),
         log,
         status: log?.status ?? "PENDING",

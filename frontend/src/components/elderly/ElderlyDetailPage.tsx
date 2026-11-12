@@ -37,7 +37,13 @@ function MedicationHistory({ elderlyId }: { elderlyId: string }) {
   return <MedicationLogView logs={resource.logs} />
 }
 
-export function ElderlyDetailPage({ id }: { id: string }) {
+export function ElderlyDetailPage({
+  id,
+  canManage,
+}: {
+  id: string
+  canManage: boolean
+}) {
   const detail = useElderlyDetail(id)
   const permissions = useCarePermissions(detail.data?.care_group_id ?? null)
   const [tab, setTab] = useState<keyof typeof tabs>("health")
@@ -80,7 +86,13 @@ export function ElderlyDetailPage({ id }: { id: string }) {
             aria-labelledby={`elderly-tab-${tab}`}
             className="p-4 sm:p-6"
           >
-            {tab === "info" && <ElderlyInfo profile={detail.data} />}
+            {tab === "info" && (
+              <ElderlyInfo
+                profile={detail.data}
+                canEdit={canManage}
+                onSaved={detail.replace}
+              />
+            )}
             <div hidden={tab !== "health"}>
               <HealthWorkspace
                 key={id}

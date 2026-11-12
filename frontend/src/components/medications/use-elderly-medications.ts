@@ -12,6 +12,7 @@ export function useElderlyMedications(elderlyId: string) {
   const [loading, setLoading] = useState(true)
   const [now, setNow] = useState(() => new Date())
   const [error, setError] = useState<string | null>(null)
+  const [loadedElderlyId, setLoadedElderlyId] = useState<string | null>(null)
   const mounted = useRef(false)
   const requestId = useRef(0)
 
@@ -28,6 +29,7 @@ export function useElderlyMedications(elderlyId: string) {
           setLogs(history)
           setError(null)
           setNow(new Date())
+          setLoadedElderlyId(elderlyId)
         }
       })
       .catch(() => {
@@ -37,6 +39,7 @@ export function useElderlyMedications(elderlyId: string) {
           setError(
             "Không thể tải thuốc và lịch sử uống thuốc. Vui lòng thử lại."
           )
+          setLoadedElderlyId(elderlyId)
         }
       })
       .finally(() => {
@@ -64,5 +67,14 @@ export function useElderlyMedications(elderlyId: string) {
     () => buildScheduledDoses(medications, logs, now, elderlyId),
     [medications, logs, now, elderlyId]
   )
-  return { medications, logs, doses, now, loading, error, reload }
+  const current = loadedElderlyId === elderlyId
+  return {
+    medications: current ? medications : [],
+    logs: current ? logs : [],
+    doses: current ? doses : [],
+    now,
+    loading: loading || !current,
+    error: current ? error : null,
+    reload,
+  }
 }

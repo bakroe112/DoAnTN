@@ -91,6 +91,7 @@ export function MedicationWorkspace({
       )}
       <FeedbackMessage>{actionError}</FeedbackMessage>
       <MedicationBrowser
+        key={elderlyId}
         logs={logs}
         loading={loading}
         error={error}

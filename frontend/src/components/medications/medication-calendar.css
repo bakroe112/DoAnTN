@@ -1,0 +1,51 @@
+.medication-calendar {
+  --fc-monarch-primary: var(--primary-dark);
+  --fc-monarch-primary-foreground: white;
+  --fc-monarch-primary-over: var(--primary);
+  --fc-monarch-primary-down: var(--primary-dark);
+  --fc-monarch-secondary: var(--accent);
+  --fc-monarch-secondary-foreground: var(--accent-foreground);
+  --fc-monarch-secondary-over: var(--muted);
+  --fc-monarch-secondary-down: var(--input);
+  --fc-monarch-tertiary: var(--secondary);
+  --fc-monarch-tertiary-foreground: var(--secondary-foreground);
+  --fc-monarch-tertiary-over: var(--secondary);
+  --fc-monarch-tertiary-down: var(--secondary);
+  --fc-monarch-event: var(--secondary);
+  --fc-monarch-event-contrast: white;
+  --fc-monarch-highlight: color-mix(in srgb, var(--primary) 12%, transparent);
+  --fc-monarch-now: var(--destructive);
+  --fc-monarch-selected: var(--primary-dark);
+  --fc-monarch-selected-foreground: white;
+  --fc-monarch-selected-over: var(--primary);
+  --fc-monarch-selected-down: var(--primary-dark);
+  --fc-monarch-outline: var(--ring);
+  --fc-monarch-popover: var(--popover);
+  --fc-monarch-popover-foreground: var(--popover-foreground);
+  --fc-monarch-background: var(--card);
+  --fc-monarch-foreground: var(--foreground);
+  --fc-monarch-faint: color-mix(in srgb, var(--foreground) 4%, transparent);
+  --fc-monarch-muted: var(--muted);
+  --fc-monarch-strong: var(--input);
+  --fc-monarch-stronger: var(--border);
+  --fc-monarch-strongest: var(--muted-foreground);
+  --fc-monarch-faint-foreground: var(--muted-foreground);
+  --fc-monarch-muted-foreground: var(--muted-foreground);
+  --fc-monarch-border: var(--border);
+  --fc-monarch-strong-border: var(--border);
+}
+
+.medication-calendar .medication-calendar-toolbar {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.medication-calendar .medication-calendar-button {
+  min-height: 2.25rem;
+}
+
+@media (max-width: 767px) {
+  .medication-calendar .medication-calendar-toolbar {
+    justify-content: center;
+  }
+}

@@ -17,6 +17,7 @@ const fields = [
   ["phone", "Điện thoại"],
   ["address", "Địa chỉ"],
   ["emergency_contact", "Liên lạc khẩn cấp"],
+  ["daily_habits", "Thói quen hàng ngày"],
   ["notes", "Ghi chú"],
 ] as const
 const genders: Record<string, string> = {

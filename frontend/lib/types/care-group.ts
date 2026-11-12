@@ -48,6 +48,7 @@ export interface ElderlyProfile {
   gender: string
   phone: string
   address: string
+  daily_habits: string
   notes: string
   avatar_url: string
   health_conditions: string
@@ -89,6 +90,7 @@ export type CreateElderlyPayload = {
   gender?: string
   phone?: string
   address?: string
+  daily_habits?: string
   notes?: string
   avatar_url?: string
   emergency_contact?: string

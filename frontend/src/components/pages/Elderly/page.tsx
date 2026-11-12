@@ -34,7 +34,22 @@ export default function ElderlyContainerPage() {
     router.replace(`/elderly${next.size ? `?${next}` : ""}`, { scroll: false })
   }
 
-  if (selectedId) return <ElderlyDetailPage key={selectedId} id={selectedId} />
+  if (selectedId)
+    return (
+      <ElderlyDetailPage
+        key={selectedId}
+        id={selectedId}
+        canManage={
+          !auth.error &&
+          !group.error &&
+          !group.refreshError &&
+          group.groups.some(
+            (item) =>
+              item.id === detailGroupId && item.owner_id === auth.user?.id
+          )
+        }
+      />
+    )
 
   return (
     <div className="space-y-6 p-6">

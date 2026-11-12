@@ -47,3 +47,4 @@ cloud_API_Service.json
 !/scripts/medication_schema.sql
 
 /tests/
+/test/

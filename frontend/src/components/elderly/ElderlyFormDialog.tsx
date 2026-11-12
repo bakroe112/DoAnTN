@@ -23,17 +23,24 @@ interface Props {
   onOpenChange: (open: boolean) => void
   groupId: string
   elderly?: ElderlyProfile | null
+  disabled?: boolean
   onSubmit: (data: CreateElderlyPayload | UpdateElderlyPayload) => Promise<void>
 }
 
-function ElderlyForm({ groupId, elderly, onSubmit, onOpenChange }: Props) {
+function ElderlyForm({
+  groupId,
+  elderly,
+  disabled,
+  onSubmit,
+  onOpenChange,
+}: Props) {
   const [data, setData] = useState(() => initialElderlyForm(elderly))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
-    if (saving) return
+    if (saving || disabled) return
     if (!data.full_name.trim()) {
       setError("Vui lòng nhập họ tên")
       return
@@ -57,12 +64,13 @@ function ElderlyForm({ groupId, elderly, onSubmit, onOpenChange }: Props) {
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <fieldset disabled={saving}>
+      <fieldset disabled={saving || disabled}>
         <ElderlyFormFields data={data} onChange={setData} />
       </fieldset>
       <FeedbackMessage>{error}</FeedbackMessage>
       <DialogActions
         busy={saving}
+        disabled={disabled}
         confirmLabel={elderly ? "Cập nhật" : "Thêm mới"}
         busyLabel="Đang lưu..."
         onCancel={() => onOpenChange(false)}
