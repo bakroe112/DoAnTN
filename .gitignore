@@ -4,6 +4,4 @@ gitcommit-example.md
 
 /supabase/*
 /scripts/
-
-*.sql
 /docs/

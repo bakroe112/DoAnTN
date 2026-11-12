@@ -1,12 +1,15 @@
 //  Types cho Care Group architecture - map 1-1 voi schema Supabase
 
-export type MemberRole = "owner" | "caregiver"
+import type { AccountRole } from "./caregiver"
+
+export type MemberRole = AccountRole
 export type MemberStatus = "active" | "suspended"
 export type InvitationStatus = "pending" | "accepted" | "expired" | "revoked"
 
 //  Profile - bo sung thong tin cho Supabase Auth user
 export interface Profile {
   id: string
+  account_role: AccountRole
   full_name: string
   phone: string
   avatar_url: string

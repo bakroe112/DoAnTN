@@ -12,12 +12,15 @@ import { Input } from "@/src/components/ui/input"
 import { FormField } from "@/src/components/ui/form-field"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { ButtonLink } from "@/src/components/ui/button-link"
+import { AccountRolePicker } from "@/src/components/auth/AccountRolePicker"
+import type { AccountRole } from "@/lib/types/caregiver"
 
 export default function SignUpContainerPage() {
   const router = useRouter()
   const params = useSearchParams()
   const redirect = safeRedirect(params.get("redirect"))
   const [name, setName] = useState("")
+  const [role, setRole] = useState<AccountRole | null>(null)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [confirm, setConfirm] = useState("")
@@ -34,6 +37,10 @@ export default function SignUpContainerPage() {
     event.preventDefault()
     if (loading) return
     setError(null)
+    if (!role) {
+      setError("Vui lòng chọn vai trò tài khoản")
+      return
+    }
     if (!name.trim()) {
       setError("Vui lòng nhập họ tên")
       return
@@ -55,7 +62,7 @@ export default function SignUpContainerPage() {
         password,
         options: {
           emailRedirectTo: callback.toString(),
-          data: { full_name: name.trim() },
+          data: { full_name: name.trim(), account_role: role },
         },
       })
       if (error) throw error
@@ -90,6 +97,11 @@ export default function SignUpContainerPage() {
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-5">
+          <AccountRolePicker
+            value={role}
+            onChange={setRole}
+            disabled={loading}
+          />
           <FormField className="space-y-2" label="Họ tên" htmlFor="full-name">
             <Input
               id="full-name"

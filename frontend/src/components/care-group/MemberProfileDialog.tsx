@@ -12,6 +12,8 @@ import {
   DialogClose,
 } from "@/src/components/ui/dialog"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { MemberCaregiverDetails } from "@/src/components/caregiver/MemberCaregiverDetails"
+import { AccountRoleBadge } from "@/src/components/account/AccountRoleBadge"
 
 export function MemberProfileDialog({ member }: { member: CareGroupMember }) {
   const profile = member.profile
@@ -20,8 +22,6 @@ export function MemberProfileDialog({ member }: { member: CareGroupMember }) {
   const fields = [
     ["Họ tên", name],
     ["Vai trò", member.role === "owner" ? "Chủ nhóm" : "Người chăm sóc"],
-    ["Quan hệ", member.relationship?.trim() || "Chưa cập nhật"],
-    ["Trạng thái", member.status === "active" ? "Đang hoạt động" : "Tạm ngưng"],
   ]
 
   return (
@@ -37,11 +37,14 @@ export function MemberProfileDialog({ member }: { member: CareGroupMember }) {
           </DialogDescription>
         </DialogHeader>
         {profile ? (
-          <ProfileAvatar
-            name={name}
-            src={profile.avatar_url}
-            className="size-14"
-          />
+          <div className="flex flex-col items-center gap-3">
+            <ProfileAvatar
+              name={name}
+              src={profile.avatar_url}
+              className="size-14"
+            />
+            <AccountRoleBadge role={profile.account_role} />
+          </div>
         ) : (
           <FeedbackMessage className="text-muted-foreground">
             Không tìm thấy hồ sơ hoặc bạn không có quyền xem thông tin cá nhân
@@ -49,7 +52,8 @@ export function MemberProfileDialog({ member }: { member: CareGroupMember }) {
           </FeedbackMessage>
         )}
         <DetailsList
-          layout="list"
+          layout="grid"
+          className="grid-cols-2"
           items={[
             ...fields.map(([label, value]) => ({ label, value })),
             {
@@ -62,6 +66,9 @@ export function MemberProfileDialog({ member }: { member: CareGroupMember }) {
             },
           ]}
         />
+        {profile?.account_role === "caregiver" && (
+          <MemberCaregiverDetails userId={member.user_id} />
+        )}
         <DialogClose render={<Button variant="outline" />}>Đóng</DialogClose>
       </DialogContent>
     </Dialog>

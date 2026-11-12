@@ -65,6 +65,6 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     //  Tat ca routes tru static files va api
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|onnx|wasm)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|pdfjs/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|onnx|wasm)$).*)",
   ],
 }

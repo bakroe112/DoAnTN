@@ -54,15 +54,12 @@ export async function updateMyProfile(
   //  Preserve the existing image when only account fields change.
   const { data, error } = await supabase
     .from("profiles")
-    .upsert(
-      {
-        id: user.id,
-        full_name: fullName,
-        phone: payload.phone.trim(),
-        ...(uploaded && { avatar_url: uploaded.url }),
-      },
-      { onConflict: "id" }
-    )
+    .update({
+      full_name: fullName,
+      phone: payload.phone.trim(),
+      ...(uploaded && { avatar_url: uploaded.url }),
+    })
+    .eq("id", user.id)
     .select("*")
     .single()
 
