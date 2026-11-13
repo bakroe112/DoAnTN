@@ -32,7 +32,10 @@ export function phaseAt(plan: MedicationPlan | undefined, date: string) {
   )
 }
 
-export function treatmentStatus(med: Medication, now: Date): TreatmentStatus {
+export function treatmentStatus(
+  med: Pick<Medication, "treatment_state" | "plans">,
+  now: Date
+): TreatmentStatus {
   if (med.treatment_state !== "active") return med.treatment_state
   const plan = planAt(med.plans, now)
   if (!plan?.phases.length) return "upcoming"

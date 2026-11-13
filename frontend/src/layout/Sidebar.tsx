@@ -26,6 +26,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import {
   CctvCameraIcon,
   Chat01Icon,
+  BotIcon,
   DashboardSquare01Icon,
   CaduceusIcon,
   Medicine02Icon,
@@ -63,8 +64,8 @@ const navItems = [
     href: "/messages",
   },
   {
-    label: "Chat",
-    icon: Chat01Icon,
+    label: "Chatbot",
+    icon: BotIcon,
     href: "/chat",
   },
   {
