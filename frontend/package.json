@@ -12,6 +12,8 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
+    "test:messages": "node --test tests/group-messages-database.test.mjs tests/group-messages-files-database.test.mjs && node --experimental-test-module-mocks --import tsx --import ./tests/messages-setup.mjs --test tests/group-messages-service.test.tsx tests/group-messages-ui.test.tsx tests/group-messages-resource.test.tsx",
+    "test:messages:browser": "node --test tests/group-messages-browser.test.mjs",
     "test:billing": "node --experimental-strip-types --test tests/billing-domain.test.mjs tests/billing-database.test.mjs tests/billing-receipts-database.test.mjs && node --experimental-test-module-mocks --import tsx --import ./tests/billing-setup.mjs --test tests/billing-ui.test.tsx tests/billing-care-ui.test.tsx tests/billing-service.test.tsx tests/billing-receipts-service.test.tsx tests/billing-receipts-ui.test.tsx",
     "test:caregiver:browser": "node --test tests/caregiver-browser.test.mjs",
     "test:caregiver": "node --experimental-strip-types --test tests/caregiver-validation.test.mjs tests/caregiver-database.test.mjs && node --experimental-test-module-mocks --import tsx --import ./tests/caregiver-dom-setup.mjs --test tests/caregiver-account-ui.test.tsx tests/caregiver-signup-ui.test.tsx tests/caregiver-service.test.tsx tests/caregiver-page-ui.test.tsx",

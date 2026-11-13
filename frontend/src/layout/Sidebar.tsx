@@ -58,6 +58,11 @@ const navItems = [
     href: "/care-group",
   },
   {
+    label: "Message",
+    icon: Chat01Icon,
+    href: "/messages",
+  },
+  {
     label: "Chat",
     icon: Chat01Icon,
     href: "/chat",
