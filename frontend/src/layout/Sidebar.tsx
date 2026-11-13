@@ -32,6 +32,7 @@ import {
   UserMultipleIcon,
   UserGroupIcon,
   CheckListIcon,
+  Invoice01Icon,
 } from "@hugeicons/core-free-icons"
 
 //  Navigation items
@@ -65,6 +66,11 @@ const navItems = [
     label: "Medications",
     icon: Medicine02Icon,
     href: "/medications",
+  },
+  {
+    label: "Billing and Payroll",
+    icon: Invoice01Icon,
+    href: "/billing-payroll",
   },
   {
     label: "Camera Check",

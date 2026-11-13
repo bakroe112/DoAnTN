@@ -94,15 +94,16 @@ class PreviewBoundary extends Component<
 export function DocumentPreview({
   certificate,
   onClose,
+  loadUrl = getCaregiverDocumentUrl,
 }: {
-  certificate: CaregiverCertificate
+  certificate: Pick<
+    CaregiverCertificate,
+    "id" | "file_name" | "mime_type" | "name"
+  >
   onClose: () => void
+  loadUrl?: (id: string) => Promise<string>
 }) {
-  const resource = useResource(
-    certificate.id,
-    getCaregiverDocumentUrl,
-    "Không thể mở tệp chứng chỉ"
-  )
+  const resource = useResource(certificate.id, loadUrl, "Không thể mở tệp")
   const [revision, setRevision] = useState(0)
   const [previewFailed, setPreviewFailed] = useState(false)
   function retry() {

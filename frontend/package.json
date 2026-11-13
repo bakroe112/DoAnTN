@@ -12,6 +12,7 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
+    "test:billing": "node --experimental-strip-types --test tests/billing-domain.test.mjs tests/billing-database.test.mjs tests/billing-receipts-database.test.mjs && node --experimental-test-module-mocks --import tsx --import ./tests/billing-setup.mjs --test tests/billing-ui.test.tsx tests/billing-care-ui.test.tsx tests/billing-service.test.tsx tests/billing-receipts-service.test.tsx tests/billing-receipts-ui.test.tsx",
     "test:caregiver:browser": "node --test tests/caregiver-browser.test.mjs",
     "test:caregiver": "node --experimental-strip-types --test tests/caregiver-validation.test.mjs tests/caregiver-database.test.mjs && node --experimental-test-module-mocks --import tsx --import ./tests/caregiver-dom-setup.mjs --test tests/caregiver-account-ui.test.tsx tests/caregiver-signup-ui.test.tsx tests/caregiver-service.test.tsx tests/caregiver-page-ui.test.tsx",
     "test:todos": "node --experimental-strip-types --test tests/todos-domain.test.mjs tests/todos-calendar.test.mjs && node --experimental-test-module-mocks --import tsx --import ./tests/todos-setup.mjs --test tests/todos-ui.test.tsx tests/todos-calendar-ui.test.tsx tests/todos-resource.test.tsx tests/todos-service.test.tsx",
