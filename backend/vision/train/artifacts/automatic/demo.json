@@ -1,0 +1,29 @@
+{
+  "source": "vision\\train\\fall_dataset\\Fall\\Raw_Video\\C_D_0002.mp4",
+  "threshold": 0.25,
+  "alerts": [
+    {
+      "time": 2.533333333333333,
+      "track_id": 1,
+      "probability": 0.9994439482688904,
+      "message": "Phát hiện dấu hiệu ngã, vui lòng kiểm tra người đó"
+    }
+  ],
+  "processed_seconds": 5.0,
+  "duration_seconds": 5.0,
+  "input_window_covered_seconds": 4.466666666666667,
+  "monitoring_active_seconds": 1.133333333333333,
+  "alert_eligible_seconds": 0.13333333333333375,
+  "monitoring_coverage_fraction": 0.22666666666666663,
+  "alert_eligible_fraction": 0.026666666666666748,
+  "has_valid_predictions": true,
+  "wall_seconds": 6.129397400000016,
+  "statistics": {
+    "samples": 75,
+    "inferences": 6,
+    "valid_inferences": 6,
+    "rejected_sequences": 0,
+    "gaps": 0,
+    "alerts": 1
+  }
+}

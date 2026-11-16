@@ -1,0 +1,59 @@
+{
+  "paths": {
+    "dataset_root": "fall_dataset",
+    "manifest": "artifacts/manifest.json",
+    "splits": "artifacts/splits.json",
+    "cache_dir": "artifacts/pose_cache",
+    "windows_dir": "artifacts/windows",
+    "model_dir": "artifacts/model",
+    "report_dir": "artifacts/reports",
+    "demo_dir": "artifacts/demos"
+  },
+  "pose": {
+    "weights": "weights/yolov8s-pose.pt",
+    "device": "auto",
+    "imgsz": 640,
+    "confidence": 0.25,
+    "iou": 0.7,
+    "tracker": "bytetrack.yaml"
+  },
+  "sequence": {"length": 30, "fps": 15, "stride": 5},
+  "extraction": {"batch_size": 16},
+  "quality": {
+    "min_keypoint_conf": 0.25,
+    "min_visible_joints": 8,
+    "min_valid_frame_ratio": 0.8,
+    "max_missing_run": 3
+  },
+  "model": {"input_size": 51, "hidden_size": 64, "num_layers": 1, "num_classes": 2},
+  "training": {
+    "epochs": 30,
+    "batch_size": 64,
+    "learning_rate": 0.001,
+    "patience": 5,
+    "seed": 42,
+    "device": "auto"
+  },
+  "split": {"train": 0.7, "validation": 0.15, "test": 0.15},
+  "runtime": {"inference_stride": 3, "max_gap_seconds": 0.25, "track_timeout_seconds": 1.0},
+  "alert": {
+    "confirm_predictions": 3,
+    "confirm_seconds": 0.6,
+    "cooldown_seconds": 10.0,
+    "min_descent_body": 0.35,
+    "min_shoulder_descent_body": 0.2,
+    "depth_max_height_ratio": 0.7,
+    "depth_max_torso_ratio": 0.7,
+    "depth_min_aspect_gain": 1.35,
+    "depth_min_hip_drop_body": 0.08,
+    "depth_max_foot_shift_body": 0.2,
+    "min_geometry_observations": 10,
+    "low_bbox_ratio": 1.1,
+    "descent_history_seconds": 6.0,
+    "descent_evidence_seconds": 6.0,
+    "max_confirmation_gap_seconds": 0.6,
+    "persistent_low_seconds": 2.0,
+    "unobserved_low_seconds": 5.0,
+    "recovery_body": 0.15
+  }
+}

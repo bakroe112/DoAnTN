@@ -1,125 +1,60 @@
-"""
-Bước 3: FallDetector — tích hợp vào pipeline camera.
+"""Camera adapter for the YOLOv8-Pose + temporal LSTM fall pipeline."""
+from __future__ import annotations
 
-Pipeline:
-  frame → YOLOv8n-pose → keypoints → extract_features → MLP → fall/normal
-"""
-
-import pickle
-import numpy as np
 from pathlib import Path
-from dataclasses import dataclass
-from ultralytics import YOLO
+import time
 
-# Import hàm extract_features từ collect_keypoints (tái sử dụng logic)
-import sys
-sys.path.append(str(Path(__file__).parent.parent.parent / "train"))
-from collect_keypoints import extract_features
+import numpy as np
 
-
-@dataclass
-class FallResult:
-    is_fall: bool
-    confidence: float   # xác suất fall (0.0 – 1.0)
-    bbox: tuple         # (x1, y1, x2, y2)
-    keypoints: np.ndarray | None = None
+from vision.train.fall_lstm.runtime import FallDetection as FallResult, FrameSampler, TemporalFallMonitor
 
 
 class FallDetector:
-    def __init__(
-        self,
-        classifier_path: str = "train/model/classifier/fall_classifier.pkl",
-        scaler_path: str     = "train/model/classifier/scaler.pkl",
-        pose_model: str      = "yolov8n-pose.pt",
-        fall_threshold: float = 0.5,   # ngưỡng xác suất để kết luận ngã
-    ):
-        # Load YOLOv8-pose (pretrained, extract keypoints)
-        self.pose_model = YOLO(pose_model)
+    """Call detect(frame, timestamp_seconds) on one continuous camera stream.
 
-        # Load MLP classifier (tự train)
-        with open(classifier_path, "rb") as f:
-            self.classifier = pickle.load(f)
-        with open(scaler_path, "rb") as f:
-            self.scaler = pickle.load(f)
+    Each person has a tracking ID and a separate 30-frame history. ``is_fall``
+    reports fall evidence; ``needs_check`` reports prolonged low posture without
+    an observed fall. ``alert`` is true once per event of either kind.
+    Reset on a camera change or reconnect. A trained checkpoint is required.
+    """
 
-        self.threshold = fall_threshold
-        print("[FallDetector] Loaded successfully.")
+    def __init__(self, checkpoint_path: str | Path | None = None, config_path: str | Path | None = None):
+        from vision.train.fall_lstm.config import inference_config, load_config
+        from vision.train.fall_lstm.model import FallPredictor
+        from vision.train.fall_lstm.pose import PoseTracker
+        from vision.train.fall_lstm.demo import verify_pose_weights
 
-    def detect(self, frame: np.ndarray) -> list[FallResult]:
-        """
-        Nhận 1 frame (numpy array BGR), trả về list FallResult cho mỗi người.
-        """
-        results = self.pose_model(frame, verbose=False)
-        fall_results = []
+        requested = load_config(config_path)
+        checkpoint = Path(checkpoint_path) if checkpoint_path else Path(requested["paths"]["model_dir"]) / "best.pt"
+        self.predictor = FallPredictor(checkpoint, device=requested.get("training", {}).get("device", "auto"))
+        self.config = inference_config(self.predictor.config, requested)
+        verify_pose_weights(self.predictor, self.config)
+        self.pose_model = PoseTracker(self.config)
+        self.monitor = TemporalFallMonitor(self.config, self.predictor)
+        self.sampler = FrameSampler(self.config["sequence"]["fps"])
+        self.last_sample: float | None = None
 
-        for r in results:
-            if r.keypoints is None or r.boxes is None:
-                continue
+    def reset(self) -> None:
+        self.pose_model.reset()
+        self.monitor.reset()
+        self.sampler.reset()
+        self.last_sample = None
 
-            for i, kp_xy in enumerate(r.keypoints.xy):
-                if i >= len(r.boxes.xyxy):
-                    continue
-
-                kp_np   = kp_xy.cpu().numpy()        # (17, 2)
-                bbox_np = r.boxes.xyxy[i].cpu().numpy()  # (4,)
-
-                features = extract_features(kp_np, bbox_np)
-                if features is None:
-                    continue
-
-                # Normalize + predict
-                X = np.array(features, dtype=np.float32).reshape(1, -1)
-                X = np.nan_to_num(X, nan=0.0)
-                X_scaled = self.scaler.transform(X)
-
-                proba   = self.classifier.predict_proba(X_scaled)[0]
-                # proba[0] = P(normal), proba[1] = P(fall)
-                fall_conf = float(proba[1])
-                is_fall   = fall_conf >= self.threshold
-
-                x1, y1, x2, y2 = bbox_np.tolist()
-                fall_results.append(FallResult(
-                    is_fall    = is_fall,
-                    confidence = fall_conf,
-                    bbox       = (x1, y1, x2, y2),
-                    keypoints  = kp_np,
-                ))
-
-        return fall_results
+    def detect(self, frame: np.ndarray, timestamp: float | None = None) -> list[FallResult]:
+        timestamp = time.monotonic() if timestamp is None else float(timestamp)
+        if self.last_sample is not None:
+            elapsed = timestamp - self.last_sample
+            if elapsed <= 0:
+                raise ValueError("timestamp must increase; call reset() after a camera change")
+            if elapsed > self.config.get("runtime", {}).get("max_gap_seconds", 0.25):
+                self.reset()
+        if not self.sampler.accept(timestamp):
+            return []
+        self.last_sample = timestamp
+        return self.monitor.update(timestamp, self.pose_model.track(frame))
 
 
-# ── Quick test (chạy trực tiếp) ──────────────────────────────────────────────
 if __name__ == "__main__":
-    import cv2
+    from vision.train.fall_lstm.demo import main
 
-    detector = FallDetector()
-    cap = cv2.VideoCapture(0)
-
-    while True:
-        ret, frame = cap.read()
-        if not ret:
-            break
-
-        detections = detector.detect(frame)
-
-        for det in detections:
-            x1, y1, x2, y2 = map(int, det.bbox)
-            color = (0, 0, 255) if det.is_fall else (0, 255, 0)
-            label = f"FALL {det.confidence:.0%}" if det.is_fall else f"Normal {1-det.confidence:.0%}"
-
-            cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
-            cv2.putText(frame, label, (x1, y1 - 8),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
-
-            # Vẽ keypoints
-            if det.keypoints is not None:
-                for kx, ky in det.keypoints:
-                    if kx > 0 and ky > 0:
-                        cv2.circle(frame, (int(kx), int(ky)), 3, (255, 255, 0), -1)
-
-        cv2.imshow("Fall Detection", frame)
-        if cv2.waitKey(1) & 0xFF == ord("q"):
-            break
-
-    cap.release()
-    cv2.destroyAllWindows()
+    main(["camera", "--source", "0"])
