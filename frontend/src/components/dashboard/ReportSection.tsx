@@ -10,6 +10,7 @@ import {
 export function ReportSection<T>({
   id,
   title,
+  description,
   resource,
   empty,
   children,
@@ -17,6 +18,7 @@ export function ReportSection<T>({
 }: {
   id: string
   title: string
+  description?: string
   resource: ReportResource<T>
   empty: boolean
   children: ReactNode
@@ -34,6 +36,7 @@ export function ReportSection<T>({
         >
           {title}
         </Heading>
+        {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
       {resource.loading ? (
         <PageLoading />

@@ -81,7 +81,7 @@ const navItems = [
   {
     label: "Camera Check",
     icon: CctvCameraIcon,
-    href: "#",
+    href: "/camera-check",
   },
 ]
 

@@ -1,0 +1,55 @@
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { CctvCameraIcon, Maximize01Icon } from "@hugeicons/core-free-icons"
+import { useCameraStream } from "@/lib/hooks/use-camera-stream"
+import type { Camera } from "@/lib/types/camera"
+import { cn } from "@/lib/utils"
+
+export function CameraTile({ camera, paused, className }: { camera: Camera; paused: boolean; className?: string }) {
+  const container = useRef<HTMLElement>(null)
+  const [time, setTime] = useState("")
+  const { video, live: streamLive, message: streamMessage, retry } = useCameraStream(camera.id, camera.updated_at, !paused)
+  useEffect(() => {
+    const tick = () => setTime(new Date().toLocaleString("vi-VN", { hour12: false }))
+    tick()
+    const timer = setInterval(tick, 1000)
+    return () => clearInterval(timer)
+  }, [])
+  const live = !paused && streamLive && camera.status === "online"
+  const message = paused ? "Tạm ngừng phát. Đang xác minh quyền truy cập..."
+    : camera.status === "offline" ? "Mất tín hiệu camera. Đang kết nối lại..." : streamMessage
+  async function fullscreen() {
+    try {
+      if (container.current?.requestFullscreen) await container.current.requestFullscreen()
+      else (video.current as HTMLVideoElement & { webkitEnterFullscreen?: () => void })?.webkitEnterFullscreen?.()
+    } catch { return }
+  }
+  return (
+    <article ref={container} data-camera-id={camera.id} aria-label={camera.name}
+      className={cn("group relative isolate aspect-video overflow-hidden bg-muted dark:bg-stone-900", className)}>
+      <video ref={video} autoPlay muted playsInline aria-label={`Video ${camera.name}`}
+        className={cn("h-full w-full object-contain bg-black", !live && "invisible")} />
+      {!live && <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-muted-foreground">
+        <HugeiconsIcon icon={CctvCameraIcon} className="size-8 opacity-40" />
+        <p role="status" className="max-w-xs text-xs sm:text-sm">{message}</p>
+        {!paused && <button type="button" onClick={retry} className="text-xs underline underline-offset-4">Kết nối lại</button>}
+      </div>}
+      <span className={cn("absolute left-3 top-3 rounded-full px-2 py-1 text-[10px] font-medium",
+        live ? "bg-emerald-600 text-white" : "bg-background/80 text-muted-foreground")}>{live ? "● LIVE" : "● OFFLINE"}</span>
+      <button type="button" aria-label={`Phóng lớn ${camera.name}`} onClick={fullscreen}
+        className="absolute right-2 top-2 rounded-lg bg-black/40 p-2 text-white hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-primary">
+        <HugeiconsIcon icon={Maximize01Icon} className="size-4" />
+      </button>
+      {live && camera.detection_status !== "running" && <p className="absolute left-3 bottom-3 max-w-[55%] rounded bg-black/65 px-2 py-1 text-[10px] text-amber-200">
+        {camera.detection_message ?? "Đang chuẩn bị nhận diện"}
+      </p>}
+      <div className={cn("pointer-events-none absolute right-3 bottom-3 text-right text-[10px] leading-snug sm:text-xs",
+        live ? "rounded bg-black/55 px-2 py-1 text-white" : "text-muted-foreground")}>
+        <p className="max-w-48 truncate font-medium">{camera.name}</p>
+        <time suppressHydrationWarning>{time}</time>
+      </div>
+    </article>
+  )
+}
