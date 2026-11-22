@@ -9,6 +9,7 @@ import uuid
 import logging
 
 from .diagnostics import detection_payload
+from .video_buffer import CameraVideoBuffer
 
 logger = logging.getLogger(__name__)
 
@@ -18,9 +19,11 @@ def utcnow():
 
 
 class CameraWorker:
-    def __init__(self, camera, rtsp_url, settings, executor: ThreadPoolExecutor, events):
+    def __init__(self, camera, rtsp_url, settings, executor: ThreadPoolExecutor, events, videos=None):
         self.camera, self.rtsp_url, self.settings = camera, rtsp_url, settings
         self.executor, self.events = executor, events
+        self.videos = videos
+        self.video_buffer = CameraVideoBuffer(videos) if videos else None
         self.stop_event, self.lock = Event(), Lock()
         self.thread = Thread(target=self.run, name=f"capture-{camera['id']}", daemon=True)
         self.detector, self.future = None, None
@@ -68,18 +71,28 @@ class CameraWorker:
                 while not self.stop_event.is_set():
                     frame = stream.read()
                     if frame is None:
+                        if self.video_buffer:
+                            self.video_buffer.tick(time.monotonic())
                         if time.monotonic() - last_frame > 5:
                             self.update(status="offline")
                         self.stop_event.wait(.02)
                         continue
                     last_frame = time.monotonic()
                     self.update(status="online", last_frame_at=utcnow())
+                    generation = (epoch, stream.generation)
+                    if self.video_buffer:
+                        try:
+                            self.video_buffer.add(frame, stream.timestamp, generation)
+                        except Exception as error:
+                            logger.warning("Camera video buffering failed (%s)", type(error).__name__)
                     if self.future is None or self.future.done():
                         self.future = self.executor.submit(
-                            self.infer, frame, stream.timestamp, (epoch, stream.generation), utcnow())
+                            self.infer, frame, stream.timestamp, generation, utcnow())
             except Exception:
                 self.update(status="offline")
             finally:
+                if self.video_buffer:
+                    self.video_buffer.reset()
                 try:
                     stream.release()
                 except Exception:
@@ -124,13 +137,26 @@ class CameraWorker:
                     self.diagnostics, self.diagnostics_at = payload, timestamp
             for result in results:
                 if result.alert and result.is_fall:
-                    self.events.put_nowait({
+                    event = {
                         "id": str(uuid.uuid4()), "camera_id": self.camera["id"],
                         "group_id": self.camera["group_id"], "camera_name": self.camera["name"],
                         "event_type": "fall",
                         "occurred_at": occurred_at, "track_id": result.track_id,
                         "confidence": result.event_confidence,
-                    })
+                        "video_status": "failed",
+                    }
+                    if self.video_buffer:
+                        try:
+                            if self.video_buffer.begin(event, timestamp, generation):
+                                event["video_status"] = "pending"
+                        except Exception as error:
+                            logger.warning("Camera video could not start (%s)", type(error).__name__)
+                    try:
+                        self.events.put_nowait(event)
+                    except Full:
+                        if self.videos:
+                            self.videos.discard(event["id"])
+                        raise
             self.failures = 0
         except Full:
             self.update(detection_status="unavailable", detection_message="Hàng đợi sự kiện đầy; hãy kiểm tra cơ sở dữ liệu")

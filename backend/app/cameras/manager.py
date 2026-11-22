@@ -4,6 +4,7 @@ from queue import Empty, Queue
 
 from .sources import source_cipher
 from .worker import CameraWorker
+from .video_service import CameraVideoService
 
 
 class CameraManager:
@@ -12,20 +13,26 @@ class CameraManager:
         self.workers, self.streams, self.revisions, self.errors = {}, {}, {}, {}
         self.events = Queue(maxsize=1000)
         self.executor = ThreadPoolExecutor(max_workers=store.settings.inference_workers)
+        self.videos = CameraVideoService(store.videos)
         self.lock = asyncio.Lock()
         self.tasks = []
         self.healthy = False
 
     def start(self):
         if self.store.settings.configured:
+            self.videos.start()
             self.tasks = [asyncio.create_task(self.watch()), asyncio.create_task(self.write_events())]
 
     async def close(self):
+        if self.tasks:
+            self.tasks[0].cancel()
+            await asyncio.gather(self.tasks[0], return_exceptions=True)
+        await asyncio.gather(*(asyncio.to_thread(worker.stop) for worker in self.workers.values()))
+        await asyncio.to_thread(self.executor.shutdown, wait=True, cancel_futures=True)
+        await self.videos.close()
         for task in self.tasks:
             task.cancel()
         await asyncio.gather(*self.tasks, return_exceptions=True)
-        await asyncio.gather(*(asyncio.to_thread(worker.stop) for worker in self.workers.values()))
-        self.executor.shutdown(wait=True, cancel_futures=True)
         for camera_id in list(self.streams):
             await self.remove_streams(camera_id)
 
@@ -60,7 +67,7 @@ class CameraManager:
                     url = cipher.decrypt(row["encrypted_source"].encode()).decode()
                     raw, browser = await self.bridge.prepare(camera_id, url)
                     worker = CameraWorker(row, f"{self.store.settings.rtsp_url}/{browser}",
-                                          self.store.settings, self.executor, self.events)
+                                          self.store.settings, self.executor, self.events, self.videos)
                     self.workers[camera_id] = worker
                     self.streams[camera_id] = browser
                     self.revisions[camera_id] = row["updated_at"]
@@ -85,6 +92,7 @@ class CameraManager:
                 if pending is None:
                     pending = self.events.get_nowait()
                 await self.store.write_event(pending)
+                self.videos.persisted(pending["id"])
                 self.events.task_done()
                 pending = None
             except Empty:

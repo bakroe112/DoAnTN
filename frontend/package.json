@@ -4,6 +4,8 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "test:camera-videos": "node --test verification/camera-videos-database.test.mjs && tsx --import ./verification/camera-video-setup.mjs --test verification/camera-videos-ui.test.tsx",
+    "test:camera-videos:browser": "node --experimental-strip-types --test verification/camera-videos-browser.test.mjs",
     "test:camera-notifications": "node --experimental-test-module-mocks --import tsx --import ./tests/camera-notifications-setup.mjs --test tests/camera-notifications.test.tsx",
     "test:dashboard": "node --experimental-strip-types --test tests/dashboard-dates.test.mjs tests/dashboard-reports.test.mjs && node --experimental-test-module-mocks --import tsx --import ./tests/dashboard-setup.mjs --test tests/dashboard-service.test.tsx tests/dashboard-resource.test.tsx tests/dashboard-ui.test.tsx tests/dashboard-page.test.tsx",
     "test:dashboard:browser": "node --test tests/dashboard-browser.test.mjs",

@@ -4,6 +4,7 @@ import httpx
 from fastapi import HTTPException, Request
 
 from .settings import CameraSettings
+from .video_store import CameraVideoStore
 
 
 CAMERA_COLUMNS = "id,group_id,name,source_type,enabled,created_at,updated_at"
@@ -13,6 +14,7 @@ class CameraStore:
     def __init__(self, settings: CameraSettings):
         self.settings = settings
         self.client = httpx.AsyncClient(timeout=15)
+        self.videos = CameraVideoStore(self)
 
     async def close(self):
         await self.client.aclose()

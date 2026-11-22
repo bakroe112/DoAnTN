@@ -1,4 +1,5 @@
 import type { CameraDetectionEvent } from "@/lib/types/camera"
+import { CameraEventVideo } from "./CameraEventVideo"
 
 export function DetectTerminal({ events, loading, error }: {
   events: CameraDetectionEvent[]; loading: boolean; error: string | null
@@ -15,7 +16,7 @@ export function DetectTerminal({ events, loading, error }: {
           : loading ? <p className="text-muted-foreground">Đang tải lịch sử...</p>
           : !events.length ? <p className="text-muted-foreground">Chưa có sự kiện phát hiện.</p> : null}
         {!error && events.map((event) => (
-          <p key={event.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <div key={event.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <time dateTime={event.occurred_at} className="text-muted-foreground">
               {new Date(event.occurred_at).toLocaleString("vi-VN", { hour12: false })}
             </time>
@@ -24,7 +25,8 @@ export function DetectTerminal({ events, loading, error }: {
             <span className={event.event_type === "fall" ? "text-destructive" : "text-amber-700 dark:text-amber-300"}>
               {event.event_type === "fall" ? "Fall Detect" : "Cần kiểm tra"}
             </span>
-          </p>
+            <CameraEventVideo event={event} />
+          </div>
         ))}
       </div>
     </section>

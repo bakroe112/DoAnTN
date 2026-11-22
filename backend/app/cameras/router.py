@@ -79,6 +79,14 @@ async def list_events(group_id: UUID, identity=Depends(camera_identity)):
     return {"events": await store.events(group_id, token)}
 
 
+@router.get("/camera-events/{event_id}/video")
+async def event_video(event_id: UUID, identity=Depends(camera_identity)):
+    store, token, _ = identity
+    event = await store.videos.event(event_id, token)
+    await store.authorize(event["group_id"], token)
+    return JSONResponse(await store.videos.url(event, token), headers={"Cache-Control": "no-store"})
+
+
 @router.get("/cameras/{camera_id}/webrtc")
 async def connection_config(camera_id: UUID, identity=Depends(camera_identity)):
     store, token, _ = identity

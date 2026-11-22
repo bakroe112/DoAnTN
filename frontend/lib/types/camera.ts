@@ -33,6 +33,11 @@ export interface CameraDetectionEvent {
   occurred_at: string
   track_id: number | null
   confidence: number | null
+  video_status?: "none" | "pending" | "ready" | "failed" | "expired"
+  video_path?: string | null
+  video_started_at?: string | null
+  video_ended_at?: string | null
+  video_expires_at?: string | null
 }
 
 export interface CameraList {

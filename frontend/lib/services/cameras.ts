@@ -21,6 +21,12 @@ export function getCameraEvents(groupId: string) {
   return cameraRequest<{ events: CameraDetectionEvent[] }>(`/api/camera-events?group_id=${encodeURIComponent(groupId)}`)
 }
 
+export function getCameraEventVideo(id: string, signal?: AbortSignal) {
+  return cameraRequest<{ url: string; expires_at: string }>(
+    `/api/camera-events/${encodeURIComponent(id)}/video`, { signal }
+  )
+}
+
 export function getCameraDetections(id: string, signal: AbortSignal) {
   return cameraRequest<CameraDetections>(`/api/cameras/${encodeURIComponent(id)}/detections`, { signal })
 }
