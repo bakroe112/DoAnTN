@@ -1,4 +1,4 @@
-import type { CameraChanges, CameraDetectionEvent, CameraList, CameraSourceInput } from "@/lib/types/camera"
+import type { CameraChanges, CameraDetectionEvent, CameraDetections, CameraList, CameraSourceInput } from "@/lib/types/camera"
 
 export async function cameraRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, { cache: "no-store", ...init })
@@ -19,6 +19,10 @@ export function getCameras(groupId: string) {
 
 export function getCameraEvents(groupId: string) {
   return cameraRequest<{ events: CameraDetectionEvent[] }>(`/api/camera-events?group_id=${encodeURIComponent(groupId)}`)
+}
+
+export function getCameraDetections(id: string, signal: AbortSignal) {
+  return cameraRequest<CameraDetections>(`/api/cameras/${encodeURIComponent(id)}/detections`, { signal })
 }
 
 export function addCamera(groupId: string, name: string, source: CameraSourceInput) {

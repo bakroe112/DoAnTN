@@ -30,7 +30,7 @@ class CameraSettings:
             os.getenv("GO2RTC_RTSP_URL", "rtsp://127.0.0.1:8554").rstrip("/"),
             os.getenv("GO2RTC_USERNAME", ""), os.getenv("GO2RTC_PASSWORD", ""),
             os.getenv("CAMERA_ALLOWED_NETWORKS", "192.168.0.0/16,10.0.0.0/8,172.16.0.0/12"),
-            os.getenv("CAMERA_CHECKPOINT", str(train / "artifacts/automatic/model/best.pt")),
+            os.getenv("CAMERA_CHECKPOINT", str(train / "artifacts/simple-v4/model/best.pt")),
             os.getenv("CAMERA_MODEL_CONFIG") or None,
             max(1, int(os.getenv("CAMERA_INFERENCE_WORKERS", "2"))),
         )

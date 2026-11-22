@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 
-const SAFE_PATH = /^(?:cameras(?:\/(?:test|[0-9a-f-]{36}(?:\/webrtc)?))?|camera-events)$/i
+const SAFE_PATH = /^(?:cameras(?:\/(?:test|[0-9a-f-]{36}(?:\/(?:webrtc|detections))?))?|camera-events)$/i
 
 function sameOrigin(request: Request) {
   const origin = request.headers.get("origin")

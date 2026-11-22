@@ -6,23 +6,20 @@ import time
 
 import numpy as np
 
-from vision.train.fall_lstm.runtime import FallDetection as FallResult, FrameSampler, TemporalFallMonitor
+from vision.train.fall_lstm.inference.runtime import FallDetection as FallResult, FrameSampler, TemporalFallMonitor
 
 
 class FallDetector:
-    """Call detect(frame, timestamp_seconds) on one continuous camera stream.
+    """YOLO lấy khớp, LSTM đọc 5 mẫu ở 5 FPS, bộ đếm phát cảnh báo.
 
-    Each person has a tracking ID and a separate 30-frame history. ``is_fall``
-    reports fall evidence; ``needs_check`` reports prolonged low posture without
-    an observed fall. ``alert`` is true once per event of either kind.
-    Reset on a camera change or reconnect. A trained checkpoint is required.
+    Mỗi người có lịch sử riêng. Reset khi đổi hoặc nối lại camera.
     """
 
     def __init__(self, checkpoint_path: str | Path | None = None, config_path: str | Path | None = None):
-        from vision.train.fall_lstm.config import inference_config, load_config
-        from vision.train.fall_lstm.model import FallPredictor
-        from vision.train.fall_lstm.pose import PoseTracker
-        from vision.train.fall_lstm.demo import verify_pose_weights
+        from vision.train.fall_lstm.core.config import inference_config, load_config
+        from vision.train.fall_lstm.core.model import FallPredictor
+        from vision.train.fall_lstm.core.pose import PoseTracker
+        from vision.train.fall_lstm.core.pose import verify_pose_weights
 
         requested = load_config(config_path)
         checkpoint = Path(checkpoint_path) if checkpoint_path else Path(requested["paths"]["model_dir"]) / "best.pt"
@@ -46,7 +43,7 @@ class FallDetector:
             elapsed = timestamp - self.last_sample
             if elapsed <= 0:
                 raise ValueError("timestamp must increase; call reset() after a camera change")
-            if elapsed > self.config.get("runtime", {}).get("max_gap_seconds", 0.25):
+            if elapsed > self.config.get("runtime", {}).get("track_timeout_seconds", 1.0):
                 self.reset()
         if not self.sampler.accept(timestamp):
             return []
@@ -55,6 +52,6 @@ class FallDetector:
 
 
 if __name__ == "__main__":
-    from vision.train.fall_lstm.demo import main
+    from vision.train.fall_lstm.utils.demo import main
 
     main(["camera", "--source", "0"])

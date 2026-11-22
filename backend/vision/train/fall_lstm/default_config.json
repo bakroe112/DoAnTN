@@ -1,13 +1,14 @@
 {
   "paths": {
     "dataset_root": "fall_dataset",
-    "manifest": "artifacts/manifest.json",
-    "splits": "artifacts/splits.json",
-    "cache_dir": "artifacts/pose_cache",
-    "windows_dir": "artifacts/windows",
-    "model_dir": "artifacts/model",
-    "report_dir": "artifacts/reports",
-    "demo_dir": "artifacts/demos"
+    "manifest": "artifacts/simple-v4/manifest.json",
+    "splits": "artifacts/simple-v4/splits.json",
+    "cache_dir": "artifacts/simple/pose_cache",
+    "windows_dir": "artifacts/simple-v4/.",
+    "model_dir": "artifacts/simple-v4/model",
+    "report_dir": "artifacts/simple-v4/reports",
+    "demo_dir": "artifacts/simple-v4/demos",
+    "reference_dir": "artifacts/simple-v3"
   },
   "pose": {
     "weights": "weights/yolov8s-pose.pt",
@@ -17,43 +18,50 @@
     "iou": 0.7,
     "tracker": "bytetrack.yaml"
   },
-  "sequence": {"length": 30, "fps": 15, "stride": 5},
-  "extraction": {"batch_size": 16},
+  "sequence": {
+    "length": 5,
+    "fps": 5,
+    "stride": 1
+  },
+  "extraction": {
+    "batch_size": 16
+  },
   "quality": {
     "min_keypoint_conf": 0.25,
-    "min_visible_joints": 8,
-    "min_valid_frame_ratio": 0.8,
-    "max_missing_run": 3
+    "min_visible_joints": 4,
+    "min_valid_frame_ratio": 0.6,
+    "max_missing_run": 1
   },
-  "model": {"input_size": 51, "hidden_size": 64, "num_layers": 1, "num_classes": 2},
+  "model": {
+    "input_size": 51,
+    "hidden_size": 64,
+    "num_layers": 1,
+    "num_classes": 2
+  },
   "training": {
     "epochs": 30,
     "batch_size": 64,
     "learning_rate": 0.001,
+    "flip_probability": 0.5,
     "patience": 5,
     "seed": 42,
-    "device": "auto"
+    "device": "auto",
+    "max_false_alert_rate": 0.05
   },
-  "split": {"train": 0.7, "validation": 0.15, "test": 0.15},
-  "runtime": {"inference_stride": 3, "max_gap_seconds": 0.25, "track_timeout_seconds": 1.0},
+  "split": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "runtime": {
+    "max_gap_seconds": 0.5,
+    "track_timeout_seconds": 1.0
+  },
   "alert": {
-    "confirm_predictions": 3,
-    "confirm_seconds": 0.6,
-    "cooldown_seconds": 10.0,
-    "min_descent_body": 0.35,
-    "min_shoulder_descent_body": 0.2,
-    "depth_max_height_ratio": 0.7,
-    "depth_max_torso_ratio": 0.7,
-    "depth_min_aspect_gain": 1.35,
-    "depth_min_hip_drop_body": 0.08,
-    "depth_max_foot_shift_body": 0.2,
-    "min_geometry_observations": 10,
-    "low_bbox_ratio": 1.1,
-    "descent_history_seconds": 6.0,
-    "descent_evidence_seconds": 6.0,
-    "max_confirmation_gap_seconds": 0.6,
-    "persistent_low_seconds": 2.0,
-    "unobserved_low_seconds": 5.0,
-    "recovery_body": 0.15
+    "suspect_threshold_ratio": 0.6,
+    "motion_threshold": 0.04,
+    "still_seconds": 5.0,
+    "suspect_seconds": 10.0,
+    "cooldown_seconds": 10.0
   }
 }

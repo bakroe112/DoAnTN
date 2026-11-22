@@ -1,10 +1,9 @@
 import cv2
-from pathlib import Path
 import time
 
 from vision.app.stream.camera_stream import CameraStream
 from vision.app.detector.fall_detector import FallDetector
-from vision.train.fall_lstm.demo import draw_detections
+from vision.train.fall_lstm.utils.demo import draw_detections
 
 # Giữ nguyên vòng lặp nhận hình từ ScreenStream trên điện thoại.
 
@@ -15,20 +14,18 @@ camera = CameraStream(
     fps=30,
 )
 
-config_path = Path(__file__).resolve().parent / "vision/train/artifacts/automatic/config.json"
 detect_count = 0  # Số cảnh báo đã xác nhận, không đếm lặp từng frame.
 displayed_detections = []
 
 try:
     camera.open()
-    detector = FallDetector(config_path=config_path)
+    detector = FallDetector()
     print(f"[Model] YOLOv8s-Pose + LSTM | {detector.predictor.device} | ngưỡng {detector.predictor.threshold:.2f}")
     print("ScreenStream truyền màn hình: mở camera điện thoại để hình truyền về có toàn thân bạn.")
     print("Đứng trong hình khoảng 3 giây trước khi thử. Nhấn q để thoát.")
     print("Khung xanh: theo dõi; vàng: đang xác nhận / cần kiểm tra người nằm lâu; đỏ: có dấu hiệu ngã.")
-    print("Có hạ người rồi nằm 2 giây: cảnh báo; thiếu diễn biến trước đó: kiểm tra sau 5 giây nằm.")
-    print("Ngã dọc: xét vai, hông và độ co người; cần thấy chân. Luồng chậm dùng bằng chứng tư thế.")
-    print("Khoảng nghỉ 10 giây chỉ hạn chế thông báo lặp, không giữ khung ở màu vàng.")
+    print("Model chắc chắn thì báo sớm; nghi ngã và ít chuyển động đủ 5 giây thì báo.")
+    print("Không bắt buộc khung ngang hay thấy diễn biến hạ người.")
     last_failure_message = -float("inf")
 
     while True:
@@ -48,7 +45,7 @@ try:
 
         previous_sample = detector.last_sample
         detections = detector.detect(frame, timestamp=time.monotonic())
-        # Giữ overlay giữa hai mẫu 15 FPS; xóa khi mẫu mới không thấy người.
+        # Giữ overlay giữa hai mẫu 5 FPS; xóa khi mẫu mới không thấy người.
         if detector.last_sample != previous_sample:
             displayed_detections = detections
         for detection in detections:

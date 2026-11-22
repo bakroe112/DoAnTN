@@ -4,6 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "test:camera-notifications": "node --experimental-test-module-mocks --import tsx --import ./tests/camera-notifications-setup.mjs --test tests/camera-notifications.test.tsx",
     "test:dashboard": "node --experimental-strip-types --test tests/dashboard-dates.test.mjs tests/dashboard-reports.test.mjs && node --experimental-test-module-mocks --import tsx --import ./tests/dashboard-setup.mjs --test tests/dashboard-service.test.tsx tests/dashboard-resource.test.tsx tests/dashboard-ui.test.tsx tests/dashboard-page.test.tsx",
     "test:dashboard:browser": "node --test tests/dashboard-browser.test.mjs",
     "predev": "node scripts/copy-pdf-assets.mjs",

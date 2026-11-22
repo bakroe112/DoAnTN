@@ -1,8 +1,7 @@
-"""Extract/cache tracked COCO17 poses. Run pilot before processing all clips."""
+"""Dùng YOLO lấy khớp từ video và lưu lại; chạy lại có thể dùng cache đã có."""
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import random
@@ -11,22 +10,15 @@ from urllib.request import urlopen
 
 import numpy as np
 
-from .config import load_config, resolve_path
-from .pose import PoseTracker, iter_video_samples
+from ..core.config import load_config, resolve_path
+from ..core.data import cache_path, file_sha256
+from ..core.pose import PoseTracker, iter_video_samples
 
 WEIGHTS_URL = "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8s-pose.pt"
 
 
-def file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
-def cache_path(cache_dir: Path, video_id: str) -> Path:
-    return Path(cache_dir) / (hashlib.sha256(video_id.encode()).hexdigest()[:20] + ".npz")
 
 
 def download_weights(config: dict):
@@ -62,6 +54,10 @@ def select_pilot(videos: list[dict], seed: int = 42, per_class: int = 20) -> lis
 def extract_dataset(config: dict, mode: str, force: bool = False):
     import ultralytics
     import cv2
+    import torch
+    # Giới hạn luồng CPU để giải mã video không tranh tài nguyên với YOLO.
+    torch.set_num_threads(4)
+    cv2.setNumThreads(2)
     manifest = json.loads(resolve_path(config, "manifest").read_text(encoding="utf-8"))
     videos = manifest["videos"]
     report_dir = resolve_path(config, "report_dir")
@@ -70,8 +66,6 @@ def extract_dataset(config: dict, mode: str, force: bool = False):
     if mode == "pilot":
         videos = select_pilot(videos, config["training"]["seed"])
         (report_dir / "pilot_manifest.json").write_text(json.dumps({**manifest, "videos": videos}, ensure_ascii=False, indent=2), encoding="utf-8")
-    elif not pilot_report.exists() or json.loads(pilot_report.read_text(encoding="utf-8")).get("completed") != 40:
-        raise ValueError("Phải hoàn tất trích thử 20 video mỗi nhóm trước: extract pilot.")
     root = resolve_path(config, "dataset_root")
     cache_dir = resolve_path(config, "cache_dir")
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -172,7 +166,7 @@ def preview(config: dict, video_id: str, output: Path):
         try:
             for timestamp, frame in iter_video_samples(source, config["sequence"]["fps"]):
                 if writer is None:
-                    writer = cv2.VideoWriter(str(output), cv2.VideoWriter_fourcc(*"mp4v"), 15,
+                    writer = cv2.VideoWriter(str(output), cv2.VideoWriter_fourcc(*"mp4v"), config["sequence"]["fps"],
                                              (frame.shape[1], frame.shape[0]))
                     if not writer.isOpened():
                         raise ValueError(f"Không ghi được: {output}")
@@ -192,7 +186,7 @@ def preview(config: dict, video_id: str, output: Path):
         finally:
             if writer is not None:
                 writer.release()
-    print(f"{output}: {count} frames (15 FPS), chỉ khớp/ID, chưa có dự đoán LSTM")
+    print(f"{output}: {count} frames, chỉ khớp/ID, chưa có dự đoán LSTM")
 
 
 def main():

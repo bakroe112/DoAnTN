@@ -41,3 +41,33 @@ export interface CameraList {
 }
 
 export type CameraChanges = { name?: string; enabled?: boolean; source?: CameraSourceInput }
+
+export interface CameraPoseTrack {
+  track_id: number
+  bbox: [number, number, number, number]
+  keypoints: [number, number, number][]
+  confidence: number | null
+  is_fall: boolean
+  suspected: boolean
+  motion_score: number | null
+  still_seconds: number
+  suspect_threshold: number
+  reason: string | null
+}
+
+export interface CameraDetections {
+  pipeline_version?: number
+  status: Camera["detection_status"]
+  message: string | null
+  age_seconds: number | null
+  tracks: CameraPoseTrack[]
+  captured_at?: string
+  frame_width?: number
+  frame_height?: number
+  processing_ms?: number
+  sample_fps?: number
+  threshold?: number
+  motion_threshold?: number
+  min_keypoint_conf?: number
+  statistics?: Record<string, number>
+}

@@ -1,4 +1,4 @@
-"""The identical YOLOv8-Pose tracker and video sampler used offline/online."""
+"""YOLO Pose lấy 17 khớp; ByteTrack giữ ID để không trộn hai người với nhau."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -38,7 +38,7 @@ class PoseTracker:
         return self.track_batch([frame])[0]
 
     def track_batch(self, frames: list[np.ndarray]) -> list[list[PoseObservation]]:
-        """Batch pose inference; ByteTrack still processes frames in time order."""
+        """Xử lý một nhóm ảnh; bộ theo dõi vẫn nhận ảnh theo đúng thứ tự thời gian."""
         if not frames:
             return []
         p = self.config["pose"]
@@ -60,11 +60,7 @@ class PoseTracker:
 
 
 def iter_video_samples(path: str | Path, fps: float = 15):
-    """Sample the first source frame at/after each grid time; never duplicate.
-
-    Reject low/unknown FPS videos rather than accelerating the apparent motion.
-    cap.grab() avoids decoding unused source frames into Python arrays.
-    """
+    """Lấy 5 mẫu mỗi giây từ video, giữ đúng thời gian và không lặp lại ảnh."""
     cap = cv2.VideoCapture(str(path))
     try:
         if not cap.isOpened():
@@ -85,3 +81,16 @@ def iter_video_samples(path: str | Path, fps: float = 15):
             index += 1
     finally:
         cap.release()
+
+
+def verify_pose_weights(predictor, config: dict) -> str:
+    """Camera phải dùng cùng trọng số YOLO đã dùng để lấy dữ liệu train."""
+    from .data import file_sha256
+
+    expected = predictor.checkpoint.get("provenance", {}).get("pose_weights_sha256")
+    if not expected:
+        raise ValueError("Checkpoint is missing pose-weights provenance; retrain with preparation metadata.")
+    actual = file_sha256(Path(config["pose"]["weights"]))
+    if actual != expected:
+        raise ValueError("Pose weights changed since training; restore the trained YOLOv8-Pose weights.")
+    return actual

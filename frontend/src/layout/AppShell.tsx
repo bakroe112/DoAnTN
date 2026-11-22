@@ -5,7 +5,7 @@ import Header from "@/src/layout/Header"
 import Footer from "@/src/layout/Footer"
 import AppSidebar from "@/src/layout/Sidebar"
 import { SidebarInset, SidebarProvider } from "@/src/components/ui/sidebar"
-import { MedicationReminders } from "@/src/components/notifications/MedicationReminders"
+import { AppNotifications } from "@/src/components/notifications/AppNotifications"
 import { NotificationHistory } from "@/src/components/notifications/NotificationHistory"
 
 //  Routes that should render without the sidebar/header shell.
@@ -26,7 +26,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <AppSidebar />
       <SidebarInset>
         <Header />
-        <MedicationReminders />
+        <AppNotifications />
         {children}
         <Footer />
       </SidebarInset>

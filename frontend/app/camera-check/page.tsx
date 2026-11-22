@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import CameraCheckPage from "@/src/components/cameras/CameraCheckPage"
+import { PageLoading } from "@/src/components/ui/resource-state"
 
 export const metadata: Metadata = {
   title: "Camera Check - ElderCare AI",
@@ -7,5 +9,9 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  return <CameraCheckPage />
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <CameraCheckPage />
+    </Suspense>
+  )
 }

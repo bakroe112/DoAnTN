@@ -2,7 +2,7 @@ import os
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 
 from .models import CreateCamera, TestCamera, UpdateCamera
 from .sources import source_cipher, source_url
@@ -92,6 +92,19 @@ async def connection_config(camera_id: UUID, identity=Depends(camera_identity)):
         ice.append({"urls": urls, "username": os.getenv("CAMERA_TURN_USERNAME", ""),
                     "credential": os.getenv("CAMERA_TURN_CREDENTIAL", "")})
     return {"iceServers": ice}
+
+
+@router.get("/cameras/{camera_id}/detections")
+async def live_detections(camera_id: UUID, request: Request, identity=Depends(camera_identity)):
+    store, token, _ = identity
+    camera = await store.camera(camera_id, token)
+    await store.authorize(camera["group_id"], token)
+    if not camera["enabled"]:
+        raise HTTPException(409, "Camera đang tắt")
+    worker = request.app.state.camera_manager.workers.get(str(camera_id))
+    payload = worker.detection_snapshot() if worker else {
+        "status": "starting", "message": "Đang khởi động nhận diện", "age_seconds": None, "tracks": []}
+    return JSONResponse(payload, headers={"Cache-Control": "no-store"})
 
 
 @router.post("/cameras/{camera_id}/webrtc")

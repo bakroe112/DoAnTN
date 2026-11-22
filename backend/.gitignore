@@ -14,5 +14,8 @@ __pycache__/
 *.pt
 /vision/train/artifacts/reports
 /vision/train/artifacts/automatic/reports
+/vision/train/artifacts/simple/
+/vision/train/artifacts/simple-v3/
+/vision/train/artifacts/simple-v4/
 
 REPORT.md

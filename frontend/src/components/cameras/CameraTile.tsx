@@ -4,13 +4,16 @@ import { useEffect, useRef, useState } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { CctvCameraIcon, Maximize01Icon } from "@hugeicons/core-free-icons"
 import { useCameraStream } from "@/lib/hooks/use-camera-stream"
+import { useCameraDetections } from "@/lib/hooks/use-camera-detections"
 import type { Camera } from "@/lib/types/camera"
 import { cn } from "@/lib/utils"
+import { CameraDetectionOverlay } from "./CameraDetectionOverlay"
 
 export function CameraTile({ camera, paused, className }: { camera: Camera; paused: boolean; className?: string }) {
   const container = useRef<HTMLElement>(null)
   const [time, setTime] = useState("")
   const { video, live: streamLive, message: streamMessage, retry } = useCameraStream(camera.id, camera.updated_at, !paused)
+  const detections = useCameraDetections(camera.id, camera.updated_at, !paused && streamLive)
   useEffect(() => {
     const tick = () => setTime(new Date().toLocaleString("vi-VN", { hour12: false }))
     tick()
@@ -31,6 +34,7 @@ export function CameraTile({ camera, paused, className }: { camera: Camera; paus
       className={cn("group relative isolate aspect-video overflow-hidden bg-muted dark:bg-stone-900", className)}>
       <video ref={video} autoPlay muted playsInline aria-label={`Video ${camera.name}`}
         className={cn("h-full w-full object-contain bg-black", !live && "invisible")} />
+      {live && detections.fresh && detections.data && <CameraDetectionOverlay data={detections.data} />}
       {!live && <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-muted-foreground">
         <HugeiconsIcon icon={CctvCameraIcon} className="size-8 opacity-40" />
         <p role="status" className="max-w-xs text-xs sm:text-sm">{message}</p>
@@ -42,9 +46,6 @@ export function CameraTile({ camera, paused, className }: { camera: Camera; paus
         className="absolute right-2 top-2 rounded-lg bg-black/40 p-2 text-white hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-primary">
         <HugeiconsIcon icon={Maximize01Icon} className="size-4" />
       </button>
-      {live && camera.detection_status !== "running" && <p className="absolute left-3 bottom-3 max-w-[55%] rounded bg-black/65 px-2 py-1 text-[10px] text-amber-200">
-        {camera.detection_message ?? "Đang chuẩn bị nhận diện"}
-      </p>}
       <div className={cn("pointer-events-none absolute right-3 bottom-3 text-right text-[10px] leading-snug sm:text-xs",
         live ? "rounded bg-black/55 px-2 py-1 text-white" : "text-muted-foreground")}>
         <p className="max-w-48 truncate font-medium">{camera.name}</p>
