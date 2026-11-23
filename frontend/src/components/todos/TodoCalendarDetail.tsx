@@ -39,7 +39,7 @@ export function TodoCalendarDetail({
         <DialogHeader>
           <DialogTitle>Chi tiết công việc</DialogTitle>
           <DialogDescription>
-            Đánh dấu hoàn thành, sửa hoặc xóa công việc cá nhân. Giờ UTC+7.
+            Đánh dấu, sửa hoặc xóa công việc cá nhân. Giờ UTC+7.
           </DialogDescription>
         </DialogHeader>
         <ul>

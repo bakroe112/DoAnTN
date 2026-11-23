@@ -84,7 +84,7 @@ export interface PaymentReportRow {
 }
 export type TodoReportRow = Pick<
   Todo,
-  "id" | "scheduled_date" | "due_time" | "completed"
+  "id" | "scheduled_date" | "due_time" | "completed" | "completed_late"
 > &
   Partial<Pick<Todo, "title" | "priority">>
 export interface OverdueReport {

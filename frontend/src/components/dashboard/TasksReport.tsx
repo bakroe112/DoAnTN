@@ -44,7 +44,7 @@ export function TasksReport({
             label="Công việc quá hạn toàn bộ"
             items={[
               {
-                label: "Tổng công việc quá hạn chưa hoàn thành",
+                label: "Tổng công việc quá hạn",
                 value: reportNumber(overdue.data.overdueAllTime),
                 hint: "Toàn bộ thời gian, không phụ thuộc bộ lọc ngày",
               },
@@ -56,7 +56,7 @@ export function TasksReport({
         nested
         id="tasks-period-report"
         title="Trong khoảng ngày đã chọn"
-        description="Lọc theo ngày lên lịch. Quá hạn trong khoảng là một phần của công việc chưa hoàn thành."
+        description="Lọc theo ngày lên lịch. Số quá hạn bao gồm công việc đã đánh dấu trễ hạn."
         resource={resource}
         empty={!data?.recordCount}
       >

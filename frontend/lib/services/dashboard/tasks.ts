@@ -1,5 +1,6 @@
 import type { ReportRange, TodoReportRow } from "../../types/dashboard"
 import { reportDate, validateReportRange } from "../../dashboard/dates"
+import { todoOverdueCandidates } from "../todos"
 import { assertReportUser } from "./access"
 import { readReportPages, REPORT_PAGE_SIZE } from "./pagination"
 
@@ -10,7 +11,7 @@ export async function getTaskReportRows(key: string) {
   const rows = await readReportPages<TodoReportRow>((after) => {
     let query = client
       .from("todos")
-      .select("id,title,scheduled_date,due_time,completed,priority")
+      .select("id,title,scheduled_date,due_time,completed,completed_late,priority")
       .eq("user_id", userId)
       .gte("scheduled_date", range.from)
       .lt("scheduled_date", range.until)
@@ -29,10 +30,9 @@ export async function getOverdueReportRows(key: string) {
   const rows = await readReportPages<TodoReportRow>((after) => {
     let query = client
       .from("todos")
-      .select("id,scheduled_date,due_time,completed")
+      .select("id,scheduled_date,due_time,completed,completed_late")
       .eq("user_id", userId)
-      .eq("completed", false)
-      .lte("scheduled_date", today)
+      .or(todoOverdueCandidates(today))
       .order("id")
       .limit(REPORT_PAGE_SIZE)
     if (after) query = query.gt("id", after)

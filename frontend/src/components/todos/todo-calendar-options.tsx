@@ -15,6 +15,7 @@ export const todoCalendarColors = {
   pending: "var(--primary)",
   completed: "var(--risk-low)",
   overdue: "var(--destructive)",
+  late: "var(--destructive)",
 }
 
 function renderTodo({ event }: EventDisplayInfo) {

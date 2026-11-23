@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import type { TaskGroup } from "@/lib/types/dashboard-detail"
-import { todoPriorities } from "@/lib/types/todo"
+import { todoPriorities, todoStatusLabels } from "@/lib/types/todo"
 import { formatReportDate } from "@/lib/dashboard/dates"
 import { Input } from "@/src/components/ui/input"
 import { ReportTable } from "./ReportTable"
@@ -35,7 +35,7 @@ export function TaskGroupDetails({ group }: { group: TaskGroup }) {
             formatReportDate(task.scheduled_date),
             task.due_time?.slice(0, 5) || "Cuối ngày",
             todoPriorities[task.priority ?? "normal"],
-            group.name,
+            task.completed_late ? todoStatusLabels.late : group.name,
           ],
         }))}
       />

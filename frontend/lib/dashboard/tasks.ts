@@ -4,11 +4,11 @@ import type {
   TodoReportRow,
 } from "../types/dashboard.ts"
 import type { TaskGroup } from "../types/dashboard-detail.ts"
-import { todoDeadline } from "../todos.ts"
+import { getTodoStatus, isTodoOverdue } from "../todos.ts"
 import { dailyRows, finishReport, uniqueRows } from "./series.ts"
 
 export function reportTaskOverdue(todo: TodoReportRow, now: number) {
-  return !todo.completed && now >= todoDeadline(todo)
+  return isTodoOverdue(todo, now)
 }
 export function summarizeTasks(
   rows: TodoReportRow[],
@@ -31,12 +31,13 @@ export function summarizeTasks(
   for (const todo of uniqueRows(rows)) {
     const row = byDate.get(todo.scheduled_date)
     if (!row) continue
+    const status = getTodoStatus(todo, now)
+    const overdue = status === "overdue" || status === "late"
     row.values[0]++
-    row.values[todo.completed ? 1 : 2]++
-    if (reportTaskOverdue(todo, now)) row.values[3]++
+    row.values[status === "completed" ? 1 : 2]++
+    if (overdue) row.values[3]++
     count++
-    const group =
-      groups[todo.completed ? 2 : reportTaskOverdue(todo, now) ? 0 : 1]
+    const group = groups[status === "completed" ? 2 : overdue ? 0 : 1]
     group.tasks.push(todo)
     if (todo.priority === "high") group.highPriority++
   }

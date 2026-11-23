@@ -1,14 +1,11 @@
 import type { EventInput } from "@fullcalendar/react"
-import type { Todo, TodoFilter } from "./types/todo.ts"
-import { filterTodos, isTodoOverdue } from "./todos.ts"
+import { todoStatusLabels } from "./types/todo.ts"
+import type { Todo, TodoFilter, TodoStatus } from "./types/todo.ts"
+import { filterTodos, getTodoStatus } from "./todos.ts"
 
 export const TODO_TIME_ZONE = "Asia/Ho_Chi_Minh"
-export type TodoCalendarStatus = "pending" | "completed" | "overdue"
-export const todoCalendarLabels: Record<TodoCalendarStatus, string> = {
-  pending: "Chưa xong",
-  completed: "Đã xong",
-  overdue: "Quá hạn",
-}
+export type TodoCalendarStatus = TodoStatus
+export const todoCalendarLabels = todoStatusLabels
 
 export interface TodoCalendarEvent extends EventInput {
   id: string
@@ -24,11 +21,7 @@ export function buildTodoCalendarEvents(
   now: number
 ): TodoCalendarEvent[] {
   return filterTodos(todos, filter, now).map((todo) => {
-    const status = todo.completed
-      ? "completed"
-      : isTodoOverdue(todo, now)
-        ? "overdue"
-        : "pending"
+    const status = getTodoStatus(todo, now)
     return {
       id: todo.id,
       title: `${todo.title} · ${todoCalendarLabels[status]}`,

@@ -1,4 +1,10 @@
-import type { Todo, TodoDraft, TodoFilter, TodoUpdate } from "./types/todo.ts"
+import type {
+  Todo,
+  TodoDraft,
+  TodoFilter,
+  TodoStatus,
+  TodoUpdate,
+} from "./types/todo.ts"
 
 export function todoToday(now = Date.now()): string {
   return new Date(now + 7 * 60 * 60 * 1000).toISOString().slice(0, 10)
@@ -13,8 +19,26 @@ export function todoDeadline(todo: Pick<Todo, "scheduled_date" | "due_time">) {
       )
 }
 
-export function isTodoOverdue(todo: Todo, now = Date.now()) {
-  return !todo.completed && now >= todoDeadline(todo)
+type TodoStatusFields = Pick<
+  Todo,
+  "completed" | "completed_late" | "scheduled_date" | "due_time"
+>
+
+function isTodoCompleted(todo: Pick<Todo, "completed" | "completed_late">) {
+  return todo.completed && !todo.completed_late
+}
+
+export function getTodoStatus(
+  todo: TodoStatusFields,
+  now = Date.now()
+): TodoStatus {
+  if (todo.completed) return isTodoCompleted(todo) ? "completed" : "late"
+  return now >= todoDeadline(todo) ? "overdue" : "pending"
+}
+
+export function isTodoOverdue(todo: TodoStatusFields, now = Date.now()) {
+  const status = getTodoStatus(todo, now)
+  return status === "overdue" || status === "late"
 }
 
 export function sortTodos(todos: Todo[]): Todo[] {
@@ -34,7 +58,7 @@ export function filterTodos(todos: Todo[], filter: TodoFilter, now: number) {
   return sortTodos(
     todos.filter((todo) => {
       if (filter === "pending") return !todo.completed
-      if (filter === "completed") return todo.completed
+      if (filter === "completed") return isTodoCompleted(todo)
       if (filter === "overdue") return isTodoOverdue(todo, now)
       return true
     })
@@ -43,7 +67,7 @@ export function filterTodos(todos: Todo[], filter: TodoFilter, now: number) {
 
 export function todoProgress(todos: Todo[]) {
   const total = todos.length
-  const completed = todos.filter((todo) => todo.completed).length
+  const completed = todos.filter(isTodoCompleted).length
   return {
     total,
     completed,

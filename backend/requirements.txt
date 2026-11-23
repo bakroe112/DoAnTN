@@ -1,14 +1,14 @@
 
 ultralytics
-mediapipe
-opencv-python-headless
+opencv-python
 httpx
 numpy
 python-dotenv
 torch
-torchvision
+lap>=0.5.12
 fastapi==0.142.1
 uvicorn==0.54.0
 python-multipart==0.0.32
+faster-whisper
 cryptography==46.0.7
 imageio-ffmpeg==0.6.0

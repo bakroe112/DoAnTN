@@ -17,6 +17,10 @@ async function currentClient(expectedUserId: string) {
   return client
 }
 
+export function todoOverdueCandidates(today: string) {
+  return `completed_late.eq.true,and(completed.eq.false,scheduled_date.lte.${today})`
+}
+
 async function readTodos(
   userId: string,
   date: string,
@@ -31,7 +35,7 @@ async function readTodos(
     query = range
       ? query.gte("scheduled_date", range.start).lt("scheduled_date", range.end)
       : overdue
-        ? query.eq("completed", false).lte("scheduled_date", date)
+        ? query.or(todoOverdueCandidates(date))
         : query.eq("scheduled_date", date)
     const { data, error } = await query
       .order("id")

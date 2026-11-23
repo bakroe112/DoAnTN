@@ -67,7 +67,7 @@ export function TodoToolbar({
       </div>
       {filter === "overdue" && (
         <p className="text-sm text-muted-foreground">
-          Các công việc chưa xong đã quá hạn ở mọi ngày.
+          Công việc đã quá hạn hoặc được đánh dấu trễ hạn.
         </p>
       )}
     </div>

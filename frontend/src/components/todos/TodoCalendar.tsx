@@ -120,6 +120,7 @@ export default function TodoCalendar({
           </Badge>
           <Badge variant="success">Đã xong</Badge>
           <Badge variant="destructive">Quá hạn</Badge>
+          <Badge variant="destructive">Trễ hạn</Badge>
         </div>
         <Button
           type="button"
