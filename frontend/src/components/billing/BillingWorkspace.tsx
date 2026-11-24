@@ -132,6 +132,7 @@ export function BillingWorkspace({
       )}
       {editor && canManage && (
         <PaymentFormDialog
+          groupId={groupId}
           caregivers={active}
           busy={billing.busy}
           error={billing.mutationError}

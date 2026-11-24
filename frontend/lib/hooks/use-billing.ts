@@ -75,6 +75,10 @@ export function useBilling(
       refreshPayees()
       return true
     } catch (cause) {
+      if (paymentSaved) {
+        refresh()
+        refreshPayees()
+      }
       setError(
         errorMessage(
           cause,

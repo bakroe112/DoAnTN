@@ -25,9 +25,11 @@ import { NativeSelect } from "@/src/components/ui/native-select"
 import { Textarea } from "@/src/components/ui/textarea"
 import { PaymentCareFields } from "./PaymentCareFields"
 import { ReceiptFileField } from "./ReceiptFileField"
+import { OwnerTransferDetails } from "./OwnerTransferDetails"
 import { validateReceiptFile } from "@/lib/payment-receipts"
 
 export function PaymentFormDialog({
+  groupId,
   caregivers,
   busy,
   error,
@@ -35,6 +37,7 @@ export function PaymentFormDialog({
   onSave,
   paymentRecorded = false,
 }: {
+  groupId: string
   caregivers: CareGroupMember[]
   busy: boolean
   error: string | null
@@ -113,6 +116,13 @@ export function PaymentFormDialog({
                 ))}
               </NativeSelect>
             </FormField>
+            {draft.caregiver_id && !paymentRecorded && (
+              <OwnerTransferDetails
+                key={draft.caregiver_id}
+                groupId={groupId}
+                caregiverId={draft.caregiver_id}
+              />
+            )}
             <FormField label="Ngày thanh toán">
               <Input
                 required

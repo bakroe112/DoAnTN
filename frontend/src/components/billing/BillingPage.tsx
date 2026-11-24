@@ -10,6 +10,7 @@ import {
   PageLoading,
 } from "@/src/components/ui/resource-state"
 import { BillingWorkspace } from "./BillingWorkspace"
+import { CaregiverBillingTransfers } from "./CaregiverBillingTransfers"
 
 export default function BillingPage() {
   const auth = useCurrentUser()
@@ -28,28 +29,35 @@ export default function BillingPage() {
         <EmptyState description="Vui lòng đăng nhập để xem lịch sử thanh toán." />
       ) : group.error ? (
         <LoadError message={group.error} retry={group.refresh} />
-      ) : !group.currentGroup ? (
-        <NoGroups />
       ) : (
         <>
-          <GroupSelector
-            groups={group.groups}
-            value={group.currentGroupId}
-            onChange={group.switchGroup}
-            showSingle
-          />
+          {group.currentGroup && (
+            <GroupSelector
+              groups={group.groups}
+              value={group.currentGroupId}
+              onChange={group.switchGroup}
+              showSingle
+            />
+          )}
           {group.refreshError ? (
             <LoadError message={group.refreshError} retry={group.refresh} />
           ) : null}
-          <BillingWorkspace
-            key={`${auth.user.id}:${group.currentGroup.id}`}
-            groupId={group.currentGroup.id}
-            userId={auth.user.id}
-            canManage={
-              !group.refreshError &&
-              group.currentGroup.owner_id === auth.user.id
-            }
+          <CaregiverBillingTransfers
+            groupId={group.refreshError ? null : group.currentGroupId}
           />
+          {group.currentGroup ? (
+            <BillingWorkspace
+              key={`${auth.user.id}:${group.currentGroup.id}`}
+              groupId={group.currentGroup.id}
+              userId={auth.user.id}
+              canManage={
+                !group.refreshError &&
+                group.currentGroup.owner_id === auth.user.id
+              }
+            />
+          ) : (
+            <NoGroups />
+          )}
         </>
       )}
     </div>
