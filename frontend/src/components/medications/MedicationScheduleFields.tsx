@@ -1,3 +1,5 @@
+import { Cancel01Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import type { MedicationPhase } from "@/lib/types/medication"
 import { weekdays } from "@/lib/medication-validation"
 import { Button } from "@/src/components/ui/button"
@@ -72,19 +74,19 @@ export function MedicationScheduleFields({
             ))}
           </div>
           {phase.schedules.length > 1 && (
-            <Button
+            <IconButton
               type="button"
               variant="destructive-outline"
-              size="sm"
+              size="icon-sm"
               onClick={() =>
                 onChange({
                   ...phase,
                   schedules: phase.schedules.filter((_, i) => i !== index),
                 })
               }
-            >
-              Bỏ khung giờ
-            </Button>
+              icon={Cancel01Icon}
+              label={`Bỏ khung giờ ${index + 1}`}
+            />
           )}
         </div>
       ))}

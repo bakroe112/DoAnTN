@@ -1,5 +1,7 @@
 "use client"
 
+import { RefreshIcon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import FullCalendar, {
   type CalendarRef,
@@ -15,7 +17,6 @@ import type {
   TodoFilter,
 } from "@/lib/types/todo"
 import { Badge } from "@/src/components/ui/badge"
-import { Button } from "@/src/components/ui/button"
 import { TodoCalendarDetail } from "./TodoCalendarDetail"
 import {
   todoCalendarColors,
@@ -122,15 +123,15 @@ export default function TodoCalendar({
           <Badge variant="destructive">Quá hạn</Badge>
           <Badge variant="destructive">Trễ hạn</Badge>
         </div>
-        <Button
+        <IconButton
           type="button"
-          size="sm"
           variant="ghost"
           disabled={disabled}
           onClick={onRefresh}
-        >
-          {loading ? "Đang tải..." : "Tải lại"}
-        </Button>
+          busyLabel={loading ? "Đang tải lịch công việc..." : undefined}
+          icon={RefreshIcon}
+          label="Làm mới lịch công việc"
+        />
       </div>
       <p className="text-xs text-muted-foreground">
         Giờ Việt Nam (UTC+7). Bấm ô lịch để thêm việc, bấm công việc để xem chi

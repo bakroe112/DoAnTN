@@ -1,9 +1,10 @@
 "use client"
 
+import { Clock01Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useState } from "react"
 import type { DrugSummary } from "@/lib/types/dashboard-detail"
 import { treatmentLabels } from "@/lib/medication-plan"
-import { Button } from "@/src/components/ui/button"
 import { ReportTable } from "./ReportTable"
 import { ReportLogTable, reportDateTime } from "./ReportLogTable"
 import { reportNumber } from "./report-format"
@@ -30,15 +31,14 @@ export function DrugSummaryDetails({ drugs }: { drugs: DrugSummary[] }) {
               "Chỉ có lịch sử",
             reportNumber(item.taken),
             reportDateTime(item.lastTaken),
-            <Button
+            <IconButton
               key="history"
-              size="sm"
+              size="icon-sm"
               variant="outline"
-              aria-label={`Xem lịch sử ${item.name}`}
               onClick={() => setSelected(item.id)}
-            >
-              Xem lịch sử
-            </Button>,
+              icon={Clock01Icon}
+              label={`Xem lịch sử ${item.name}`}
+            />,
           ],
         }))}
       />

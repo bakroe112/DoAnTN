@@ -1,5 +1,7 @@
 "use client"
 
+import { ViewIcon, ViewOffIcon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useState } from "react"
 import { Input } from "@/src/components/ui/input"
 import { Label } from "@/src/components/ui/label"
@@ -32,17 +34,17 @@ export function PasswordField({
           required
           disabled={disabled}
           autoComplete={newPassword ? "new-password" : "current-password"}
-          className="pr-16"
+          className="pr-10"
         />
-        <button
+        <IconButton
           type="button"
           onClick={() => setVisible(!visible)}
           disabled={disabled}
-          className="absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted-foreground"
-          aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-        >
-          {visible ? "Ẩn" : "Hiện"}
-        </button>
+          className="absolute inset-y-0 right-0 text-muted-foreground"
+          variant="ghost"
+          icon={visible ? ViewOffIcon : ViewIcon}
+          label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+        />
       </div>
     </div>
   )

@@ -1,8 +1,9 @@
+import { Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useId } from "react"
 import { getTodoStatus } from "@/lib/todos"
 import { todoPriorities, todoStatusLabels, type Todo } from "@/lib/types/todo"
 import { Badge } from "@/src/components/ui/badge"
-import { Button } from "@/src/components/ui/button"
 import { Checkbox } from "@/src/components/ui/checkbox"
 import { cn } from "@/lib/utils"
 
@@ -71,26 +72,24 @@ export function TodoItem({
         </div>
       </div>
       <div className="flex gap-2">
-        <Button
+        <IconButton
           type="button"
-          size="sm"
+          size="icon-sm"
           variant="outline"
           disabled={disabled}
-          aria-label={`Sửa: ${todo.title}`}
           onClick={onEdit}
-        >
-          Sửa
-        </Button>
-        <Button
+          icon={PencilEdit02Icon}
+          label={`Sửa công việc ${todo.title}`}
+        />
+        <IconButton
           type="button"
-          size="sm"
+          size="icon-sm"
           variant="ghost"
           disabled={disabled}
-          aria-label={`Xóa: ${todo.title}`}
           onClick={onDelete}
-        >
-          Xóa
-        </Button>
+          icon={Delete02Icon}
+          label={`Xóa công việc ${todo.title}`}
+        />
       </div>
     </li>
   )

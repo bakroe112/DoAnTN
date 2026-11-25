@@ -1,3 +1,5 @@
+import { Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useState } from "react"
 import type { SavedBankAccount } from "@/lib/types/billing-transfers"
 import { Button } from "@/src/components/ui/button"
@@ -48,22 +50,22 @@ export function SavedBankAccounts({
                 </p>
               </div>
               <div className="flex gap-2">
-                <Button
+                <IconButton
                   type="button"
                   variant="outline"
-                  size="sm"
+                  size="icon-sm"
                   onClick={() => setDialog({ account, removing: false })}
-                >
-                  Sửa
-                </Button>
-                <Button
+                  icon={PencilEdit02Icon}
+                  label={`Sửa tài khoản ngân hàng ${account.bank_name}`}
+                />
+                <IconButton
                   type="button"
-                  variant="outline"
-                  size="sm"
+                  variant="destructive-outline"
+                  size="icon-sm"
                   onClick={() => setDialog({ account, removing: true })}
-                >
-                  Xóa
-                </Button>
+                  icon={Delete02Icon}
+                  label={`Xóa tài khoản ngân hàng ${account.bank_name}`}
+                />
               </div>
             </li>
           ))}

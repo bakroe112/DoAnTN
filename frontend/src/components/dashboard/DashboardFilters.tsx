@@ -1,3 +1,5 @@
+import { RefreshIcon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import type { useDashboardRange } from "@/lib/hooks/use-dashboard-range"
 import { addDays, formatReportDate } from "@/lib/dashboard/dates"
 import { Button } from "@/src/components/ui/button"
@@ -64,15 +66,16 @@ export function DashboardFilters({
             </Button>
           </>
         )}
-        <Button
+        <IconButton
           type="button"
           variant="outline"
           className="sm:ml-auto"
           disabled={refreshing}
           onClick={refresh}
-        >
-          {refreshing ? "Đang làm mới..." : "Làm mới báo cáo"}
-        </Button>
+          busyLabel={refreshing ? "Đang làm mới báo cáo..." : undefined}
+          icon={RefreshIcon}
+          label="Làm mới báo cáo"
+        />
       </form>
       {filter.error && (
         <p role="alert" className="text-sm text-destructive">

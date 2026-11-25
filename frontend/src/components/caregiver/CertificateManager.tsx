@@ -1,5 +1,7 @@
 "use client"
 
+import { Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useRef, useState } from "react"
 import type { CaregiverCertificate } from "@/lib/types/caregiver"
 import { deleteCaregiverCertificate } from "@/lib/services/caregiver"
@@ -62,24 +64,24 @@ export function CertificateManager({
         certificates={certificates}
         actions={(certificate) => (
           <>
-            <Button
+            <IconButton
               type="button"
               variant="outline"
-              size="sm"
+              size="icon-sm"
               disabled={busy || certificate.deleting}
               onClick={() => setEditing(certificate)}
-            >
-              Sửa
-            </Button>
-            <Button
+              icon={PencilEdit02Icon}
+              label={`Sửa chứng chỉ ${certificate.name}`}
+            />
+            <IconButton
               type="button"
               variant="destructive-outline"
-              size="sm"
+              size="icon-sm"
               disabled={busy}
               onClick={() => setDeleting(certificate)}
-            >
-              {certificate.deleting ? "Thử xóa lại" : "Xóa"}
-            </Button>
+              icon={Delete02Icon}
+              label={certificate.deleting ? `Thử xóa lại chứng chỉ ${certificate.name}` : `Xóa chứng chỉ ${certificate.name}`}
+            />
           </>
         )}
       />

@@ -1,5 +1,6 @@
+import { RefreshIcon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import type { Todo, TodoFilter } from "@/lib/types/todo"
-import { Button } from "@/src/components/ui/button"
 import { EmptyState } from "@/src/components/ui/resource-state"
 import { TodoItem } from "./TodoItem"
 
@@ -35,14 +36,14 @@ export function TodoList({
           {filter === "overdue" ? "Công việc quá hạn" : "Công việc trong ngày"}{" "}
           ({rows.length})
         </h2>
-        <Button
+        <IconButton
           variant="ghost"
-          size="sm"
           disabled={disabled}
           onClick={onRefresh}
-        >
-          {refreshing ? "Đang tải..." : "Tải lại"}
-        </Button>
+          busyLabel={refreshing ? "Đang tải công việc..." : undefined}
+          icon={RefreshIcon}
+          label="Làm mới công việc"
+        />
       </div>
       {rows.length ? (
         <ul className="space-y-3">

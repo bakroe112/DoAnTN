@@ -1,3 +1,5 @@
+import { FilterRemoveIcon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import type { Medication, ScheduledDose } from "@/lib/types/medication"
 import {
   filterMedications,
@@ -10,7 +12,6 @@ import {
 import { localDateKey } from "@/lib/medication-plan"
 import { NativeSelect } from "@/src/components/ui/native-select"
 import { Badge } from "@/src/components/ui/badge"
-import { Button } from "@/src/components/ui/button"
 import { MedicationCard } from "./MedicationCard"
 import { EmptyState } from "@/src/components/ui/resource-state"
 
@@ -115,9 +116,12 @@ export function MedicationList({
           }
           action={
             medications.length > 0 && (
-              <Button variant="destructive" onClick={onReset}>
-                Xóa bộ lọc
-              </Button>
+              <IconButton
+                variant="destructive"
+                onClick={onReset}
+                icon={FilterRemoveIcon}
+                label="Xóa bộ lọc thuốc"
+              />
             )
           }
         />

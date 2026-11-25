@@ -1,8 +1,9 @@
 "use client"
 
+import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useState } from "react"
 import type { ReactNode } from "react"
-import { Button } from "@/src/components/ui/button"
 import { Card } from "@/src/components/ui/card"
 
 export interface ReportTableRow {
@@ -120,22 +121,22 @@ export function ReportTable({
             Trang {page + 1} / {pages} · {rows.length} dòng
           </span>
           <div className="flex gap-2">
-            <Button
-              size="sm"
+            <IconButton
+              size="icon-sm"
               variant="outline"
               disabled={page === 0}
               onClick={() => setPage(page - 1)}
-            >
-              Trước
-            </Button>
-            <Button
-              size="sm"
+              icon={ArrowLeft01Icon}
+              label="Trang trước"
+            />
+            <IconButton
+              size="icon-sm"
               variant="outline"
               disabled={page + 1 === pages}
               onClick={() => setPage(page + 1)}
-            >
-              Sau
-            </Button>
+              icon={ArrowRight01Icon}
+              label="Trang sau"
+            />
           </div>
         </nav>
       )}

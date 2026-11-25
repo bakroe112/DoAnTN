@@ -1,4 +1,5 @@
-import { Button } from "@/src/components/ui/button"
+import { Calendar03Icon, ListViewIcon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 
 export function TodoViewMode({
   value,
@@ -16,17 +17,16 @@ export function TodoViewMode({
       className="inline-flex gap-1 rounded-full border bg-muted/40 p-1"
     >
       {(["list", "calendar"] as const).map((mode) => (
-        <Button
+        <IconButton
           key={mode}
           type="button"
-          size="sm"
           disabled={disabled}
           aria-pressed={value === mode}
           variant={value === mode ? "default" : "ghost"}
           onClick={() => onChange(mode)}
-        >
-          {mode === "list" ? "Danh sách" : "Lịch"}
-        </Button>
+          icon={mode === "list" ? ListViewIcon : Calendar03Icon}
+          label={mode === "list" ? "Xem danh sách công việc" : "Xem lịch công việc"}
+        />
       ))}
     </div>
   )

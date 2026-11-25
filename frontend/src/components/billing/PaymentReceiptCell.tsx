@@ -1,9 +1,10 @@
 "use client"
 
+import { FileViewIcon, Upload01Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useState } from "react"
 import type { CaregiverPayment } from "@/lib/types/billing"
 import { getPaymentReceiptUrl } from "@/lib/services/billing-receipts"
-import { Button } from "@/src/components/ui/button"
 import { DocumentPreview } from "@/src/components/caregiver/DocumentPreview"
 import { ReceiptUploadDialog } from "./ReceiptUploadDialog"
 
@@ -23,9 +24,13 @@ export function PaymentReceiptCell({
   if (receipt)
     return (
       <>
-        <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-          Xem biên lai
-        </Button>
+        <IconButton
+          variant="outline"
+          size="icon-sm"
+          onClick={() => setOpen(true)}
+          icon={FileViewIcon}
+          label="Xem biên lai"
+        />
         {open && (
           <DocumentPreview
             certificate={{
@@ -43,14 +48,14 @@ export function PaymentReceiptCell({
   return (
     <>
       {canManage ? (
-        <Button
+        <IconButton
           variant="outline"
-          size="sm"
+          size="icon-sm"
           disabled={disabled}
           onClick={() => setOpen(true)}
-        >
-          Tải biên lai
-        </Button>
+          icon={Upload01Icon}
+          label="Tải lên biên lai"
+        />
       ) : (
         <span className="text-xs text-muted-foreground">Chưa có biên lai</span>
       )}

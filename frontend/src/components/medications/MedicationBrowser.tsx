@@ -1,13 +1,16 @@
 "use client"
 
+import {
+  Calendar03Icon,
+  FilterHorizontalIcon,
+  ListViewIcon,
+} from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useId, useState, type ComponentProps } from "react"
-import { HugeiconsIcon } from "@hugeicons/react"
-import { FilterHorizontalIcon } from "@hugeicons/core-free-icons"
 import type { MedicationLog } from "@/lib/types/medication"
 import type { MedicationCalendarPosition } from "@/lib/medication-calendar"
 import { emptyListFilters, emptyLogFilters } from "@/lib/medication-filters"
 import type { MedicationGrouping } from "@/lib/medication-groups"
-import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
 import { TabNavigation } from "@/src/components/ui/tab-navigation"
 import { LoadError } from "@/src/components/ui/resource-state"
@@ -48,6 +51,7 @@ export function MedicationBrowser({
   const filterCount = Object.entries(filters).filter(
     ([key, value]) => key !== "search" && value !== "" && value !== "all"
   ).length
+  const filterAction = filtersOpen ? "Đóng bộ lọc thuốc" : "Mở bộ lọc thuốc"
   const reset = () =>
     tab === "list"
       ? setListFilters(emptyListFilters)
@@ -69,20 +73,28 @@ export function MedicationBrowser({
           className="max-w-full"
         />
         {!calendar && (
-          <Button
-            type="button"
-            variant={filterCount ? "primary-outline" : "outline"}
-            aria-expanded={filtersOpen}
-            aria-controls={`${id}-filters`}
-            onClick={() => setFiltersOpen(!filtersOpen)}
-          >
-            <HugeiconsIcon
+          <div className="relative shrink-0">
+            <IconButton
+              variant={filterCount ? "primary-outline" : "outline"}
+              aria-expanded={filtersOpen}
+              aria-controls={`${id}-filters`}
+              onClick={() => setFiltersOpen(!filtersOpen)}
               icon={FilterHorizontalIcon}
-              size={16}
-              aria-hidden="true"
+              label={
+                filterCount
+                  ? `${filterAction} (${filterCount} bộ lọc đang áp dụng)`
+                  : filterAction
+              }
             />
-            Bộ lọc{filterCount > 0 && ` (${filterCount})`}
-          </Button>
+            {filterCount > 0 && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 right-0 flex size-4 items-center justify-center rounded-full bg-primary-dark text-[10px] font-medium text-white tabular-nums dark:bg-primary dark:text-primary-foreground"
+              >
+                {filterCount}
+              </span>
+            )}
+          </div>
         )}
       </div>
       <div
@@ -97,24 +109,22 @@ export function MedicationBrowser({
             aria-label="Chế độ hiển thị thuốc"
             className="inline-flex gap-1 rounded-full border bg-muted/40 p-1"
           >
-            <Button
+            <IconButton
               type="button"
-              size="sm"
               aria-pressed={mode === "list"}
               variant={mode === "list" ? "default" : "ghost"}
               onClick={() => setMode("list")}
-            >
-              Danh sách
-            </Button>
-            <Button
+              icon={ListViewIcon}
+              label="Xem danh sách thuốc"
+            />
+            <IconButton
               type="button"
-              size="sm"
               aria-pressed={mode === "calendar"}
               variant={mode === "calendar" ? "default" : "ghost"}
               onClick={() => setMode("calendar")}
-            >
-              Lịch
-            </Button>
+              icon={Calendar03Icon}
+              label="Xem lịch uống thuốc"
+            />
           </div>
         )}
         {filtersOpen && !calendar && (

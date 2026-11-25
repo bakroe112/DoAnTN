@@ -1,5 +1,7 @@
 "use client"
 
+import { Cancel01Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useEffect, useRef, useState } from "react"
 import { validateAvatar } from "@/lib/utils/profile-avatar"
 import { errorMessage } from "@/lib/utils/error-message"
@@ -55,14 +57,14 @@ export function AvatarPicker({
             {src ? "Đổi ảnh đại diện" : "Thêm ảnh đại diện"}
           </Button>
           {selected && (
-            <Button
+            <IconButton
               type="button"
               variant="ghost"
               disabled={disabled}
               onClick={() => onSelect(null)}
-            >
-              Hủy chọn ảnh
-            </Button>
+              icon={Cancel01Icon}
+              label="Hủy chọn ảnh đại diện"
+            />
           )}
         </div>
         <input

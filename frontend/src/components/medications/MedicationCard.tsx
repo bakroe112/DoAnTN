@@ -1,5 +1,7 @@
 "use client"
 
+import { PencilEdit02Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import type { Medication, ScheduledDose } from "@/lib/types/medication"
 import { treatmentLabels, treatmentStatus } from "@/lib/medication-plan"
 import { Card } from "@/src/components/ui/card"
@@ -94,13 +96,13 @@ export function MedicationCard({
       )}
       {canManage && (
         <div className="flex flex-wrap gap-2 border-t pt-3">
-          <Button
+          <IconButton
             variant="primary-outline"
-            size="sm"
+            size="icon-sm"
             onClick={() => onEdit(med)}
-          >
-            Sửa kế hoạch
-          </Button>
+            icon={PencilEdit02Icon}
+            label={`Sửa kế hoạch thuốc ${med.name}`}
+          />
           <MedicationTreatmentActions medication={med} onChanged={onChanged} />
           {med.treatment_state !== "stopped" && (
             <Button

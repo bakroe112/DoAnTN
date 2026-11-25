@@ -1,11 +1,12 @@
 "use client"
 
+import { FilterRemoveIcon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import type { MedicationLog } from "@/lib/types/medication"
 import { formatMedicationDateTime } from "@/lib/medication-doses"
 import { Card } from "@/src/components/ui/card"
 import { MedicationStatusBadge } from "./MedicationStatusBadge"
 import { EmptyState } from "@/src/components/ui/resource-state"
-import { Button } from "@/src/components/ui/button"
 import {
   filterMedicationLogs,
   emptyLogFilters,
@@ -34,9 +35,12 @@ export function MedicationLogView({
         action={
           logs.length > 0 &&
           onReset && (
-            <Button variant="destructive" onClick={onReset}>
-              Xóa bộ lọc
-            </Button>
+            <IconButton
+              variant="destructive"
+              onClick={onReset}
+              icon={FilterRemoveIcon}
+              label="Xóa bộ lọc lịch sử uống thuốc"
+            />
           )
         }
       />

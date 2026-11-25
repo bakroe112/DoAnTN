@@ -1,5 +1,11 @@
+import {
+  CctvIcon,
+  CctvOffIcon,
+  Delete02Icon,
+  PencilEdit02Icon,
+} from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import type { Camera } from "@/lib/types/camera"
-import { Button } from "@/src/components/ui/button"
 
 export function CameraManagement({ cameras, busy, onEdit, onToggle, onDelete }: {
   cameras: Camera[]; busy: boolean; onEdit: (camera: Camera) => void;
@@ -16,11 +22,30 @@ export function CameraManagement({ cameras, busy, onEdit, onToggle, onDelete }: 
             <p className="text-xs text-muted-foreground">{camera.source_type.toUpperCase()} · {camera.enabled ? "Đang bật" : "Đã tắt"}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => onEdit(camera)} aria-label={`Sửa ${camera.name}`}>Sửa</Button>
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => onToggle(camera)}
-              aria-label={`${camera.enabled ? "Tắt" : "Bật"} ${camera.name}`}>{camera.enabled ? "Tắt" : "Bật"}</Button>
-            <Button size="sm" variant="destructive-outline" disabled={busy} onClick={() => onDelete(camera)}
-              aria-label={`Xóa ${camera.name}`}>Xóa</Button>
+            <IconButton
+              size="icon-sm"
+              variant="outline"
+              disabled={busy}
+              onClick={() => onEdit(camera)}
+              icon={PencilEdit02Icon}
+              label={`Sửa camera ${camera.name}`}
+            />
+            <IconButton
+              size="icon-sm"
+              variant="outline"
+              disabled={busy}
+              onClick={() => onToggle(camera)}
+              icon={camera.enabled ? CctvOffIcon : CctvIcon}
+              label={`${camera.enabled ? "Tắt" : "Bật"} camera ${camera.name}`}
+            />
+            <IconButton
+              size="icon-sm"
+              variant="destructive-outline"
+              disabled={busy}
+              onClick={() => onDelete(camera)}
+              icon={Delete02Icon}
+              label={`Xóa camera ${camera.name}`}
+            />
           </div>
         </li>)}
       </ul>

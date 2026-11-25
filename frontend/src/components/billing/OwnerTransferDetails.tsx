@@ -1,7 +1,8 @@
+import { Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useEffect, useState } from "react"
 import { useResource } from "@/lib/hooks/use-resource"
 import { getTransferDetails } from "@/lib/services/billing-transfers"
-import { Button } from "@/src/components/ui/button"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { LoadError, LoadingState } from "@/src/components/ui/resource-state"
 import { TransferQrPreview } from "./TransferQrPreview"
@@ -70,14 +71,13 @@ export function OwnerTransferDetails({
       )}
       <div className="flex flex-wrap gap-2">
         {accountNumber && (
-          <Button
+          <IconButton
             type="button"
             variant="outline"
-            size="sm"
             onClick={() => void copyAccountNumber(accountNumber)}
-          >
-            Sao chép số tài khoản
-          </Button>
+            icon={copyStatus?.succeeded ? Tick02Icon : Copy01Icon}
+            label="Sao chép số tài khoản"
+          />
         )}
         {transfer.qr_path && (
           <TransferQrPreview

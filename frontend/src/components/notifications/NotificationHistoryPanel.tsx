@@ -1,10 +1,11 @@
 "use client"
 
+import { Settings01Icon, Tick02Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useRouter } from "next/navigation"
 import { useNotificationHistory } from "@/lib/hooks/use-notification-history"
 import { safeRedirect } from "@/lib/auth/redirect"
 import type { MedicationNotification } from "@/lib/notifications/history"
-import { Button } from "@/src/components/ui/button"
 import {
   Sheet,
   SheetContent,
@@ -54,14 +55,13 @@ export function NotificationHistoryPanel({
                 ? `${unread} chưa đọc`
                 : "Bạn đã đọc tất cả"}
           </span>
-          <Button
-            size="sm"
+          <IconButton
             variant="ghost"
             disabled={!unread || history.busy || history.loading}
             onClick={() => void history.markRead()}
-          >
-            Đánh dấu đã đọc
-          </Button>
+            icon={Tick02Icon}
+            label="Đánh dấu thông báo đã đọc"
+          />
         </div>
         <NotificationHistoryList
           {...history}
@@ -72,15 +72,16 @@ export function NotificationHistoryPanel({
           <p className="text-xs text-muted-foreground">
             Hiển thị tối đa 50 thông báo gần nhất.
           </p>
-          <Button
+          <IconButton
             variant="outline"
             onClick={() => {
               onOpenChange(false)
               router.push("/account#notification-settings")
             }}
-          >
-            Cài đặt thông báo
-          </Button>
+            className="self-start"
+            icon={Settings01Icon}
+            label="Cài đặt thông báo"
+          />
         </SheetFooter>
       </SheetContent>
     </Sheet>

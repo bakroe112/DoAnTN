@@ -1,6 +1,7 @@
+import { MailRemove01Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import type { CareGroupInvitation } from "@/lib/types/care-group"
 import { Badge } from "@/src/components/ui/badge"
-import { Button } from "@/src/components/ui/button"
 import { EmptyState } from "@/src/components/ui/resource-state"
 
 const labels = {
@@ -52,14 +53,14 @@ export function InvitationList({
               </div>
             </div>
             {status === "pending" && (
-              <Button
+              <IconButton
                 variant="destructive-outline"
-                size="sm"
+                size="icon-sm"
                 disabled={busy}
                 onClick={() => onRevoke(invitation.id)}
-              >
-                Thu hồi
-              </Button>
+                icon={MailRemove01Icon}
+                label="Thu hồi lời mời"
+              />
             )}
           </div>
         )

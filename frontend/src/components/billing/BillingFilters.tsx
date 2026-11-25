@@ -1,3 +1,5 @@
+import { RefreshIcon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import type { BillingFilter } from "@/lib/types/billing"
 import { Button } from "@/src/components/ui/button"
 import { FormField } from "@/src/components/ui/form-field"
@@ -75,13 +77,14 @@ export function BillingFilters({
         >
           Tất cả thời gian
         </Button>
-        <Button
+        <IconButton
           variant="outline"
           disabled={busy || refreshing}
           onClick={onRefresh}
-        >
-          Làm mới
-        </Button>
+          busyLabel={refreshing ? "Đang làm mới thanh toán..." : undefined}
+          icon={RefreshIcon}
+          label="Làm mới thanh toán"
+        />
         {canManage && (
           <Button
             className="sm:ml-auto"

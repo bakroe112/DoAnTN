@@ -1,3 +1,5 @@
+import { Cancel01Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import type { HealthCondition } from "@/lib/types/health"
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
@@ -106,13 +108,13 @@ export function ConditionEditor({
               onChange={(e) => change(index, { notes: e.target.value })}
             />
           </FormField>
-          <Button
+          <IconButton
             type="button"
             variant="destructive-outline"
             onClick={() => onChange(conditions.filter((_, i) => i !== index))}
-          >
-            Bỏ khỏi danh sách hiện tại
-          </Button>
+            icon={Cancel01Icon}
+            label={`Bỏ bệnh lý ${index + 1}`}
+          />
         </fieldset>
       ))}
     </section>

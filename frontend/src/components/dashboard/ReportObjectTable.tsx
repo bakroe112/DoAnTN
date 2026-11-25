@@ -1,8 +1,9 @@
 "use client"
 
+import { ViewIcon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useState, type ReactNode } from "react"
 import { Input } from "@/src/components/ui/input"
-import { Button } from "@/src/components/ui/button"
 import {
   Sheet,
   SheetContent,
@@ -72,12 +73,16 @@ export function ReportObjectTable<T extends { id: string; name: string }>({
               ...values(item),
               <SheetTrigger
                 key="detail"
-                render={<Button variant="outline" size="sm" />}
                 onClick={() => setSelectedId(item.id)}
-                aria-label={`Xem chi tiết ${item.name}`}
-              >
-                Xem chi tiết
-              </SheetTrigger>,
+                render={
+                  <IconButton
+                    variant="outline"
+                    size="icon-sm"
+                    icon={ViewIcon}
+                    label={`Xem chi tiết ${item.name}`}
+                  />
+                }
+              />,
             ],
           }))}
           totals={totals ? [...totals(filtered), ""] : undefined}

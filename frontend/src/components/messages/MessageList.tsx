@@ -40,7 +40,8 @@ export function MessageList({
         const mine = message.sender_id === userId
         const followsPrevious = sameMessageRun(messages[index - 1], message)
         const continuesNext = sameMessageRun(message, messages[index + 1])
-        const fullTime = new Date(message.created_at).toLocaleString("vi-VN")
+        const sentAt = new Date(message.created_at)
+        const fullTime = sentAt.toLocaleString("vi-VN")
         const initials = message.sender_name
           .trim()
           .split(/\s+/)
@@ -100,7 +101,12 @@ export function MessageList({
                   title={fullTime}
                   className="mt-1 px-3 text-[10px] leading-4 text-muted-foreground"
                 >
-                  {new Date(message.created_at).toLocaleString("vi-VN", {
+                  {sentAt.toLocaleDateString("vi-VN", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                  })}{" "}
+                  {sentAt.toLocaleTimeString("vi-VN", {
                     hour: "2-digit",
                     minute: "2-digit",
                   })}

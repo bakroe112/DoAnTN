@@ -2,12 +2,15 @@
 
 //  MemberList - hien thi danh sach thanhVien voi actions cho owner
 
+import {
+  PauseIcon,
+  PlayIcon,
+  UserMinus01Icon,
+} from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import type { CareGroupMember, MemberStatus } from "@/lib/types/care-group"
 import { updateMemberStatus, removeMember } from "@/lib/services/care-group"
-import { Button } from "@/src/components/ui/button"
 import { Badge } from "@/src/components/ui/badge"
-import { HugeiconsIcon } from "@hugeicons/react"
-import { PauseIcon, PlayIcon, Delete02Icon } from "@hugeicons/core-free-icons"
 import { useState } from "react"
 import { ConfirmDialog } from "@/src/components/ui/confirm-dialog"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
@@ -103,33 +106,27 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
             {isOwner && member.role !== "owner" && (
               <>
                 <MemberCarePermissions member={member} onRefresh={onRefresh} />
-                <Button
+                <IconButton
                   variant={
                     member.status === "active" ? "warning" : "primary-outline"
                   }
-                  size="sm"
+                  size="icon-sm"
                   onClick={() => handleSuspend(member.id, member.status)}
                   disabled={busy}
-                >
-                  <HugeiconsIcon
-                    icon={member.status === "active" ? PauseIcon : PlayIcon}
-                    className="size-3.5"
-                  />
-                  {member.status === "active" ? "Tạm ngưng" : "Kích hoạt"}
-                </Button>
-                <Button
+                  icon={member.status === "active" ? PauseIcon : PlayIcon}
+                  label={member.status === "active" ? "Tạm ngưng thành viên" : "Kích hoạt thành viên"}
+                />
+                <IconButton
                   variant="destructive-outline"
-                  size="sm"
+                  size="icon-sm"
                   onClick={() => {
                     setActionError(null)
                     setRemoving(member)
                   }}
                   disabled={busy}
-                  aria-label="Loại bỏ thành viên"
-                >
-                  <HugeiconsIcon icon={Delete02Icon} className="size-3.5" />
-                  Loại bỏ
-                </Button>
+                  icon={UserMinus01Icon}
+                  label="Loại bỏ thành viên"
+                />
               </>
             )}
           </div>

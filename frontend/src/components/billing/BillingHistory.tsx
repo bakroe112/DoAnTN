@@ -1,6 +1,7 @@
+import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { BILLING_PAGE_SIZE, formatMoney } from "@/lib/billing"
 import type { CaregiverPayment } from "@/lib/types/billing"
-import { Button } from "@/src/components/ui/button"
 import { Card } from "@/src/components/ui/card"
 import { EmptyState } from "@/src/components/ui/resource-state"
 import { PaymentCareDetails } from "./PaymentCareDetails"
@@ -110,22 +111,22 @@ export function BillingHistory({
             Trang {page + 1}/{Math.ceil(count / BILLING_PAGE_SIZE)}
           </span>
           <div className="flex gap-2">
-            <Button
+            <IconButton
               variant="outline"
-              size="sm"
+              size="icon-sm"
               disabled={disabled || page === 0}
               onClick={() => onPage(page - 1)}
-            >
-              Trước
-            </Button>
-            <Button
+              icon={ArrowLeft01Icon}
+              label="Trang trước"
+            />
+            <IconButton
               variant="outline"
-              size="sm"
+              size="icon-sm"
               disabled={disabled || (page + 1) * BILLING_PAGE_SIZE >= count}
               onClick={() => onPage(page + 1)}
-            >
-              Sau
-            </Button>
+              icon={ArrowRight01Icon}
+              label="Trang sau"
+            />
           </div>
         </div>
       )}

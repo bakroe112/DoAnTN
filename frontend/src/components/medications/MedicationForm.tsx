@@ -1,5 +1,7 @@
 "use client"
 
+import { Cancel01Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import type {
   Medication,
   CreateMedicationPayload,
@@ -87,9 +89,9 @@ function FormContent(props: Props) {
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-semibold">Giai đoạn {index + 1}</h3>
                 {data.phases.length > 1 && (
-                  <Button
+                  <IconButton
                     type="button"
-                    size="sm"
+                    size="icon-sm"
                     variant="destructive-outline"
                     onClick={() =>
                       setFormData({
@@ -97,9 +99,9 @@ function FormContent(props: Props) {
                         phases: data.phases.filter((_, i) => i !== index),
                       })
                     }
-                  >
-                    Bỏ giai đoạn
-                  </Button>
+                    icon={Cancel01Icon}
+                    label={`Bỏ giai đoạn ${index + 1}`}
+                  />
                 )}
               </div>
               <PhaseDateFields

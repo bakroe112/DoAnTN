@@ -1,3 +1,5 @@
+import { UserSquareIcon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import type { CareGroupMember } from "@/lib/types/care-group"
 import { DetailsList } from "@/src/components/ui/details-list"
 import { ProfileAvatar } from "@/src/components/account/ProfileAvatar"
@@ -26,9 +28,16 @@ export function MemberProfileDialog({ member }: { member: CareGroupMember }) {
 
   return (
     <Dialog>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        Xem thông tin
-      </DialogTrigger>
+      <DialogTrigger
+        render={
+          <IconButton
+            variant="outline"
+            size="icon-sm"
+            icon={UserSquareIcon}
+            label="Xem hồ sơ thành viên"
+          />
+        }
+      />
       <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Thông tin thành viên</DialogTitle>

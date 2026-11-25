@@ -1,6 +1,7 @@
+import { SentIcon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import type { KeyboardEventHandler } from "react"
 import type { useVoicePipeline } from "@/hooks/use-voice-pipeline"
-import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
 import { VoiceButton, VoiceStatus } from "@/src/components/ui/voice-button"
 import { AudioVisualizer } from "@/src/components/ui/audio-visualizer"
@@ -52,12 +53,12 @@ export function ChatComposer({
             disabled={loading || voice.isActive}
             className="flex-1"
           />
-          <Button
+          <IconButton
             onClick={onSend}
             disabled={loading || !input.trim() || voice.isActive}
-          >
-            Gửi
-          </Button>
+            icon={SentIcon}
+            label="Gửi câu hỏi cho trợ lý"
+          />
         </div>
       </div>
     </>

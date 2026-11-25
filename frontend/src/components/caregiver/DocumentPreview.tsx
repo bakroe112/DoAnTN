@@ -1,5 +1,7 @@
 "use client"
 
+import { SearchAddIcon, SearchMinusIcon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import dynamic from "next/dynamic"
 import { Component, useState, type ReactNode } from "react"
 import type { CaregiverCertificate } from "@/lib/types/caregiver"
@@ -34,25 +36,21 @@ function ImagePreview({
   return (
     <div className="w-full min-w-0 space-y-3">
       <div className="flex items-center gap-2">
-        <Button
+        <IconButton
           variant="outline"
-          size="sm"
           disabled={zoom <= 0.5}
           onClick={() => setZoom(zoom - 0.25)}
-          aria-label="Thu nhỏ"
-        >
-          −
-        </Button>
+          icon={SearchMinusIcon}
+          label="Thu nhỏ"
+        />
         <span className="text-sm">{Math.round(zoom * 100)}%</span>
-        <Button
+        <IconButton
           variant="outline"
-          size="sm"
           disabled={zoom >= 3}
           onClick={() => setZoom(zoom + 0.25)}
-          aria-label="Phóng to"
-        >
-          +
-        </Button>
+          icon={SearchAddIcon}
+          label="Phóng to"
+        />
       </div>
       {!loaded && <LoadingState />}
       <div className="relative max-h-[65dvh] w-full min-w-0 overflow-auto rounded-xl bg-muted p-2 [contain:inline-size]">

@@ -1,11 +1,13 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { Video01Icon } from "@hugeicons/core-free-icons"
 import { cameraVideoDuration, cameraVideoState } from "@/lib/cameras/event-video"
 import { getCameraEventVideo } from "@/lib/services/cameras"
 import type { CameraDetectionEvent } from "@/lib/types/camera"
 import { Button } from "@/src/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/src/components/ui/dialog"
+import { IconButton } from "@/src/components/ui/icon-button"
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/src/components/ui/dialog"
 
 const stateLabels = {
   none: "Không có video",
@@ -15,31 +17,37 @@ const stateLabels = {
 }
 
 export function CameraEventVideo({ event }: { event: CameraDetectionEvent }) {
-  const [open, setOpen] = useState(false)
   const state = cameraVideoState(event)
   const duration = cameraVideoDuration(event)
+  if (state !== "ready") {
+    return <span className="font-sans text-muted-foreground">{stateLabels[state]}</span>
+  }
+
   return (
-    <>
-      {state === "ready" ? (
-        <Button size="sm" variant="outline" className="h-7 font-sans text-xs" onClick={() => setOpen(true)}
-          aria-label={`Xem video ${event.camera_name} lúc ${new Date(event.occurred_at).toLocaleString("vi-VN")}`}>
-          Xem video{duration ? ` (${duration})` : ""}
-        </Button>
-      ) : <span className="font-sans text-muted-foreground">{stateLabels[state]}</span>}
-      <Dialog open={open && state === "ready"} onOpenChange={setOpen}>
-        {open && state === "ready" && (
-          <DialogContent className="max-w-3xl">
-            <DialogTitle>Video phát hiện ngã - {event.camera_name}</DialogTitle>
-            <DialogDescription>
-              {new Date(event.occurred_at).toLocaleString("vi-VN", { hour12: false })}
-              {event.track_id != null ? ` · Mã theo dõi: ${event.track_id}` : ""}
-              {duration ? ` · ${duration}` : ""}. Video được lưu trong 30 ngày.
-            </DialogDescription>
-            <VideoPlayer eventId={event.id} />
-          </DialogContent>
-        )}
-      </Dialog>
-    </>
+    <Dialog>
+      <span className="inline-flex items-center gap-1.5 font-sans">
+        <DialogTrigger
+          render={
+            <IconButton
+              variant="outline"
+              size="icon-sm"
+              icon={Video01Icon}
+              label={`Xem video ${event.camera_name} lúc ${new Date(event.occurred_at).toLocaleString("vi-VN")}`}
+            />
+          }
+        />
+        {duration && <span className="tabular-nums">{duration}</span>}
+      </span>
+      <DialogContent className="max-w-3xl">
+        <DialogTitle>Video phát hiện ngã - {event.camera_name}</DialogTitle>
+        <DialogDescription>
+          {new Date(event.occurred_at).toLocaleString("vi-VN", { hour12: false })}
+          {event.track_id != null ? ` · Mã theo dõi: ${event.track_id}` : ""}
+          {duration ? ` · ${duration}` : ""}. Video được lưu trong 30 ngày.
+        </DialogDescription>
+        <VideoPlayer eventId={event.id} />
+      </DialogContent>
+    </Dialog>
   )
 }
 

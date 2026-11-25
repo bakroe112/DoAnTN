@@ -1,5 +1,7 @@
 "use client"
 
+import { Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useEffect, useState } from "react"
 import { ConfirmDialog } from "@/src/components/ui/confirm-dialog"
 import type { CareGroupInvitation } from "@/lib/types/care-group"
@@ -114,9 +116,17 @@ export function InviteSection({
         <div className="space-y-2 rounded-xl border bg-accent p-3">
           <p className="text-sm font-medium">Đường dẫn lời mời đã tạo</p>
           <p className="text-xs break-all">{link}</p>
-          <Button variant="outline" size="sm" onClick={copy}>
-            {copied ? "Đã sao chép" : "Sao chép"}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <IconButton
+              variant="outline"
+              onClick={copy}
+              icon={copied ? Tick02Icon : Copy01Icon}
+              label="Sao chép liên kết mời"
+            />
+            <FeedbackMessage variant="success">
+              {copied && "Đã sao chép liên kết mời."}
+            </FeedbackMessage>
+          </div>
           <p className="text-xs text-muted-foreground">
             Chia sẻ đường dẫn với người được mời. Lời mời có hiệu lực trong 7
             ngày.

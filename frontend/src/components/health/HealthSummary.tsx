@@ -1,5 +1,7 @@
 "use client"
 
+import { RefreshIcon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { createPortal } from "react-dom"
 import type { ElderlyProfile } from "@/lib/types/care-group"
 import { getHealthRecord } from "@/lib/services/health"
@@ -112,9 +114,14 @@ export function HealthSummary({ profile }: { profile: ElderlyProfile }) {
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => window.print()}>In A4 / Lưu PDF</Button>
-        <Button variant="outline" onClick={resource.refresh}>
-          Cập nhật bản tổng hợp
-        </Button>
+        <IconButton
+          variant="outline"
+          onClick={resource.refresh}
+          busyLabel={resource.refreshing ? "Đang cập nhật bản tổng hợp..." : undefined}
+          disabled={resource.refreshing}
+          icon={RefreshIcon}
+          label="Cập nhật bản tổng hợp sức khỏe"
+        />
       </div>
       {content}
       {createPortal(

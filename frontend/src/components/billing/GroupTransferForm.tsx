@@ -1,3 +1,9 @@
+import {
+  Cancel01Icon,
+  Delete02Icon,
+  Undo02Icon,
+} from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useState, type SubmitEvent } from "react"
 import { TRANSFER_QR_ACCEPT, validateTransferQr } from "@/lib/billing-transfers"
 import { saveGroupTransferSettings } from "@/lib/services/billing-transfers"
@@ -6,7 +12,6 @@ import type {
   SavedBankAccount,
 } from "@/lib/types/billing-transfers"
 import { errorMessage } from "@/lib/utils/error-message"
-import { Button } from "@/src/components/ui/button"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { FormActions } from "@/src/components/ui/form-actions"
 import { FormField } from "@/src/components/ui/form-field"
@@ -132,14 +137,13 @@ export function GroupTransferForm({
         {value.qr ? (
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="break-all">{value.qr.name}</span>
-            <Button
+            <IconButton
               type="button"
               variant="outline"
-              size="sm"
               onClick={() => change({ qr: null })}
-            >
-              Bỏ ảnh vừa chọn
-            </Button>
+              icon={Cancel01Icon}
+              label="Bỏ ảnh QR vừa chọn"
+            />
           </div>
         ) : (
           currentQr && (
@@ -151,14 +155,13 @@ export function GroupTransferForm({
               ) : (
                 <TransferQrPreview key={currentQr} path={currentQr} />
               )}
-              <Button
+              <IconButton
                 type="button"
                 variant="outline"
-                size="sm"
                 onClick={() => change({ removeQr: !value.removeQr })}
-              >
-                {value.removeQr ? "Giữ ảnh QR" : "Gỡ ảnh QR"}
-              </Button>
+                icon={value.removeQr ? Undo02Icon : Delete02Icon}
+                label={value.removeQr ? "Giữ ảnh QR" : "Gỡ ảnh QR"}
+              />
             </div>
           )
         )}

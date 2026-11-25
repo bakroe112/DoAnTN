@@ -1,10 +1,11 @@
 "use client"
 
+import { SentIcon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useEffect, useId, useRef, useState } from "react"
 import { MESSAGE_MAX_LENGTH, validateMessage } from "@/lib/group-messages"
 import { sendGroupMessage } from "@/lib/services/group-messages"
 import { errorMessage } from "@/lib/utils/error-message"
-import { Button } from "@/src/components/ui/button"
 import { Textarea } from "@/src/components/ui/textarea"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { MessageComposerTools, MessageDraftFile } from "./MessageComposerTools"
@@ -122,12 +123,13 @@ export function MessageComposer({
             {length}/{MESSAGE_MAX_LENGTH}
           </p>
         </div>
-        <Button
+        <IconButton
           type="submit"
           disabled={busy || (!length && !file) || length > MESSAGE_MAX_LENGTH}
-        >
-          {busy ? "Đang gửi..." : "Gửi"}
-        </Button>
+          busyLabel={busy ? "Đang gửi tin nhắn..." : undefined}
+          icon={SentIcon}
+          label="Gửi tin nhắn"
+        />
       </div>
       <FeedbackMessage>{error}</FeedbackMessage>
     </form>

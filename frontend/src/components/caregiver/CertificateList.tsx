@@ -1,8 +1,9 @@
 "use client"
 
+import { FileViewIcon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useState } from "react"
 import type { CaregiverCertificate } from "@/lib/types/caregiver"
-import { Button } from "@/src/components/ui/button"
 import { DocumentPreview } from "./DocumentPreview"
 
 export function CertificateList({
@@ -42,15 +43,15 @@ export function CertificateList({
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <Button
+            <IconButton
               type="button"
               variant="outline"
-              size="sm"
+              size="icon-sm"
               disabled={certificate.deleting}
               onClick={() => setViewing(certificate)}
-            >
-              Xem tệp
-            </Button>
+              icon={FileViewIcon}
+              label={`Xem tệp chứng chỉ ${certificate.name}`}
+            />
             {actions?.(certificate)}
           </div>
         </div>

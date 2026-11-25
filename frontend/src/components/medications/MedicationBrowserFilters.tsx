@@ -1,9 +1,10 @@
+import { FilterRemoveIcon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import type { Medication } from "@/lib/types/medication"
 import type {
   MedicationListFilters,
   MedicationLogFilters,
 } from "@/lib/medication-filters"
-import { Button } from "@/src/components/ui/button"
 import {
   MedicationListFilterFields,
   MedicationLogFilterFields,
@@ -36,9 +37,15 @@ export function MedicationBrowserFilters(props: Props) {
     >
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-semibold">Bộ lọc {label}</h2>
-        <Button type="button" variant="destructive" size="sm" onClick={onReset}>
-          Xóa bộ lọc
-        </Button>
+        <IconButton
+          type="button"
+          variant="destructive"
+          onClick={onReset}
+          icon={FilterRemoveIcon}
+          label={
+            tab === "list" ? "Xóa bộ lọc thuốc" : "Xóa bộ lọc lịch sử uống thuốc"
+          }
+        />
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {tab === "list" ? (

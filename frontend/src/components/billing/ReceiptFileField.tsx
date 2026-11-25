@@ -1,9 +1,10 @@
 "use client"
 
+import { Cancel01Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { useId, useRef, useState } from "react"
 import { RECEIPT_ACCEPT, validateReceiptFile } from "@/lib/payment-receipts"
 import { errorMessage } from "@/lib/utils/error-message"
-import { Button } from "@/src/components/ui/button"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { FormField } from "@/src/components/ui/form-field"
 import { Input } from "@/src/components/ui/input"
@@ -59,9 +60,8 @@ export function ReceiptFileField({
           <span className="min-w-0 text-xs break-all text-muted-foreground">
             {file.name}
           </span>
-          <Button
+          <IconButton
             type="button"
-            size="sm"
             variant="ghost"
             disabled={disabled}
             onClick={() => {
@@ -69,9 +69,9 @@ export function ReceiptFileField({
               setError(null)
               onChange(null)
             }}
-          >
-            Bỏ tệp
-          </Button>
+            icon={Cancel01Icon}
+            label="Bỏ tệp biên lai"
+          />
         </div>
       )}
       <FeedbackMessage>{error}</FeedbackMessage>

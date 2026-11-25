@@ -1,7 +1,8 @@
+import { Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import Link from "next/link"
 import type { ElderlyProfile } from "@/lib/types/care-group"
 import { EmptyState } from "@/src/components/ui/resource-state"
-import { Button } from "@/src/components/ui/button"
 import { Card } from "@/src/components/ui/card"
 
 export function ElderlyCards({
@@ -50,22 +51,23 @@ export function ElderlyCards({
           </Link>
           {onEdit && onDelete && (
             <div className="flex gap-2 border-t pt-3">
-              <Button
+              <IconButton
                 variant="primary-outline"
-                size="sm"
+                size="icon-sm"
                 disabled={Boolean(deleting)}
                 onClick={() => onEdit(profile)}
-              >
-                Sửa
-              </Button>
-              <Button
+                icon={PencilEdit02Icon}
+                label={`Sửa hồ sơ ${profile.full_name}`}
+              />
+              <IconButton
                 variant="destructive-outline"
-                size="sm"
+                size="icon-sm"
                 disabled={Boolean(deleting)}
                 onClick={() => onDelete(profile.id)}
-              >
-                {deleting === profile.id ? "Đang xóa..." : "Xóa"}
-              </Button>
+                busyLabel={deleting === profile.id ? "Đang xóa hồ sơ..." : undefined}
+                icon={Delete02Icon}
+                label={`Xóa hồ sơ ${profile.full_name}`}
+              />
             </div>
           )}
         </Card>

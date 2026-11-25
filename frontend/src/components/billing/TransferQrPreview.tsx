@@ -1,9 +1,8 @@
-import { useState } from "react"
 import { Download01Icon, QrCodeIcon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
+import { IconButton } from "@/src/components/ui/icon-button"
+import { useState } from "react"
 import { useResource } from "@/lib/hooks/use-resource"
 import { getTransferQrUrl } from "@/lib/services/billing-transfers"
-import { Button } from "@/src/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -25,11 +24,15 @@ export function TransferQrPreview({
   return (
     <Dialog>
       <DialogTrigger
-        render={<Button type="button" variant="outline" size="sm" />}
-      >
-        <HugeiconsIcon icon={QrCodeIcon} aria-hidden="true" />
-        Xem QR
-      </DialogTrigger>
+        render={
+          <IconButton
+            type="button"
+            variant="outline"
+            icon={QrCodeIcon}
+            label="Xem QR chuyển khoản"
+          />
+        }
+      />
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-sm overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Mã QR chuyển khoản</DialogTitle>
@@ -115,10 +118,14 @@ function TransferQrDownload({ path }: { path: string }) {
         {failed && "Không thể tải ảnh QR. Vui lòng thử lại."}
       </FeedbackMessage>
       <DialogFooter>
-        <Button type="button" disabled={busy} onClick={() => void download()}>
-          <HugeiconsIcon icon={Download01Icon} aria-hidden="true" />
-          {busy ? "Đang tải ảnh..." : "Tải ảnh"}
-        </Button>
+        <IconButton
+          type="button"
+          disabled={busy}
+          onClick={() => void download()}
+          busyLabel={busy ? "Đang tải ảnh QR..." : undefined}
+          icon={Download01Icon}
+          label="Tải ảnh QR"
+        />
       </DialogFooter>
     </>
   )

@@ -1,3 +1,5 @@
+import { Cancel01Icon } from "@hugeicons/core-free-icons"
+import { IconButton } from "@/src/components/ui/icon-button"
 import type { HealthProfile } from "@/lib/types/health"
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
@@ -72,7 +74,7 @@ export function AllergyEditor({
                   }
                 />
               </FormField>
-              <Button
+              <IconButton
                 type="button"
                 variant="destructive-outline"
                 onClick={() =>
@@ -81,9 +83,9 @@ export function AllergyEditor({
                     allergies: profile.allergies.filter((_, i) => i !== index),
                   })
                 }
-              >
-                Bỏ mục này
-              </Button>
+                icon={Cancel01Icon}
+                label={`Bỏ mục dị ứng ${index + 1}`}
+              />
             </div>
           ))}
           <Button
