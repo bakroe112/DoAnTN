@@ -1,66 +1,103 @@
+import { useId } from "react"
 import { SentIcon } from "@hugeicons/core-free-icons"
-import { IconButton } from "@/src/components/ui/icon-button"
-import type { KeyboardEventHandler } from "react"
 import type { useVoicePipeline } from "@/hooks/use-voice-pipeline"
-import { Input } from "@/src/components/ui/input"
-import { VoiceButton, VoiceStatus } from "@/src/components/ui/voice-button"
+import { CHAT_QUESTION_LIMIT } from "@/lib/chat"
 import { AudioVisualizer } from "@/src/components/ui/audio-visualizer"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { IconButton } from "@/src/components/ui/icon-button"
+import { Textarea } from "@/src/components/ui/textarea"
+import { VoiceButton, VoiceStatus } from "@/src/components/ui/voice-button"
 
 export function ChatComposer({
   voice,
   input,
-  loading,
+  busy,
+  error,
   onInputChange,
-  onKeyDown,
   onVoiceToggle,
   onSend,
 }: {
   voice: ReturnType<typeof useVoicePipeline>
   input: string
-  loading: boolean
+  busy: boolean
+  error: string | null
   onInputChange: (value: string) => void
-  onKeyDown: KeyboardEventHandler<HTMLInputElement>
   onVoiceToggle: () => void
   onSend: () => void
 }) {
+  const id = useId()
+  const length = Array.from(input.trim()).length
+  const tooLong = length > CHAT_QUESTION_LIMIT
+  const disabled = voice.isActive || busy
+  const canSend = !disabled && length > 0 && !tooLong
+
   return (
-    <>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (canSend) onSend()
+      }}
+      className="space-y-3 border-t p-4"
+    >
+      <label htmlFor={id} className="text-sm font-medium">
+        Câu hỏi
+      </label>
+      <Textarea
+        id={id}
+        value={input}
+        onChange={(event) => onInputChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (
+            event.key !== "Enter" ||
+            event.shiftKey ||
+            event.nativeEvent.isComposing ||
+            event.nativeEvent.keyCode === 229
+          )
+            return
+          event.preventDefault()
+          if (!event.repeat && canSend)
+            event.currentTarget.form?.requestSubmit()
+        }}
+        placeholder="Nhập câu hỏi cho Unity..."
+        rows={3}
+        disabled={disabled}
+        aria-invalid={tooLong}
+        aria-describedby={`${id}-status`}
+        className="mt-2 max-h-40 min-h-20 resize-y"
+      />
       {voice.isActive && (
-        <div className="border-t bg-muted/30 px-4 py-3">
-          <div className="mx-auto flex max-w-2xl flex-col gap-3">
-            <VoiceStatus
-              state={voice.state}
-              transcript={voice.currentTranscript}
-            />
-            {voice.state === "user-speaking" && (
-              <AudioVisualizer isActive={true} audioLevel={voice.audioLevel} />
-            )}
-          </div>
+        <div className="space-y-2" role="status">
+          <VoiceStatus
+            state={voice.state}
+            transcript={voice.currentTranscript}
+          />
+          {voice.state === "user-speaking" && (
+            <AudioVisualizer isActive audioLevel={voice.audioLevel} />
+          )}
         </div>
       )}
-      <div className="mt-2 border-t bg-background px-4 py-4">
-        <div className="mx-auto flex max-w-2xl gap-2">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <VoiceButton
             state={voice.state}
             onClick={onVoiceToggle}
-            disabled={loading || !voice.canToggle}
+            disabled={!voice.canToggle || (busy && !voice.isActive)}
           />
-          <Input
-            value={input}
-            onChange={(event) => onInputChange(event.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder="Nhập câu hỏi..."
-            disabled={loading || voice.isActive}
-            className="flex-1"
-          />
-          <IconButton
-            onClick={onSend}
-            disabled={loading || !input.trim() || voice.isActive}
-            icon={SentIcon}
-            label="Gửi câu hỏi cho trợ lý"
-          />
+          <p id={`${id}-status`} className="text-xs text-muted-foreground">
+            {length}/{CHAT_QUESTION_LIMIT}
+          </p>
         </div>
+        <IconButton
+          type="submit"
+          disabled={!canSend}
+          busyLabel={busy ? "Đang chờ phản hồi..." : undefined}
+          icon={SentIcon}
+          label="Gửi câu hỏi cho Unity"
+        />
       </div>
-    </>
+      <FeedbackMessage>
+        {tooLong ? "Câu hỏi không được quá 2.000 ký tự." : error}
+      </FeedbackMessage>
+    </form>
   )
 }

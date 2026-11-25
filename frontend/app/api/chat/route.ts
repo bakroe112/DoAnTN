@@ -1,11 +1,13 @@
-import { getAnswerFromChatbot } from "@/src/ai/website-rag";
-import { ChatMessage } from "@/src/components/pages/Chat/page";
+import { createClient } from "@/lib/supabase/server"
+import { handleChatRequest } from "@/src/ai/chat-request"
+import { streamChatAnswer } from "@/src/ai/chatting"
 
-export async function POST(req: Request) {
-    const { question, chatHistory } = (await req.json()) as {
-        question: string;
-        chatHistory: ChatMessage[];
-    };
+export const runtime = "nodejs"
 
-    return getAnswerFromChatbot(question, chatHistory);
+export function POST(request: Request) {
+  return handleChatRequest(request, {
+    createClient,
+    streamAnswer: streamChatAnswer,
+    getHistorySecret: () => process.env.CHAT_HISTORY_SECRET,
+  })
 }

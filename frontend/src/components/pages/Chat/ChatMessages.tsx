@@ -1,66 +1,66 @@
-"use client"
-
-import type { RefObject } from "react"
+import { Fragment } from "react"
 import ReactMarkdown from "react-markdown"
 import { Avatar, AvatarImage } from "@/components/ui/avatar"
-import { Bubble, BubbleContent } from "@/components/ui/bubble"
-import { Message, MessageAvatar, MessageContent } from "@/components/ui/message"
-import { useCurrentProfile } from "@/lib/hooks/use-current-profile"
-import { ProfileAvatar } from "@/src/components/account/ProfileAvatar"
-import type { ChatMessage } from "./page"
+import type { ChatTurn } from "@/lib/chat"
+import {
+  ConversationLog,
+  ConversationMessage,
+} from "@/src/components/messages/Conversation"
+
+export type DisplayTurn = ChatTurn & { id: string; createdAt: string }
 
 export function ChatMessages({
-  messages,
-  loading,
-  bottomRef,
+  turns,
+  pending,
 }: {
-  messages: ChatMessage[]
-  loading: boolean
-  bottomRef: RefObject<HTMLDivElement | null>
+  turns: DisplayTurn[]
+  pending: DisplayTurn | null
 }) {
-  const { displayName, avatarUrl } = useCurrentProfile()
+  const last = pending ?? turns.at(-1)
+  const visible = pending ? [...turns, pending] : turns
   return (
-    <div className="m-4 flex-1 overflow-y-auto">
-      <div className="mx-auto flex flex-col gap-4 p-4">
-        {messages.map((message, index) => {
-          const isUser = message.role === "user"
-          return (
-            <Message key={index} align={isUser ? "end" : "start"}>
-              <MessageAvatar>
-                {isUser ? (
-                  <ProfileAvatar name={displayName} src={avatarUrl} />
-                ) : (
-                  <Avatar>
-                    <AvatarImage
-                      src="/images/avatar/AI_avatar.png"
-                      alt="Unity"
-                      className="border-[1.5px] border-teal-900 bg-teal-600"
-                    />
-                  </Avatar>
-                )}
-              </MessageAvatar>
-              <MessageContent>
-                <Bubble variant={isUser ? "default" : "muted"}>
-                  <BubbleContent>
-                    {message.text ? (
-                      isUser ? (
-                        message.text
-                      ) : (
-                        <ReactMarkdown>{message.text}</ReactMarkdown>
-                      )
-                    ) : loading && index === messages.length - 1 ? (
-                      <span className="animate-pulse text-muted-foreground">
-                        Đang trả lời...
-                      </span>
-                    ) : null}
-                  </BubbleContent>
-                </Bubble>
-              </MessageContent>
-            </Message>
-          )
-        })}
-        <div ref={bottomRef} />
-      </div>
-    </div>
+    <ConversationLog
+      label="Hỏi đáp với Unity"
+      scrollKey={last && `${last.id}:${last.answer.length}`}
+      empty={
+        visible.length
+          ? undefined
+          : "Hỏi Unity về hồ sơ chăm sóc, thuốc hoặc tin nhắn của nhóm."
+      }
+    >
+      {visible.map((turn) => (
+        <Fragment key={turn.id}>
+          <ConversationMessage mine dateTime={turn.createdAt}>
+            <p>{turn.question}</p>
+          </ConversationMessage>
+          <ConversationMessage
+            mine={false}
+            author="Unity"
+            dateTime={turn === pending ? undefined : turn.createdAt}
+            avatar={
+              <Avatar size="sm" className="size-7">
+                <AvatarImage
+                  src="/images/avatar/AI_avatar.png"
+                  alt="Unity"
+                  className="border-[1.5px] border-teal-900 bg-teal-600"
+                />
+              </Avatar>
+            }
+          >
+            {turn.answer ? (
+              <div className="space-y-2 whitespace-normal [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5">
+                <ReactMarkdown disallowedElements={["img"]}>
+                  {turn.answer}
+                </ReactMarkdown>
+              </div>
+            ) : (
+              <span className="text-muted-foreground motion-safe:animate-pulse">
+                Đang trả lời...
+              </span>
+            )}
+          </ConversationMessage>
+        </Fragment>
+      ))}
+    </ConversationLog>
   )
 }

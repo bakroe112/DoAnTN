@@ -26,13 +26,11 @@ export function VoiceButton({
     className,
 }: VoiceButtonProps) {
     const isActive = state !== "idle" && state !== "error";
-    const isProcessing =
-        state === "transcribing" || state === "thinking" || state === "ai-speaking";
-
     return (
         <Button
+            type="button"
             onClick={onClick}
-            disabled={disabled || isProcessing}
+            disabled={disabled}
             variant={isActive ? "default" : "secondary"}
             className={cn(
                 "relative transition-all",
