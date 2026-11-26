@@ -9,7 +9,7 @@ import { errorMessage } from "@/lib/utils/error-message"
 import { Button } from "@/src/components/ui/button"
 import { Badge } from "@/src/components/ui/badge"
 import {
-  Dialog,
+  PersistentDialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -73,7 +73,7 @@ export function MemberCarePermissions({
   }
 
   return (
-    <Dialog open={open} onOpenChange={changeOpen}>
+    <PersistentDialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger
         render={<Button type="button" variant="secondary-outline" size="sm" />}
       >
@@ -167,6 +167,6 @@ export function MemberCarePermissions({
           />
         </form>
       </DialogContent>
-    </Dialog>
+    </PersistentDialog>
   )
 }

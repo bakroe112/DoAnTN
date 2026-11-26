@@ -7,12 +7,14 @@ import type {
   ScheduledDose,
 } from "@/lib/types/medication"
 import type { ElderlyProfile } from "@/lib/types/care-group"
+import { treatmentStatus } from "@/lib/medication-plan"
 import { medicationService } from "@/lib/services/medication"
 import { Button } from "@/src/components/ui/button"
 import { MedicationBrowser } from "./MedicationBrowser"
 import { MedicationForm } from "./MedicationForm"
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog"
 import { DoseRecordDialog } from "./DoseRecordDialog"
+import { PrnIntakeDialog } from "./PrnIntakeDialog"
 import { useElderlyMedications } from "./use-elderly-medications"
 import { errorMessage } from "@/lib/utils/error-message"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
@@ -36,9 +38,17 @@ export function MedicationWorkspace({
   const [editing, setEditing] = useState<Medication | null>(null)
   const [deleting, setDeleting] = useState<Medication | null>(null)
   const [updating, setUpdating] = useState<ScheduledDose | null>(null)
+  const [prnMedication, setPrnMedication] = useState<Medication | null>(null)
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const selectedName = profiles.find((p) => p.id === elderlyId)?.full_name
+  const currentPrn =
+    prnMedication &&
+    medications.find((medication) => medication.id === prnMedication.id)
+  const canRecordPrn =
+    !loading &&
+    currentPrn?.use_mode === "as_needed" &&
+    treatmentStatus(currentPrn, now) === "active"
 
   async function save(payload: CreateMedicationPayload) {
     if (!canManage || !profiles.some((p) => p.id === payload.elderly_id))
@@ -111,6 +121,7 @@ export function MedicationWorkspace({
           setActionError(null)
           setUpdating(dose)
         }}
+        onRecordPrn={setPrnMedication}
         onChanged={reload}
       />
       <MedicationForm
@@ -142,6 +153,15 @@ export function MedicationWorkspace({
           doses={doses}
           onClose={() => setUpdating(null)}
           onReload={reload}
+        />
+      )}
+      {prnMedication && (
+        <PrnIntakeDialog
+          key={prnMedication.id}
+          medication={currentPrn ?? prnMedication}
+          canRecord={canRecordPrn}
+          onClose={() => setPrnMedication(null)}
+          onChanged={reload}
         />
       )}
     </div>

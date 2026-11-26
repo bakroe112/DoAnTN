@@ -17,6 +17,9 @@ export default function CameraCheckPage() {
   const search = useSearchParams()
   const router = useRouter()
   const group = useCareGroup(search.get("groupId"))
+  const accessError = group.refreshError ? (
+    <LoadError message={group.refreshError} retry={group.refresh} />
+  ) : null
   return (
     <main className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:p-6">
       <PageHeader
@@ -29,33 +32,33 @@ export default function CameraCheckPage() {
         <LoadError message={auth.error} retry={auth.refresh} />
       ) : !auth.user ? (
         <EmptyState description="Vui lòng đăng nhập để xem camera." />
-      ) : group.error || group.refreshError ? (
-        <LoadError
-          message={group.error ?? group.refreshError!}
-          retry={group.refresh}
-        />
+      ) : group.error ? (
+        <LoadError message={group.error} retry={group.refresh} />
       ) : !group.currentGroup ? (
         <NoGroups />
       ) : (
         <>
-          <GroupSelector
-            groups={group.groups}
-            value={group.currentGroupId}
-            onChange={(id) => {
-              group.switchGroup(id)
-              router.replace(
-                id
-                  ? `/camera-check?groupId=${encodeURIComponent(id)}`
-                  : "/camera-check",
-                { scroll: false }
-              )
-            }}
-            showSingle
-          />
+          {accessError ?? (
+            <GroupSelector
+              groups={group.groups}
+              value={group.currentGroupId}
+              onChange={(id) => {
+                group.switchGroup(id)
+                router.replace(
+                  id
+                    ? `/camera-check?groupId=${encodeURIComponent(id)}`
+                    : "/camera-check",
+                  { scroll: false }
+                )
+              }}
+              showSingle
+            />
+          )}
           <CameraWorkspace
             key={`${auth.user.id}:${group.currentGroup.id}`}
             groupId={group.currentGroup.id}
             isOwner={group.currentGroup.owner_id === auth.user.id}
+            accessError={accessError}
           />
         </>
       )}

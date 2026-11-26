@@ -4,7 +4,7 @@ import { localDateKey, phaseAt, planAt } from "@/lib/medication-plan"
 import { recordPrnIntake } from "@/lib/services/medication/writes"
 import { errorMessage } from "@/lib/utils/error-message"
 import {
-  Dialog,
+  PersistentDialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -17,10 +17,12 @@ import { FormActions } from "@/src/components/ui/form-actions"
 
 export function PrnIntakeDialog({
   medication: med,
+  canRecord,
   onClose,
   onChanged,
 }: {
   medication: Medication
+  canRecord: boolean
   onClose: () => void
   onChanged: () => Promise<void>
 }) {
@@ -32,7 +34,7 @@ export function PrnIntakeDialog({
   const [error, setError] = useState<string | null>(null)
   const phase = phaseAt(planAt(med.plans, new Date()), localDateKey(new Date()))
   async function record() {
-    if (inFlight.current) return
+    if (inFlight.current || !canRecord || !phase) return
     inFlight.current = true
     setBusy(true)
     setError(null)
@@ -48,7 +50,7 @@ export function PrnIntakeDialog({
     }
   }
   return (
-    <Dialog
+    <PersistentDialog
       open
       onOpenChange={(open) => {
         if (!open && !busy) onClose()
@@ -98,9 +100,14 @@ export function PrnIntakeDialog({
             </FormField>
           </fieldset>
           <FeedbackMessage>{error}</FeedbackMessage>
+          {!canRecord && (
+            <FeedbackMessage variant="info">
+              Hiện chưa thể ghi nhận dùng thuốc này.
+            </FeedbackMessage>
+          )}
           <FormActions
             busy={busy}
-            disabled={busy || !phase}
+            disabled={!canRecord || !phase}
             confirmLabel="Xác nhận đã dùng"
             busyLabel="Đang ghi nhận..."
             onCancel={onClose}
@@ -108,6 +115,6 @@ export function PrnIntakeDialog({
           />
         </form>
       </DialogContent>
-    </Dialog>
+    </PersistentDialog>
   )
 }

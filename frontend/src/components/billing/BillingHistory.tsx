@@ -1,5 +1,6 @@
 import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons"
 import { IconButton } from "@/src/components/ui/icon-button"
+import type { ReactNode } from "react"
 import { BILLING_PAGE_SIZE, formatMoney } from "@/lib/billing"
 import type { CaregiverPayment } from "@/lib/types/billing"
 import { Card } from "@/src/components/ui/card"
@@ -14,6 +15,7 @@ export function BillingHistory({
   disabled,
   onPage,
   canManage = false,
+  accessError,
   onReceiptChanged = () => {},
 }: {
   rows: CaregiverPayment[]
@@ -22,6 +24,7 @@ export function BillingHistory({
   disabled: boolean
   onPage: (page: number) => void
   canManage?: boolean
+  accessError?: ReactNode
   onReceiptChanged?: () => void
 }) {
   return (
@@ -96,6 +99,7 @@ export function BillingHistory({
                       payment={payment}
                       canManage={canManage}
                       disabled={disabled}
+                      accessError={accessError}
                       onChanged={onReceiptChanged}
                     />
                   </td>

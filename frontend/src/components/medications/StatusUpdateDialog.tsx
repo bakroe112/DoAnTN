@@ -5,7 +5,7 @@ import { NativeSelect } from "@/src/components/ui/native-select"
 import type { MedicationStatus } from "@/lib/types/medication"
 import { formatMedicationDateTime } from "@/lib/medication-doses"
 import {
-  Dialog,
+  PersistentDialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -58,7 +58,7 @@ export function StatusUpdateDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <PersistentDialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Cập nhật trạng thái</DialogTitle>
@@ -123,6 +123,6 @@ export function StatusUpdateDialog({
           )}
         </DialogActions>
       </DialogContent>
-    </Dialog>
+    </PersistentDialog>
   )
 }

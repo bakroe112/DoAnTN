@@ -8,7 +8,7 @@ import type {
 } from "@/lib/types/care-group"
 import { errorMessage } from "@/lib/utils/error-message"
 import {
-  Dialog,
+  PersistentDialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -81,7 +81,7 @@ function ElderlyForm({
 
 export function ElderlyFormDialog(props: Props) {
   return (
-    <Dialog open={props.open} onOpenChange={props.onOpenChange}>
+    <PersistentDialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
@@ -100,6 +100,6 @@ export function ElderlyFormDialog(props: Props) {
           />
         )}
       </DialogContent>
-    </Dialog>
+    </PersistentDialog>
   )
 }

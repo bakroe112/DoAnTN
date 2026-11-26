@@ -47,6 +47,16 @@ export function ElderlyDetailPage({
   const detail = useElderlyDetail(id)
   const permissions = useCarePermissions(detail.data?.care_group_id ?? null)
   const [tab, setTab] = useState<keyof typeof tabs>("health")
+  const [visitedTabs, setVisitedTabs] = useState<Set<keyof typeof tabs>>(
+    () => new Set(["health"])
+  )
+
+  function selectTab(next: keyof typeof tabs) {
+    setTab(next)
+    setVisitedTabs((visited) =>
+      visited.has(next) ? visited : new Set([...visited, next])
+    )
+  }
   return (
     <div className="mx-auto w-full max-w-6xl space-y-5 p-4 sm:p-6">
       <Link href="/elderly" className="text-sm text-primary underline">
@@ -76,7 +86,7 @@ export function ElderlyDetailPage({
           <TabNavigation
             items={tabs}
             value={tab}
-            onValueChange={setTab}
+            onValueChange={selectTab}
             label="Hồ sơ người cao tuổi"
             idPrefix="elderly"
           />
@@ -86,12 +96,14 @@ export function ElderlyDetailPage({
             aria-labelledby={`elderly-tab-${tab}`}
             className="p-4 sm:p-6"
           >
-            {tab === "info" && (
-              <ElderlyInfo
-                profile={detail.data}
-                canEdit={canManage}
-                onSaved={detail.replace}
-              />
+            {visitedTabs.has("info") && (
+              <div hidden={tab !== "info"}>
+                <ElderlyInfo
+                  profile={detail.data}
+                  canEdit={canManage}
+                  onSaved={detail.replace}
+                />
+              </div>
             )}
             <div hidden={tab !== "health"}>
               <HealthWorkspace
@@ -100,13 +112,15 @@ export function ElderlyDetailPage({
                 canEdit={permissions.canEditHealth}
               />
             </div>
-            {tab === "medications" && (
-              <MedicationWorkspace
-                elderlyId={id}
-                profiles={[detail.data]}
-                canManage={permissions.canManageMedications}
-                onSelect={() => {}}
-              />
+            {visitedTabs.has("medications") && (
+              <div hidden={tab !== "medications"}>
+                <MedicationWorkspace
+                  elderlyId={id}
+                  profiles={[detail.data]}
+                  canManage={permissions.canManageMedications}
+                  onSelect={() => {}}
+                />
+              </div>
             )}
             {tab === "history" && <MedicationHistory elderlyId={id} />}
             {tab === "summary" && <HealthSummary profile={detail.data} />}

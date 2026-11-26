@@ -2,7 +2,7 @@
 
 import { FileViewIcon, Upload01Icon } from "@hugeicons/core-free-icons"
 import { IconButton } from "@/src/components/ui/icon-button"
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import type { CaregiverPayment } from "@/lib/types/billing"
 import { getPaymentReceiptUrl } from "@/lib/services/billing-receipts"
 import { DocumentPreview } from "@/src/components/caregiver/DocumentPreview"
@@ -12,11 +12,13 @@ export function PaymentReceiptCell({
   payment,
   canManage,
   disabled,
+  accessError,
   onChanged,
 }: {
   payment: CaregiverPayment
   canManage: boolean
   disabled: boolean
+  accessError?: ReactNode
   onChanged: () => void
 }) {
   const [open, setOpen] = useState(false)
@@ -51,7 +53,7 @@ export function PaymentReceiptCell({
         <IconButton
           variant="outline"
           size="icon-sm"
-          disabled={disabled}
+          disabled={disabled || Boolean(accessError)}
           onClick={() => setOpen(true)}
           icon={Upload01Icon}
           label="Tải lên biên lai"
@@ -62,6 +64,7 @@ export function PaymentReceiptCell({
       {open && canManage && (
         <ReceiptUploadDialog
           paymentId={payment.id}
+          accessError={accessError}
           onClose={() => setOpen(false)}
           onSaved={onChanged}
         />

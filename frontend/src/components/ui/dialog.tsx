@@ -9,6 +9,12 @@ import { cn } from "@/lib/utils"
 
 const Dialog = DialogPrimitive.Root
 
+function PersistentDialog<Payload>(
+  props: Omit<DialogPrimitive.Root.Props<Payload>, "disablePointerDismissal">
+) {
+  return <DialogPrimitive.Root {...props} disablePointerDismissal />
+}
+
 const DialogTrigger = DialogPrimitive.Trigger
 
 const DialogPortal = DialogPrimitive.Portal
@@ -111,6 +117,7 @@ DialogDescription.displayName = "DialogDescription"
 
 export {
   Dialog,
+  PersistentDialog,
   DialogPortal,
   DialogBackdrop,
   DialogClose,

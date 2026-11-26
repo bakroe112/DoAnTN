@@ -30,17 +30,18 @@ export function OwnerTransferDetails({
     return () => window.removeEventListener("focus", refresh)
   }, [refresh])
 
-  if (details.loading || details.refreshing)
-    return <LoadingState>Đang tải thông tin chuyển khoản...</LoadingState>
+  const pending = details.loading || details.refreshing
   const error = details.error || details.refreshError
-  if (error) return <LoadError message={error} retry={refresh} />
-  const transfer = details.data
-  if (!transfer?.account_number && !transfer?.qr_path)
-    return (
-      <p className="text-sm text-muted-foreground">
-        Caregiver chưa chia sẻ thông tin chuyển khoản cho nhóm này.
-      </p>
-    )
+  const transfer = pending || error ? null : details.data
+  const unavailable = pending ? (
+    <LoadingState>Đang tải thông tin chuyển khoản...</LoadingState>
+  ) : error ? (
+    <LoadError message={error} retry={refresh} />
+  ) : (
+    <p className="text-sm text-muted-foreground">
+      Caregiver chưa chia sẻ mã QR chuyển khoản cho nhóm này.
+    </p>
+  )
 
   async function copyAccountNumber(number: string) {
     try {
@@ -51,15 +52,28 @@ export function OwnerTransferDetails({
     }
   }
 
-  const accountNumber = transfer.account_number
-  const copyStatus = copy?.number === accountNumber ? copy : null
+  const accountNumber = transfer?.account_number
+  const qrPath = transfer?.qr_path ?? null
+  const hasDetails = Boolean(accountNumber || qrPath)
+  const copyStatus =
+    accountNumber && copy?.number === accountNumber ? copy : null
   return (
     <section
-      className="space-y-3 rounded-xl border p-3 text-sm"
+      className={
+        hasDetails ? "space-y-3 rounded-xl border p-3 text-sm" : undefined
+      }
       aria-label="Thông tin chuyển khoản"
     >
-      <h3 className="font-medium">Thông tin chuyển khoản</h3>
-      {accountNumber && (
+      {hasDetails ? (
+        <h3 className="font-medium">Thông tin chuyển khoản</h3>
+      ) : pending || error ? (
+        unavailable
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Caregiver chưa chia sẻ thông tin chuyển khoản cho nhóm này.
+        </p>
+      )}
+      {transfer && accountNumber && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
           <dt className="text-muted-foreground">Ngân hàng</dt>
           <dd className="break-words">{transfer.bank_name}</dd>
@@ -79,13 +93,11 @@ export function OwnerTransferDetails({
             label="Sao chép số tài khoản"
           />
         )}
-        {transfer.qr_path && (
-          <TransferQrPreview
-            key={transfer.qr_path}
-            path={transfer.qr_path}
-            allowDownload
-          />
-        )}
+        <TransferQrPreview
+          path={qrPath}
+          unavailable={unavailable}
+          allowDownload
+        />
       </div>
       <FeedbackMessage variant={copyStatus?.succeeded ? "success" : "error"}>
         {copyStatus &&

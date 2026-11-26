@@ -13,7 +13,7 @@ import { Input } from "@/src/components/ui/input"
 import { FormField } from "@/src/components/ui/form-field"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import {
-  Dialog,
+  PersistentDialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -57,7 +57,7 @@ export function CertificateEditor({
     }
   }
   return (
-    <Dialog
+    <PersistentDialog
       open
       onOpenChange={(open) => {
         if (!open && !submitting.current) onClose()
@@ -158,6 +158,6 @@ export function CertificateEditor({
           </div>
         </form>
       </DialogContent>
-    </Dialog>
+    </PersistentDialog>
   )
 }

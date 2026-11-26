@@ -17,6 +17,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  PersistentDialog,
 } from "@/src/components/ui/dialog"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { DialogActions } from "@/src/components/ui/form-actions"
@@ -49,6 +50,7 @@ export function BankAccountDialog({
     "Không thể tải danh sách nhóm đang dùng tài khoản."
   )
   const hasGroupError = groups.error || groups.refreshError
+  const DialogRoot = removing ? Dialog : PersistentDialog
   const title = removing
     ? "Xóa tài khoản ngân hàng"
     : account
@@ -73,7 +75,7 @@ export function BankAccountDialog({
   }
 
   return (
-    <Dialog
+    <DialogRoot
       open
       onOpenChange={(open) => {
         if (!open && !busy) onClose()
@@ -157,6 +159,6 @@ export function BankAccountDialog({
           />
         </form>
       </DialogContent>
-    </Dialog>
+    </DialogRoot>
   )
 }

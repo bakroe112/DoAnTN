@@ -10,8 +10,6 @@ import { Button } from "@/src/components/ui/button"
 import { TodayMedicationDoses } from "./TodayMedicationDoses"
 import { MedicationPlanPreview } from "./MedicationPlanPreview"
 import { MedicationTreatmentActions } from "./MedicationTreatmentActions"
-import { PrnIntakeDialog } from "./PrnIntakeDialog"
-import { useState } from "react"
 
 interface Props {
   medication: Medication
@@ -21,6 +19,7 @@ interface Props {
   onEdit: (medication: Medication) => void
   onDelete: (id: string) => void
   onRecord: (dose: ScheduledDose) => void
+  onRecordPrn: (medication: Medication) => void
   onChanged: () => Promise<void>
 }
 
@@ -32,9 +31,9 @@ export function MedicationCard({
   onEdit,
   onDelete,
   onRecord,
+  onRecordPrn,
   onChanged,
 }: Props) {
-  const [prnOpen, setPrnOpen] = useState(false)
   const status = treatmentStatus(med, now)
   const plan = med.plans.find((p) => !p.valid_until)
   return (
@@ -89,7 +88,7 @@ export function MedicationCard({
         <Button
           variant="primary-outline"
           disabled={status !== "active"}
-          onClick={() => setPrnOpen(true)}
+          onClick={() => onRecordPrn(med)}
         >
           Ghi nhận dùng khi cần
         </Button>
@@ -114,13 +113,6 @@ export function MedicationCard({
             </Button>
           )}
         </div>
-      )}
-      {prnOpen && (
-        <PrnIntakeDialog
-          medication={med}
-          onClose={() => setPrnOpen(false)}
-          onChanged={onChanged}
-        />
       )}
     </Card>
   )

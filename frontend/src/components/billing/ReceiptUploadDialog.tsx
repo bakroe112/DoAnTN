@@ -1,10 +1,10 @@
 "use client"
 
-import { useRef, useState, type SubmitEvent } from "react"
+import { useRef, useState, type ReactNode, type SubmitEvent } from "react"
 import { attachPaymentReceipt } from "@/lib/services/billing-receipts"
 import { errorMessage } from "@/lib/utils/error-message"
 import {
-  Dialog,
+  PersistentDialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -16,10 +16,12 @@ import { ReceiptFileField } from "./ReceiptFileField"
 
 export function ReceiptUploadDialog({
   paymentId,
+  accessError,
   onClose,
   onSaved,
 }: {
   paymentId: string
+  accessError?: ReactNode
   onClose: () => void
   onSaved: () => void
 }) {
@@ -29,7 +31,7 @@ export function ReceiptUploadDialog({
   const saving = useRef(false)
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (saving.current || !file) return
+    if (saving.current || !file || accessError) return
     saving.current = true
     setBusy(true)
     setError(null)
@@ -45,7 +47,7 @@ export function ReceiptUploadDialog({
     }
   }
   return (
-    <Dialog
+    <PersistentDialog
       open
       onOpenChange={(open) => {
         if (!open && !saving.current) onClose()
@@ -66,14 +68,15 @@ export function ReceiptUploadDialog({
             disabled={busy}
           />
           <FeedbackMessage>{error}</FeedbackMessage>
+          {accessError}
           <DialogActions
             busy={busy}
-            disabled={!file}
+            disabled={!file || Boolean(accessError)}
             confirmLabel="Lưu biên lai"
             onCancel={onClose}
           />
         </form>
       </DialogContent>
-    </Dialog>
+    </PersistentDialog>
   )
 }

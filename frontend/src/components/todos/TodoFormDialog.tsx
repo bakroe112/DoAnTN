@@ -10,7 +10,7 @@ import {
 import { validateTodoDraft } from "@/lib/todos"
 import { errorMessage } from "@/lib/utils/error-message"
 import {
-  Dialog,
+  PersistentDialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -63,7 +63,7 @@ export function TodoFormDialog({
   }
 
   return (
-    <Dialog
+    <PersistentDialog
       open
       onOpenChange={(open) => {
         if (!open && !busy) onClose()
@@ -135,6 +135,6 @@ export function TodoFormDialog({
           />
         </form>
       </DialogContent>
-    </Dialog>
+    </PersistentDialog>
   )
 }

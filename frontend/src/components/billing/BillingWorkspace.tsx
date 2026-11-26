@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { useBilling } from "@/lib/hooks/use-billing"
 import type { BillingFilter } from "@/lib/types/billing"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
@@ -13,11 +13,13 @@ import { BillingFilters } from "./BillingFilters"
 export function BillingWorkspace({
   groupId,
   userId,
-  canManage,
+  isOwner,
+  accessError,
 }: {
   groupId: string
   userId: string
-  canManage: boolean
+  isOwner: boolean
+  accessError: ReactNode
 }) {
   const [filter, setFilter] = useState<BillingFilter>({
     month: "",
@@ -42,6 +44,7 @@ export function BillingWorkspace({
   for (const payee of billing.payees.data ?? [])
     if (!options.has(payee.caregiver_id))
       options.set(payee.caregiver_id, payee.caregiver_name)
+  const canManage = isOwner && !accessError
   const disabled = billing.busy || billing.refreshing
   function change(patch: Partial<BillingFilter>) {
     setFilter((value) => ({ ...value, ...patch, page: 0 }))
@@ -71,7 +74,7 @@ export function BillingWorkspace({
           setEditor(true)
         }}
       />
-      {!canManage && (
+      {!isOwner && (
         <p className="text-sm text-muted-foreground">
           Bạn đang xem các khoản thanh toán dành cho mình trong nhóm này.
         </p>
@@ -123,19 +126,21 @@ export function BillingWorkspace({
               count={billing.data.summary.payment_count}
               page={filter.page}
               disabled={disabled}
-              canManage={canManage}
+              canManage={isOwner}
+              accessError={accessError}
               onReceiptChanged={billing.refresh}
               onPage={(page) => setFilter((value) => ({ ...value, page }))}
             />
           </>
         )
       )}
-      {editor && canManage && (
+      {editor && isOwner && (
         <PaymentFormDialog
           groupId={groupId}
           caregivers={active}
           busy={billing.busy}
           error={billing.mutationError}
+          accessError={accessError}
           onClose={() => setEditor(false)}
           onSave={billing.save}
           paymentRecorded={billing.recordedId !== null}

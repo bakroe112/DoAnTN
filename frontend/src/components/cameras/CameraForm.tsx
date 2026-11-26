@@ -7,7 +7,12 @@ import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
 import { CameraSourceFields } from "./CameraSourceFields"
 
-export function CameraForm({ groupId, camera, onSaved }: { groupId: string; camera: Camera | null; onSaved: () => void }) {
+export function CameraForm({ groupId, camera, disabled, onSaved }: {
+  groupId: string
+  camera: Camera | null
+  disabled: boolean
+  onSaved: () => void
+}) {
   const [name, setName] = useState(camera?.name ?? "")
   const [changeSource, setChangeSource] = useState(!camera)
   const [source, setSource] = useState<CameraSourceInput>({
@@ -18,7 +23,7 @@ export function CameraForm({ groupId, camera, onSaved }: { groupId: string; came
   const lock = useRef(false)
   const form = useRef<HTMLFormElement>(null)
   async function run(kind: "save" | "test") {
-    if (lock.current || !form.current?.reportValidity()) return
+    if (disabled || lock.current || !form.current?.reportValidity()) return
     if (!name.trim()) { setMessage({ error: true, text: "Tên camera không được để trống" }); return }
     lock.current = true
     setPending(kind)
@@ -55,10 +60,10 @@ export function CameraForm({ groupId, camera, onSaved }: { groupId: string; came
       {message && <p role={message.error ? "alert" : "status"}
         className={`text-sm ${message.error ? "text-destructive" : "text-primary"}`}>{message.text}</p>}
       <div className="flex flex-wrap justify-end gap-2">
-        {changeSource && <Button type="button" variant="outline" disabled={pending !== null} onClick={() => void run("test")}>
+        {changeSource && <Button type="button" variant="outline" disabled={disabled || pending !== null} onClick={() => void run("test")}>
           {pending === "test" ? "Đang kiểm tra..." : "Kiểm tra kết nối"}
         </Button>}
-        <Button type="submit" disabled={pending !== null}>{pending === "save" ? "Đang lưu..." : "Lưu camera"}</Button>
+        <Button type="submit" disabled={disabled || pending !== null}>{pending === "save" ? "Đang lưu..." : "Lưu camera"}</Button>
       </div>
     </form>
   )

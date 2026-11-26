@@ -8,7 +8,7 @@ import type {
 } from "@/lib/types/medication"
 import type { ElderlyProfile } from "@/lib/types/care-group"
 import {
-  Dialog,
+  PersistentDialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -35,11 +35,11 @@ interface Props {
 }
 export function MedicationForm(props: Props) {
   return (
-    <Dialog open={props.open} onOpenChange={props.onOpenChange}>
+    <PersistentDialog open={props.open} onOpenChange={props.onOpenChange}>
       {props.open && (
         <FormContent key={props.medication?.id ?? "new"} {...props} />
       )}
-    </Dialog>
+    </PersistentDialog>
   )
 }
 

@@ -15,6 +15,9 @@ import { CaregiverBillingTransfers } from "./CaregiverBillingTransfers"
 export default function BillingPage() {
   const auth = useCurrentUser()
   const group = useCareGroup()
+  const accessError = group.refreshError ? (
+    <LoadError message={group.refreshError} retry={group.refresh} />
+  ) : null
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6">
       <PageHeader
@@ -39,9 +42,7 @@ export default function BillingPage() {
               showSingle
             />
           )}
-          {group.refreshError ? (
-            <LoadError message={group.refreshError} retry={group.refresh} />
-          ) : null}
+          {accessError}
           <CaregiverBillingTransfers
             groupId={group.refreshError ? null : group.currentGroupId}
           />
@@ -50,10 +51,8 @@ export default function BillingPage() {
               key={`${auth.user.id}:${group.currentGroup.id}`}
               groupId={group.currentGroup.id}
               userId={auth.user.id}
-              canManage={
-                !group.refreshError &&
-                group.currentGroup.owner_id === auth.user.id
-              }
+              isOwner={group.currentGroup.owner_id === auth.user.id}
+              accessError={accessError}
             />
           ) : (
             <NoGroups />

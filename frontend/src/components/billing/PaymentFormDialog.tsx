@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type SubmitEvent } from "react"
+import { useState, type ReactNode, type SubmitEvent } from "react"
 import {
   billingToday,
   formatMoney,
@@ -11,7 +11,7 @@ import type { PaymentDraft } from "@/lib/types/billing"
 import type { CareGroupMember } from "@/lib/types/care-group"
 import { errorMessage } from "@/lib/utils/error-message"
 import {
-  Dialog,
+  PersistentDialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -33,6 +33,7 @@ export function PaymentFormDialog({
   caregivers,
   busy,
   error,
+  accessError,
   onClose,
   onSave,
   paymentRecorded = false,
@@ -41,13 +42,10 @@ export function PaymentFormDialog({
   caregivers: CareGroupMember[]
   busy: boolean
   error: string | null
+  accessError: ReactNode
   onClose: () => void
   paymentRecorded?: boolean
-  onSave: (
-    id: string,
-    draft: PaymentDraft,
-    file: File | null
-  ) => Promise<boolean>
+  onSave: (id: string, draft: PaymentDraft, file: File | null) => Promise<boolean>
 }) {
   const [id] = useState(() => crypto.randomUUID())
   const [draft, setDraft] = useState<PaymentDraft>(() => ({
@@ -75,7 +73,7 @@ export function PaymentFormDialog({
   }
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy) return
+    if (busy || accessError) return
     try {
       validatePaymentDraft(draft)
       if (receiptFile) validateReceiptFile(receiptFile)
@@ -85,7 +83,7 @@ export function PaymentFormDialog({
     }
   }
   return (
-    <Dialog
+    <PersistentDialog
       open
       onOpenChange={(open) => {
         if (!open && !busy) onClose()
@@ -187,13 +185,15 @@ export function PaymentFormDialog({
             sử thanh toán.
           </p>
           <FeedbackMessage>{validation || error}</FeedbackMessage>
+          {accessError}
           <DialogActions
             busy={busy}
+            disabled={Boolean(accessError)}
             confirmLabel={paymentRecorded ? "Lưu biên lai" : "Lưu thanh toán"}
             onCancel={onClose}
           />
         </form>
       </DialogContent>
-    </Dialog>
+    </PersistentDialog>
   )
 }
