@@ -1,3 +1,4 @@
+import { UserFacingError } from "@/lib/utils/error-message"
 import type {
   Todo,
   TodoCalendarRange,
@@ -13,7 +14,7 @@ async function currentClient(expectedUserId: string) {
   const { data, error } = await client.auth.getUser()
   if (error) throw error
   if (!data.user || data.user.id !== expectedUserId)
-    throw new Error("Tài khoản đã thay đổi. Vui lòng tải lại trang")
+    throw new UserFacingError("Tài khoản đã thay đổi. Vui lòng tải lại trang")
   return client
 }
 

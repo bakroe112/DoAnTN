@@ -1,4 +1,6 @@
+import { useState } from "react"
 import type { Todo } from "@/lib/types/todo"
+import { errorMessage } from "@/lib/utils/error-message"
 import {
   Dialog,
   DialogContent,
@@ -13,7 +15,6 @@ export function TodoCalendarDetail({
   todo,
   now,
   busy,
-  error,
   onClose,
   onToggle,
   onEdit,
@@ -22,12 +23,13 @@ export function TodoCalendarDetail({
   todo: Todo
   now: number
   busy: boolean
-  error: string | null
   onClose: () => void
-  onToggle: () => void
+  onToggle: (onError: (cause: unknown) => void) => void
   onEdit: () => void
   onDelete: () => void
 }) {
+  const [error, setError] = useState<string | null>(null)
+
   return (
     <Dialog
       open
@@ -47,7 +49,12 @@ export function TodoCalendarDetail({
             todo={todo}
             now={now}
             disabled={busy}
-            onToggle={onToggle}
+            onToggle={() => {
+              setError(null)
+              onToggle((cause) => {
+                setError(errorMessage(cause, "Không thể cập nhật trạng thái công việc. Vui lòng thử lại."))
+              })
+            }}
             onEdit={onEdit}
             onDelete={onDelete}
           />

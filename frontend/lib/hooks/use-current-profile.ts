@@ -1,5 +1,6 @@
 "use client"
 
+import { UserFacingError } from "@/lib/utils/error-message"
 import { useCallback, useEffect } from "react"
 import type { Profile } from "@/lib/types/care-group"
 import { getMyProfile } from "@/lib/services/care-group"
@@ -9,7 +10,7 @@ import { useResource } from "./use-resource"
 async function loadProfile(userId: string) {
   const profile = await getMyProfile()
   if (profile && profile.id !== userId) {
-    throw new Error("Tài khoản đã thay đổi. Vui lòng thử lại.")
+    throw new UserFacingError("Tài khoản đã thay đổi. Vui lòng thử lại.")
   }
   return profile
 }

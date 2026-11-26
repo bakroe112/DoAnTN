@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server"
+import { readCameraError } from "@/lib/cameras/errors"
 
 const SAFE_PATH = /^(?:cameras(?:\/(?:test|[0-9a-f-]{36}(?:\/(?:webrtc|detections))?))?|camera-events(?:\/[0-9a-f-]{36}\/video)?)$/i
 
@@ -24,7 +25,7 @@ export async function proxyCamera(request: Request, path: string): Promise<Respo
     const { data: { session } } = await supabase.auth.getSession()
     if (!session) return Response.json({ error: "Phiên đăng nhập đã hết hạn" }, { status: 401 })
     const backend = process.env.CAMERA_API_URL
-    if (!backend) return Response.json({ error: "Chưa cấu hình CAMERA_API_URL cho dịch vụ camera" }, { status: 503 })
+    if (!backend) return Response.json({ error: "Dịch vụ camera chưa sẵn sàng. Vui lòng thử lại sau." }, { status: 503 })
     const target = new URL(`${backend.replace(/\/$/, "")}/api/${path}`)
     const groupId = new URL(request.url).searchParams.get("group_id")
     if (groupId) target.searchParams.set("group_id", groupId)
@@ -38,8 +39,7 @@ export async function proxyCamera(request: Request, path: string): Promise<Respo
         "Content-Type": request.headers.get("content-type") ?? "application/json" },
     })
     if (!upstream.ok) {
-      const data = await upstream.json().catch(() => ({}))
-      return Response.json({ error: typeof data.detail === "string" ? data.detail : "Yêu cầu camera không hợp lệ" },
+      return Response.json({ error: await readCameraError(upstream, "detail") },
         { status: upstream.status, headers: { "Cache-Control": "no-store" } })
     }
     return new Response(upstream.status === 204 ? null : upstream.body, {
@@ -47,6 +47,6 @@ export async function proxyCamera(request: Request, path: string): Promise<Respo
       headers: { "Content-Type": upstream.headers.get("content-type") ?? "application/json", "Cache-Control": "no-store" },
     })
   } catch {
-    return Response.json({ error: "Không thể kết nối backend camera. Vui lòng thử lại." }, { status: 503 })
+    return Response.json({ error: "Dịch vụ camera chưa sẵn sàng. Vui lòng thử lại sau." }, { status: 503 })
   }
 }

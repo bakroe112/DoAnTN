@@ -1,3 +1,4 @@
+import { UserFacingError } from "@/lib/utils/error-message"
 import type {
   CaregiverCertificate,
   CertificateDraft,
@@ -13,7 +14,7 @@ export async function saveCaregiverCertificate(
 ): Promise<CaregiverCertificate> {
   const payload = validateCertificate(draft)
   const { supabase, userId } = await requireCaregiver()
-  if (!id && !file) throw new Error("Vui lòng đính kèm tệp chứng chỉ")
+  if (!id && !file) throw new UserFacingError("Vui lòng đính kèm tệp chứng chỉ")
   //  Editing changes metadata; replacing a file is an explicit delete + add operation.
   if (id) {
     const { data, error } = await supabase
@@ -44,7 +45,7 @@ export async function saveCaregiverCertificate(
     try {
       await removeCaregiverDocument(supabase, path)
     } catch {
-      throw new Error(
+      throw new UserFacingError(
         "Không lưu được chứng chỉ; tệp tải lên chưa được dọn. Vui lòng thử lại hoặc liên hệ hỗ trợ."
       )
     }

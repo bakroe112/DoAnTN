@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { createClient } from "@/lib/supabase/browser"
 import { authLink, safeRedirect } from "@/lib/auth/redirect"
-import { errorMessage } from "@/lib/utils/error-message"
+import { authFeedback, type AuthFeedback } from "@/lib/auth/errors"
 import { AuthLayout } from "@/src/components/auth/AuthLayout"
 import { PasswordField } from "@/src/components/auth/PasswordField"
 import { Button } from "@/src/components/ui/button"
@@ -14,6 +14,10 @@ import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { ButtonLink } from "@/src/components/ui/button-link"
 import { AccountRolePicker } from "@/src/components/auth/AccountRolePicker"
 import type { AccountRole } from "@/lib/types/caregiver"
+
+type SignUpFeedback = Omit<AuthFeedback, "field"> & {
+  field?: AuthFeedback["field"] | "role" | "name" | "confirm"
+}
 
 export default function SignUpContainerPage() {
   const router = useRouter()
@@ -25,7 +29,7 @@ export default function SignUpContainerPage() {
   const [password, setPassword] = useState("")
   const [confirm, setConfirm] = useState("")
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<SignUpFeedback | null>(null)
   const [success, setSuccess] = useState(false)
   const checks = [
     [password.length >= 8, "Ít nhất 8 ký tự"],
@@ -38,19 +42,19 @@ export default function SignUpContainerPage() {
     if (loading) return
     setError(null)
     if (!role) {
-      setError("Vui lòng chọn vai trò tài khoản")
+      setError({ field: "role", message: "Vui lòng chọn vai trò tài khoản." })
       return
     }
     if (!name.trim()) {
-      setError("Vui lòng nhập họ tên")
+      setError({ field: "name", message: "Vui lòng nhập họ tên." })
       return
     }
     if (!checks.every(([ok]) => ok)) {
-      setError("Mật khẩu chưa đáp ứng yêu cầu")
+      setError({ field: "password", message: "Mật khẩu chưa đáp ứng yêu cầu." })
       return
     }
     if (password !== confirm) {
-      setError("Mật khẩu xác nhận không khớp")
+      setError({ field: "confirm", message: "Mật khẩu xác nhận không khớp." })
       return
     }
     setLoading(true)
@@ -71,11 +75,16 @@ export default function SignUpContainerPage() {
         router.refresh()
       } else setSuccess(true)
     } catch (reason) {
-      setError(errorMessage(reason, "Không thể đăng ký"))
+      setError(authFeedback(reason, "signup"))
     } finally {
       setLoading(false)
     }
   }
+
+  const fieldError = (field: SignUpFeedback["field"]) =>
+    error?.field === field ? error?.message : undefined
+  const nameError = fieldError("name")
+  const emailError = fieldError("email")
 
   return (
     <AuthLayout
@@ -97,37 +106,55 @@ export default function SignUpContainerPage() {
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-5">
-          <AccountRolePicker
-            value={role}
-            onChange={setRole}
-            disabled={loading}
-          />
-          <FormField className="space-y-2" label="Họ tên" htmlFor="full-name">
-            <Input
-              id="full-name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              autoComplete="name"
-              required
+          <div className="space-y-2">
+            <AccountRolePicker
+              value={role}
+              onChange={setRole}
               disabled={loading}
             />
-          </FormField>
-          <FormField className="space-y-2" label="Email" htmlFor="email">
-            <Input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              autoComplete="email"
-              required
-              disabled={loading}
-            />
-          </FormField>
+            <FeedbackMessage>{fieldError("role")}</FeedbackMessage>
+          </div>
+          <div className="space-y-2">
+            <FormField className="space-y-2" label="Họ tên" htmlFor="full-name">
+              <Input
+                id="full-name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                autoComplete="name"
+                required
+                disabled={loading}
+                aria-invalid={nameError ? true : undefined}
+                aria-describedby={nameError ? "signup-name-error" : undefined}
+              />
+            </FormField>
+            <FeedbackMessage id="signup-name-error">
+              {nameError}
+            </FeedbackMessage>
+          </div>
+          <div className="space-y-2">
+            <FormField className="space-y-2" label="Email" htmlFor="email">
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="email"
+                required
+                disabled={loading}
+                aria-invalid={emailError ? true : undefined}
+                aria-describedby={emailError ? "signup-email-error" : undefined}
+              />
+            </FormField>
+            <FeedbackMessage id="signup-email-error">
+              {emailError}
+            </FeedbackMessage>
+          </div>
           <PasswordField
             value={password}
             onChange={setPassword}
             disabled={loading}
             newPassword
+            error={fieldError("password")}
           />
           {password && (
             <ul className="space-y-1 text-xs">
@@ -148,8 +175,9 @@ export default function SignUpContainerPage() {
             onChange={setConfirm}
             disabled={loading}
             newPassword
+            error={fieldError("confirm")}
           />
-          <FeedbackMessage>{error}</FeedbackMessage>
+          <FeedbackMessage>{fieldError(undefined)}</FeedbackMessage>
           <Button className="w-full" type="submit" disabled={loading}>
             {loading ? "Đang tạo tài khoản..." : "Đăng ký"}
           </Button>

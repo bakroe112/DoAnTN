@@ -1,7 +1,6 @@
 "use client"
 
 import Link from "next/link"
-import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/browser"
 import { useCurrentProfile } from "@/lib/hooks/use-current-profile"
@@ -31,34 +30,29 @@ import {
   Logout01Icon,
   UnfoldMoreIcon,
 } from "@hugeicons/core-free-icons"
-import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { useErrorToast } from "@/src/components/notifications/error-toasts"
 
 export function NavUser() {
   const { isMobile, setOpenMobile } = useSidebar()
   const router = useRouter()
   const { user, displayName, avatarUrl } = useCurrentProfile()
   const email = user?.email ?? ""
-  const [signOutError, setSignOutError] = useState<string | null>(null)
+  const showErrorToast = useErrorToast()
 
   async function handleSignOut() {
+    if (isMobile) setOpenMobile(false)
     try {
-      setSignOutError(null)
       if (user) await disablePush(user.id, true)
       const { error } = await createClient().auth.signOut()
       if (error) throw error
       router.push("/auth/signin")
     } catch {
-      setSignOutError("Không thể đăng xuất an toàn. Vui lòng thử lại.")
+      showErrorToast("Không thể đăng xuất", "Vui lòng thử lại.")
     }
   }
 
   return (
     <SidebarMenu>
-      {signOutError && (
-        <FeedbackMessage className="px-2 text-xs">
-          {signOutError}
-        </FeedbackMessage>
-      )}
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger

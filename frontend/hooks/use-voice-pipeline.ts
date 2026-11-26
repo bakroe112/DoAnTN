@@ -5,6 +5,7 @@ import { useMicVAD } from "@ricky0123/vad-react"
 import { transcribeSpeech, synthesizeSpeech } from "@/lib/voice/api"
 import { isAudioTooQuiet } from "@/lib/voice/audio"
 import { playVoiceReply } from "@/lib/voice/playback"
+import { errorMessage, UserFacingError } from "@/lib/utils/error-message"
 
 export type VoiceState =
   | "idle"
@@ -20,7 +21,7 @@ interface UseVoicePipelineOptions {
     transcript: string,
     signal: AbortSignal
   ) => Promise<string>
-  onError?: (error: Error) => void
+  onError?: (message: string) => void
 }
 
 type VoiceSession = { controller: AbortController; processing: boolean }
@@ -48,27 +49,18 @@ export function useVoicePipeline(options: UseVoicePipelineOptions) {
     void pause.current().catch(() => undefined)
   }
 
-  function fail(cause: unknown) {
+  function fail(cause: unknown, fallback = "Không thể xử lý giọng nói. Vui lòng thử lại.") {
     stopSession()
     setState("error")
     setAudioLevel(0)
     setCurrentTranscript("")
-    handlers.current.onError?.(
-      cause instanceof Error ? cause : new Error("Không thể xử lý giọng nói.")
-    )
+    handlers.current.onError?.(errorMessage(cause, fallback))
   }
 
   async function getMicrophone() {
     const active = session.current
     if (!active) throw new DOMException("Voice stopped", "AbortError")
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: {
-        channelCount: 1,
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
-      },
-    })
+    const stream = await openMicrophone()
     if (active.controller.signal.aborted) {
       stream.getTracks().forEach((track) => track.stop())
       throw active.controller.signal.reason
@@ -163,7 +155,8 @@ export function useVoicePipeline(options: UseVoicePipelineOptions) {
     session.current = active
     setState("listening")
     void vad.start().catch((cause) => {
-      if (!active.controller.signal.aborted) fail(cause)
+      if (!active.controller.signal.aborted)
+        fail(cause, "Không thể mở micro. Vui lòng kiểm tra thiết bị và thử lại.")
     })
   }
 
@@ -174,5 +167,31 @@ export function useVoicePipeline(options: UseVoicePipelineOptions) {
     toggleVoice,
     isActive: state !== "idle" && state !== "error",
     canToggle: !vad.loading && !vad.errored,
+    unavailable: Boolean(vad.errored),
+  }
+}
+
+async function openMicrophone(): Promise<MediaStream> {
+  if (!navigator.mediaDevices?.getUserMedia)
+    throw new UserFacingError("Trình duyệt hiện không thể truy cập micro.")
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      audio: {
+        channelCount: 1,
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      },
+    })
+  } catch (cause) {
+    if (cause instanceof DOMException) {
+      if (cause.name === "NotAllowedError" || cause.name === "SecurityError")
+        throw new UserFacingError("Micro chưa được cấp quyền. Vui lòng cho phép truy cập micro rồi thử lại.")
+      if (cause.name === "NotFoundError")
+        throw new UserFacingError("Không tìm thấy micro. Vui lòng kết nối thiết bị ghi âm.")
+      if (cause.name === "NotReadableError")
+        throw new UserFacingError("Không thể sử dụng micro. Vui lòng kiểm tra thiết bị ghi âm.")
+    }
+    throw new UserFacingError("Không thể mở micro. Vui lòng thử lại.")
   }
 }

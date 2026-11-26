@@ -29,6 +29,7 @@ export function AccountForm({
   const [phone, setPhone] = useState(profile?.phone ?? "")
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [nameError, setNameError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const submitting = useRef(false)
   const avatar = useAvatarSelection()
@@ -43,7 +44,7 @@ export function AccountForm({
     if (submitting.current) return
     clearFeedback()
     if (!name.trim()) {
-      setError("Vui lòng nhập họ tên")
+      setNameError("Vui lòng nhập họ tên.")
       return
     }
     submitting.current = true
@@ -87,12 +88,8 @@ export function AccountForm({
             disabled={saving}
             selected={!!avatar.file}
             onSelect={(file) => {
+              clearFeedback()
               avatar.select(file)
-              clearFeedback()
-            }}
-            onError={(message) => {
-              clearFeedback()
-              setError(message)
             }}
           />
         </div>
@@ -104,12 +101,16 @@ export function AccountForm({
             required
             value={name}
             disabled={saving}
+            aria-invalid={nameError ? true : undefined}
+            aria-describedby={nameError ? "account-name-error" : undefined}
             onChange={(event) => {
               setName(event.target.value)
+              setNameError(null)
               clearFeedback()
             }}
           />
         </FormField>
+        <FeedbackMessage id="account-name-error">{nameError}</FeedbackMessage>
         <FormField
           className="space-y-2"
           label="Số điện thoại"

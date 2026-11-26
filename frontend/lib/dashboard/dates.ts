@@ -1,3 +1,4 @@
+import { UserFacingError } from "@/lib/utils/error-message"
 import type { ReportGrouping, ReportRange } from "../types/dashboard.ts"
 
 export const DAY_MS = 86_400_000
@@ -26,10 +27,10 @@ export function validateReportRange(
   today = reportDate()
 ): ReportRange {
   if (!validDate(range.from) || !validDate(range.until) || rangeDays(range) < 1)
-    throw new Error("Vui lòng chọn khoảng ngày hợp lệ.")
-  if (rangeDays(range) > 366) throw new Error("Khoảng báo cáo tối đa 366 ngày.")
+    throw new UserFacingError("Vui lòng chọn khoảng ngày hợp lệ.")
+  if (rangeDays(range) > 366) throw new UserFacingError("Khoảng báo cáo tối đa 366 ngày.")
   if (range.until > addDays(today, 1))
-    throw new Error("Không thể chọn ngày trong tương lai.")
+    throw new UserFacingError("Không thể chọn ngày trong tương lai.")
   return range
 }
 export function presetRange(days: number, today = reportDate()): ReportRange {

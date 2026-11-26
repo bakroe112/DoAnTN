@@ -1,5 +1,6 @@
 "use client"
 
+import { UserFacingError } from "@/lib/utils/error-message"
 import { useState } from "react"
 import type {
   ElderlyProfile,
@@ -24,9 +25,9 @@ export function ElderlyInfo({
   const [saved, setSaved] = useState(false)
 
   async function submit(payload: UpdateElderlyPayload) {
-    if (!canEdit) throw new Error("Chỉ chủ nhóm được thay đổi hồ sơ")
+    if (!canEdit) throw new UserFacingError("Chỉ chủ nhóm được thay đổi hồ sơ")
     const updated = await updateElderly(profile.id, payload)
-    if (!updated) throw new Error("Không thể lưu thông tin người cao tuổi")
+    if (!updated) throw new UserFacingError("Không thể lưu thông tin người cao tuổi")
     onSaved?.(updated)
     setSaved(true)
   }

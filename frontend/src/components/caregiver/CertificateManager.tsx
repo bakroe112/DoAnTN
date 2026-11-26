@@ -8,7 +8,7 @@ import { deleteCaregiverCertificate } from "@/lib/services/caregiver"
 import { errorMessage } from "@/lib/utils/error-message"
 import { Button } from "@/src/components/ui/button"
 import { ConfirmDialog } from "@/src/components/ui/confirm-dialog"
-import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { useErrorToast } from "@/src/components/notifications/error-toasts"
 import { CertificateEditor } from "./CertificateEditor"
 import { CertificateList } from "./CertificateList"
 
@@ -24,21 +24,18 @@ export function CertificateManager({
   >(undefined)
   const [deleting, setDeleting] = useState<CaregiverCertificate | null>(null)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const showErrorToast = useErrorToast()
   const submitting = useRef(false)
   async function remove() {
     if (!deleting || submitting.current) return
     submitting.current = true
     setBusy(true)
-    setError(null)
     try {
       await deleteCaregiverCertificate(deleting.id)
       setDeleting(null)
     } catch (reason) {
-      setError(
-        errorMessage(reason, "Không thể xóa chứng chỉ. Vui lòng thử lại.")
-      )
       setDeleting(null)
+      showErrorToast("Không thể xóa chứng chỉ", errorMessage(reason, "Vui lòng thử lại."))
     } finally {
       submitting.current = false
       setBusy(false)
@@ -59,7 +56,6 @@ export function CertificateManager({
           Thêm chứng chỉ
         </Button>
       </div>
-      <FeedbackMessage>{error}</FeedbackMessage>
       <CertificateList
         certificates={certificates}
         actions={(certificate) => (

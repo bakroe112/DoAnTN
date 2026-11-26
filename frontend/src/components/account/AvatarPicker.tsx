@@ -33,16 +33,15 @@ export function AvatarPicker({
   disabled,
   selected,
   onSelect,
-  onError,
 }: {
   name: string
   src: string
   disabled: boolean
   selected: boolean
   onSelect: (file: File | null) => void
-  onError: (message: string) => void
 }) {
   const input = useRef<HTMLInputElement>(null)
+  const [error, setError] = useState<string | null>(null)
   return (
     <div className="flex flex-wrap items-center gap-4">
       <ProfileAvatar name={name} src={src} className="size-20" />
@@ -61,7 +60,10 @@ export function AvatarPicker({
               type="button"
               variant="ghost"
               disabled={disabled}
-              onClick={() => onSelect(null)}
+              onClick={() => {
+                setError(null)
+                onSelect(null)
+              }}
               icon={Cancel01Icon}
               label="Hủy chọn ảnh đại diện"
             />
@@ -78,11 +80,12 @@ export function AvatarPicker({
             const file = event.target.files?.[0]
             event.target.value = ""
             if (!file) return
+            setError(null)
             try {
               onSelect(file)
-            } catch (error) {
-              onError(
-                errorMessage(error, "Không thể chọn ảnh. Vui lòng thử lại.")
+            } catch (cause) {
+              setError(
+                errorMessage(cause, "Không thể chọn ảnh. Vui lòng thử lại.")
               )
             }
           }}
@@ -90,6 +93,7 @@ export function AvatarPicker({
         <p className="text-xs text-muted-foreground">
           JPG, PNG hoặc WebP, tối đa 5 MB.
         </p>
+        <FeedbackMessage>{error}</FeedbackMessage>
         {selected && (
           <FeedbackMessage variant="info" className="text-xs">
             Nhấn Lưu thay đổi để cập nhật ảnh.

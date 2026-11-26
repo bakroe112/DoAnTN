@@ -37,16 +37,17 @@ function ElderlyForm({
   const [data, setData] = useState(() => initialElderlyForm(elderly))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [nameError, setNameError] = useState<string | null>(null)
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
     if (saving || disabled) return
+    setError(null)
     if (!data.full_name.trim()) {
-      setError("Vui lòng nhập họ tên")
+      setNameError("Vui lòng nhập họ tên.")
       return
     }
     setSaving(true)
-    setError(null)
     try {
       const payload = {
         ...data,
@@ -65,7 +66,14 @@ function ElderlyForm({
   return (
     <form onSubmit={submit} className="space-y-4">
       <fieldset disabled={saving || disabled}>
-        <ElderlyFormFields data={data} onChange={setData} />
+        <ElderlyFormFields
+          data={data}
+          nameError={nameError}
+          onChange={(next) => {
+            if (next.full_name !== data.full_name) setNameError(null)
+            setData(next)
+          }}
+        />
       </fieldset>
       <FeedbackMessage>{error}</FeedbackMessage>
       <DialogActions

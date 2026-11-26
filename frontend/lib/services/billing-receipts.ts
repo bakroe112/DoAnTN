@@ -1,3 +1,4 @@
+import { UserFacingError } from "@/lib/utils/error-message"
 import { validateReceiptFile } from "@/lib/payment-receipts"
 import type { PaymentReceipt } from "@/lib/types/billing"
 import { getServiceClient } from "./client"
@@ -26,7 +27,7 @@ export async function attachPaymentReceipt(
   const existing = await findReceipt(paymentId)
   if (existing) {
     if (existing.content_hash === hash) return existing
-    throw new Error("Khoản thanh toán này đã có biên lai.")
+    throw new UserFacingError("Khoản thanh toán này đã có biên lai.")
   }
   const client = getServiceClient()
   const payment = await client
@@ -67,7 +68,7 @@ export async function attachPaymentReceipt(
   }
   const cleanup = await storage.remove([path])
   if (cleanup.error)
-    throw new Error(
+    throw new UserFacingError(
       "Chưa lưu được biên lai; tệp tải lên chưa được dọn. Vui lòng thử lại."
     )
   throw result.error
@@ -76,7 +77,7 @@ export async function attachPaymentReceipt(
 export async function getPaymentReceiptUrl(paymentId: string): Promise<string> {
   //  Resolve the path under RLS on every open/retry, rather than trusting UI metadata.
   const receipt = await findReceipt(paymentId)
-  if (!receipt) throw new Error("Không tìm thấy biên lai thanh toán.")
+  if (!receipt) throw new UserFacingError("Không tìm thấy biên lai thanh toán.")
   const { data, error } = await getServiceClient()
     .storage.from(RECEIPT_BUCKET)
     .createSignedUrl(receipt.storage_path, 300)

@@ -1,3 +1,4 @@
+import { UserFacingError } from "@/lib/utils/error-message"
 import type {
   Todo,
   TodoDraft,
@@ -80,7 +81,7 @@ export function validateTodoUpdate(input: TodoUpdate): TodoUpdate {
   if (input.title !== undefined) {
     const title = input.title.trim()
     if (!title || Array.from(title).length > 200)
-      throw new Error("Tên công việc cần từ 1 đến 200 ký tự")
+      throw new UserFacingError("Tên công việc cần từ 1 đến 200 ký tự")
     result.title = title
   }
   if (input.scheduled_date !== undefined) {
@@ -92,7 +93,7 @@ export function validateTodoUpdate(input: TodoUpdate): TodoUpdate {
       Number.isNaN(parsed.getTime()) ||
       parsed.toISOString().slice(0, 10) !== date
     )
-      throw new Error("Vui lòng chọn ngày thực hiện hợp lệ")
+      throw new UserFacingError("Vui lòng chọn ngày thực hiện hợp lệ")
     result.scheduled_date = date
   }
   if (input.due_time !== undefined) {
@@ -100,17 +101,17 @@ export function validateTodoUpdate(input: TodoUpdate): TodoUpdate {
       input.due_time !== null &&
       !/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(input.due_time)
     )
-      throw new Error("Giờ đến hạn không hợp lệ")
+      throw new UserFacingError("Giờ đến hạn không hợp lệ")
     result.due_time = input.due_time
   }
   if (input.priority !== undefined) {
     if (!["low", "normal", "high"].includes(input.priority))
-      throw new Error("Mức ưu tiên không hợp lệ")
+      throw new UserFacingError("Mức ưu tiên không hợp lệ")
     result.priority = input.priority
   }
   if (input.completed !== undefined) {
     if (typeof input.completed !== "boolean")
-      throw new Error("Trạng thái không hợp lệ")
+      throw new UserFacingError("Trạng thái không hợp lệ")
     result.completed = input.completed
   }
   return result
@@ -124,6 +125,6 @@ export function validateTodoDraft(input: TodoDraft): TodoDraft {
     !result.priority ||
     result.due_time === undefined
   )
-    throw new Error("Vui lòng nhập đầy đủ thông tin công việc")
+    throw new UserFacingError("Vui lòng nhập đầy đủ thông tin công việc")
   return result as TodoDraft
 }

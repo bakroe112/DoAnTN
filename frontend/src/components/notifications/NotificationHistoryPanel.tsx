@@ -15,6 +15,7 @@ import {
   SheetFooter,
 } from "@/src/components/ui/sheet"
 import { NotificationHistoryList } from "./NotificationHistoryList"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 
 export function NotificationHistoryPanel({
   userId,
@@ -63,6 +64,9 @@ export function NotificationHistoryPanel({
             label="Đánh dấu thông báo đã đọc"
           />
         </div>
+        <FeedbackMessage className="px-5 pb-3">
+          {history.actionError}
+        </FeedbackMessage>
         <NotificationHistoryList
           {...history}
           onRetry={history.refresh}

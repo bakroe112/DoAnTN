@@ -4,6 +4,7 @@ import { useCallback, useState } from "react"
 import { useTodos } from "@/lib/hooks/use-todos"
 import { useTodoClock } from "@/lib/hooks/use-todo-clock"
 import { filterTodos, todoToday } from "@/lib/todos"
+import { errorMessage } from "@/lib/utils/error-message"
 import type {
   Todo,
   TodoCalendarPosition,
@@ -21,6 +22,7 @@ import { TodoList } from "./TodoList"
 import { TodoProgress } from "./TodoProgress"
 import { TodoToolbar } from "./TodoToolbar"
 import { TodoViewMode } from "./TodoViewMode"
+import { useErrorToast } from "@/src/components/notifications/error-toasts"
 
 export function TodoWorkspace({ userId }: { userId: string }) {
   const now = useTodoClock()
@@ -37,6 +39,7 @@ export function TodoWorkspace({ userId }: { userId: string }) {
     time?: string | null
   } | null>(null)
   const [deleting, setDeleting] = useState<Todo | null>(null)
+  const showErrorToast = useErrorToast()
   const todos = useTodos(
     userId,
     date,
@@ -77,8 +80,14 @@ export function TodoWorkspace({ userId }: { userId: string }) {
     todos.clearFeedback()
     setDeleting(todo)
   }
-  function toggle(todo: Todo) {
-    void todos.update(todo.id, { completed: !todo.completed })
+  function showToggleError(cause: unknown) {
+    showErrorToast(
+      "Không thể cập nhật trạng thái công việc",
+      errorMessage(cause, "Vui lòng thử lại.")
+    )
+  }
+  function toggle(todo: Todo, onError = showToggleError) {
+    void todos.update(todo.id, { completed: !todo.completed }, onError)
   }
 
   return (
@@ -113,9 +122,6 @@ export function TodoWorkspace({ userId }: { userId: string }) {
               <LoadError message={todos.refreshError} retry={todos.refresh} />
             )}
             <FeedbackMessage variant="success">{todos.message}</FeedbackMessage>
-            {!editor && !deleting && (
-              <FeedbackMessage>{todos.mutationError}</FeedbackMessage>
-            )}
             {mode === "list" && (
               <TodoList
                 rows={rows}
@@ -140,7 +146,6 @@ export function TodoWorkspace({ userId }: { userId: string }) {
           now={now}
           disabled={disabled}
           loading={todos.loading || todos.refreshing}
-          error={todos.mutationError}
           position={position}
           onPositionChange={onPositionChange}
           onRangeChange={onRangeChange}

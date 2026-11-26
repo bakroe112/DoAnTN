@@ -1,11 +1,9 @@
-import { CHAT_ERROR, type ChatEvent, type ChatRequest } from "./chat"
+import { CHAT_ERROR, chatErrorMessage, type ChatEvent, type ChatRequest } from "./chat"
+import { UserFacingError } from "./utils/error-message"
 
-export class ChatRequestError extends Error {
-  constructor(
-    message: string,
-    readonly status: number
-  ) {
-    super(message)
+export class ChatRequestError extends UserFacingError {
+  constructor(readonly status: number) {
+    super(chatErrorMessage(status))
   }
 }
 
@@ -21,18 +19,12 @@ export async function requestChat(
     signal,
     body: JSON.stringify(request),
   })
-  if (!response.ok) {
-    const result = await response.json().catch(() => null)
-    throw new ChatRequestError(
-      typeof result?.error === "string" ? result.error : CHAT_ERROR,
-      response.status
-    )
-  }
+  if (!response.ok) throw new ChatRequestError(response.status)
   if (
     !response.body ||
     !response.headers.get("content-type")?.startsWith("application/x-ndjson")
   ) {
-    throw new Error(CHAT_ERROR)
+    throw new UserFacingError(CHAT_ERROR)
   }
 
   const reader = response.body.getReader()
@@ -43,13 +35,13 @@ export async function requestChat(
     while (true) {
       const { done, value } = await reader.read()
       signal.throwIfAborted()
-      if (done) throw new Error(CHAT_ERROR)
+      if (done) throw new UserFacingError(CHAT_ERROR)
       buffer += decoder.decode(value, { stream: true })
       let newline = buffer.indexOf("\n")
       while (newline !== -1) {
         const event = JSON.parse(buffer.slice(0, newline)) as ChatEvent
         buffer = buffer.slice(newline + 1)
-        if (event.type === "error") throw new Error(event.error)
+        if (event.type === "error") throw new UserFacingError(CHAT_ERROR)
         if (event.type === "done")
           return { answer, historyToken: event.historyToken }
         answer += event.text

@@ -3,6 +3,7 @@ import { Input } from "@/src/components/ui/input"
 import { Textarea } from "@/src/components/ui/textarea"
 import { NativeSelect } from "@/src/components/ui/native-select"
 import { FormField } from "@/src/components/ui/form-field"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 
 export function initialElderlyForm(profile?: ElderlyProfile | null) {
   return {
@@ -34,25 +35,35 @@ const textareas = [
 export function ElderlyFormFields({
   data,
   onChange,
+  nameError,
 }: {
   data: FormData
   onChange: (data: FormData) => void
+  nameError?: string | null
 }) {
   return (
     <div className="space-y-4">
-      {fields.map(([key, label, type]) => (
-        <FormField key={key} className="space-y-2" label={label} htmlFor={key}>
-          <Input
-            id={key}
-            type={type}
-            value={data[key]}
-            required={key === "full_name"}
-            onChange={(event) =>
-              onChange({ ...data, [key]: event.target.value })
-            }
-          />
-        </FormField>
-      ))}
+      {fields.map(([key, label, type]) => {
+        const error = key === "full_name" ? nameError : null
+        return (
+          <div key={key} className="space-y-2">
+            <FormField className="space-y-2" label={label} htmlFor={key}>
+              <Input
+                id={key}
+                type={type}
+                value={data[key]}
+                required={key === "full_name"}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? `${key}-error` : undefined}
+                onChange={(event) =>
+                  onChange({ ...data, [key]: event.target.value })
+                }
+              />
+            </FormField>
+            <FeedbackMessage id={`${key}-error`}>{error}</FeedbackMessage>
+          </div>
+        )
+      })}
       <FormField className="space-y-2" label="Giới tính" htmlFor="gender">
         <NativeSelect
           id="gender"

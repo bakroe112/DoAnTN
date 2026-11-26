@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react"
 import { useVoicePipeline } from "@/hooks/use-voice-pipeline"
 import { CHAT_ERROR, CHAT_QUESTION_LIMIT } from "@/lib/chat"
 import { ChatRequestError, requestChat } from "@/lib/chat-client"
+import { errorMessage, UserFacingError } from "@/lib/utils/error-message"
 import { Card } from "@/src/components/ui/card"
 import { ChatComposer } from "./ChatComposer"
 import { ChatMessages, type DisplayTurn } from "./ChatMessages"
@@ -27,11 +28,12 @@ export function ChatWorkspace({
   useLayoutEffect(() => () => inFlight.current?.abort(), [])
 
   async function send(raw: string, voiceSignal?: AbortSignal) {
-    if (inFlight.current) throw new Error("Unity đang trả lời câu hỏi trước.")
+    if (inFlight.current)
+      throw new UserFacingError("Unity đang trả lời câu hỏi trước.")
     voiceSignal?.throwIfAborted()
     const question = raw.trim()
     if (!question || Array.from(question).length > CHAT_QUESTION_LIMIT) {
-      throw new Error("Vui lòng nhập câu hỏi từ 1 đến 2.000 ký tự.")
+      throw new UserFacingError("Vui lòng nhập câu hỏi từ 1 đến 2.000 ký tự.")
     }
 
     const controller = new AbortController()
@@ -63,17 +65,17 @@ export function ChatWorkspace({
       })
       return result.answer
     } catch (cause) {
-      if (!signal.aborted) {
-        if (
-          cause instanceof ChatRequestError &&
-          [401, 403, 409].includes(cause.status)
-        ) {
-          onConversationChange({ turns: [] })
-          if (cause.status !== 409) onAccessChanged()
-        }
-        setError(cause instanceof ChatRequestError ? cause.message : CHAT_ERROR)
+      if (signal.aborted) throw cause
+      const message = errorMessage(cause, CHAT_ERROR)
+      if (
+        cause instanceof ChatRequestError &&
+        [401, 403, 409].includes(cause.status)
+      ) {
+        onConversationChange({ turns: [] })
+        if (cause.status !== 409) onAccessChanged()
       }
-      throw cause
+      if (!voiceSignal) setError(message)
+      throw new UserFacingError(message)
     } finally {
       inFlight.current = null
       if (!controller.signal.aborted) setPending(null)
@@ -82,7 +84,7 @@ export function ChatWorkspace({
 
   const voice = useVoicePipeline({
     onTranscriptReady: send,
-    onError: ({ message }) => setError(message),
+    onError: setError,
   })
 
   function sendTyped() {

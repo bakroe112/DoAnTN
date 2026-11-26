@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { createClient } from "@/lib/supabase/browser"
 import { authLink, safeRedirect } from "@/lib/auth/redirect"
-import { errorMessage } from "@/lib/utils/error-message"
+import { authFeedback, type AuthFeedback } from "@/lib/auth/errors"
 import { AuthLayout } from "@/src/components/auth/AuthLayout"
 import { PasswordField } from "@/src/components/auth/PasswordField"
 import { Button } from "@/src/components/ui/button"
@@ -19,7 +19,7 @@ export default function SignInContainerPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<AuthFeedback | null>(null)
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -35,11 +35,21 @@ export default function SignInContainerPage() {
       router.replace(redirect)
       router.refresh()
     } catch (reason) {
-      setError(errorMessage(reason, "Không thể đăng nhập"))
+      setError(authFeedback(reason, "signin"))
     } finally {
       setLoading(false)
     }
   }
+
+  const emailError = error?.field === "email" ? error.message : undefined
+  const passwordError = error?.field === "password" ? error.message : undefined
+  const formError = error
+    ? error.field
+      ? null
+      : error.message
+    : params.has("error")
+      ? "Không thể xác nhận tài khoản. Vui lòng thử đăng nhập lại hoặc mở liên kết xác nhận mới nhất."
+      : null
 
   return (
     <AuthLayout
@@ -49,28 +59,31 @@ export default function SignInContainerPage() {
       link="Đăng ký ngay"
     >
       <form onSubmit={submit} className="space-y-5">
-        <FormField className="space-y-2" label="Email" htmlFor="email">
-          <Input
-            id="email"
-            type="email"
-            required
-            autoComplete="email"
-            disabled={loading}
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </FormField>
+        <div className="space-y-2">
+          <FormField className="space-y-2" label="Email" htmlFor="email">
+            <Input
+              id="email"
+              type="email"
+              required
+              autoComplete="email"
+              disabled={loading}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              aria-invalid={emailError ? true : undefined}
+              aria-describedby={emailError ? "signin-email-error" : undefined}
+            />
+          </FormField>
+          <FeedbackMessage id="signin-email-error">
+            {emailError}
+          </FeedbackMessage>
+        </div>
         <PasswordField
           value={password}
           onChange={setPassword}
           disabled={loading}
+          error={passwordError}
         />
-        {(error || params.has("error")) && (
-          <FeedbackMessage>
-            {error ??
-              "Không thể xác nhận tài khoản. Vui lòng thử đăng nhập lại hoặc mở liên kết xác nhận mới nhất."}
-          </FeedbackMessage>
-        )}
+        <FeedbackMessage>{formError}</FeedbackMessage>
         <Button className="w-full" type="submit" disabled={loading}>
           {loading ? "Đang đăng nhập..." : "Đăng nhập"}
         </Button>

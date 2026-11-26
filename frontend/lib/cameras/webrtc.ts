@@ -1,4 +1,6 @@
 import { cameraRequest } from "@/lib/services/cameras"
+import { UserFacingError } from "@/lib/utils/error-message"
+import { readCameraError } from "./errors"
 
 export function watchVideoFrames(
   video: HTMLVideoElement, signal: AbortSignal,
@@ -50,7 +52,7 @@ export function waitForIce(peer: RTCPeerConnection, signal: AbortSignal) {
     }
     const check = () => { if (peer.iceGatheringState === "complete") finish() }
     const abort = () => finish(new DOMException("Aborted", "AbortError"))
-    const timer = setTimeout(() => finish(new Error("Không thể thiết lập kết nối mạng camera")), 10000)
+    const timer = setTimeout(() => finish(new UserFacingError("Không thể thiết lập kết nối mạng camera.")), 10000)
     peer.addEventListener("icegatheringstatechange", check)
     signal.addEventListener("abort", abort, { once: true })
     if (signal.aborted) abort()
@@ -62,7 +64,8 @@ export async function openCameraStream(
   id: string, video: HTMLVideoElement, signal: AbortSignal,
   onConnected: () => void, onFailure: (message?: string) => void
 ) {
-  if (typeof RTCPeerConnection === "undefined") throw new Error("Trình duyệt chưa hỗ trợ WebRTC")
+  if (typeof RTCPeerConnection === "undefined")
+    throw new UserFacingError("Trình duyệt này chưa hỗ trợ phát trực tiếp camera.")
   const endpoint = `/api/cameras/${encodeURIComponent(id)}/webrtc`
   const config = await cameraRequest<RTCConfiguration>(endpoint, { signal })
   signal.throwIfAborted()
@@ -97,8 +100,7 @@ export async function openCameraStream(
     const response = await fetch(endpoint, { method: "POST", signal, cache: "no-store",
       headers: { "Content-Type": "application/sdp" }, body: peer.localDescription!.sdp })
     if (!response.ok) {
-      const data = await response.json().catch(() => ({}))
-      throw new Error(data.error || "Không thể phát camera")
+      throw new UserFacingError(await readCameraError(response, "error", "Không thể phát camera."))
     }
     const sdp = await response.text()
     signal.throwIfAborted()

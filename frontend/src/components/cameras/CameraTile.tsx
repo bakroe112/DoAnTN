@@ -8,11 +8,13 @@ import { useCameraDetections } from "@/lib/hooks/use-camera-detections"
 import type { Camera } from "@/lib/types/camera"
 import { cn } from "@/lib/utils"
 import { CameraDetectionOverlay } from "./CameraDetectionOverlay"
+import { useErrorToast } from "@/src/components/notifications/error-toasts"
 
 export function CameraTile({ camera, paused, className }: { camera: Camera; paused: boolean; className?: string }) {
   const container = useRef<HTMLElement>(null)
   const [time, setTime] = useState("")
-  const { video, live: streamLive, message: streamMessage, retry } = useCameraStream(camera.id, camera.updated_at, !paused)
+  const showErrorToast = useErrorToast()
+  const { video, live: streamLive, failed: streamFailed, message: streamMessage, retry } = useCameraStream(camera.id, camera.updated_at, !paused)
   const detections = useCameraDetections(camera.id, camera.updated_at, !paused && streamLive)
   useEffect(() => {
     const tick = () => setTime(new Date().toLocaleString("vi-VN", { hour12: false }))
@@ -22,12 +24,20 @@ export function CameraTile({ camera, paused, className }: { camera: Camera; paus
   }, [])
   const live = !paused && streamLive && camera.status === "online"
   const message = paused ? "Tạm ngừng phát. Đang xác minh quyền truy cập..."
-    : camera.status === "offline" ? "Mất tín hiệu camera. Đang kết nối lại..." : streamMessage
+    : !streamFailed && camera.status === "offline" ? "Mất tín hiệu camera. Đang kết nối lại..." : streamMessage
   async function fullscreen() {
+    const fullscreenVideo = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null
     try {
-      if (container.current?.requestFullscreen) await container.current.requestFullscreen()
-      else (video.current as HTMLVideoElement & { webkitEnterFullscreen?: () => void })?.webkitEnterFullscreen?.()
-    } catch { return }
+      if (container.current?.requestFullscreen) {
+        await container.current.requestFullscreen()
+      } else if (fullscreenVideo?.webkitEnterFullscreen) {
+        fullscreenVideo.webkitEnterFullscreen()
+      } else {
+        showErrorToast("Không thể phóng lớn camera", "Trình duyệt này chưa hỗ trợ chế độ toàn màn hình.")
+      }
+    } catch {
+      showErrorToast("Không thể phóng lớn camera", "Vui lòng thử lại.")
+    }
   }
   return (
     <article ref={container} data-camera-id={camera.id} aria-label={camera.name}
@@ -37,7 +47,7 @@ export function CameraTile({ camera, paused, className }: { camera: Camera; paus
       {live && detections.fresh && detections.data && <CameraDetectionOverlay data={detections.data} />}
       {!live && <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-muted-foreground">
         <HugeiconsIcon icon={CctvCameraIcon} className="size-8 opacity-40" />
-        <p role="status" className="max-w-xs text-xs sm:text-sm">{message}</p>
+        <p role="status" className={cn("max-w-xs text-xs sm:text-sm", !paused && streamFailed && "text-destructive")}>{message}</p>
         {!paused && <button type="button" onClick={retry} className="text-xs underline underline-offset-4">Kết nối lại</button>}
       </div>}
       <span className={cn("absolute left-3 top-3 rounded-full px-2 py-1 text-[10px] font-medium",

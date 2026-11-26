@@ -5,6 +5,7 @@ import { IconButton } from "@/src/components/ui/icon-button"
 import { useState } from "react"
 import { Input } from "@/src/components/ui/input"
 import { Label } from "@/src/components/ui/label"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 
 export function PasswordField({
   id = "password",
@@ -13,6 +14,7 @@ export function PasswordField({
   onChange,
   disabled,
   newPassword,
+  error,
 }: {
   id?: string
   label?: string
@@ -20,6 +22,7 @@ export function PasswordField({
   onChange: (value: string) => void
   disabled: boolean
   newPassword?: boolean
+  error?: string
 }) {
   const [visible, setVisible] = useState(false)
   return (
@@ -35,6 +38,8 @@ export function PasswordField({
           disabled={disabled}
           autoComplete={newPassword ? "new-password" : "current-password"}
           className="pr-10"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
         />
         <IconButton
           type="button"
@@ -46,6 +51,7 @@ export function PasswordField({
           label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
         />
       </div>
+      <FeedbackMessage id={`${id}-error`}>{error}</FeedbackMessage>
     </div>
   )
 }

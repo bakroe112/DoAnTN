@@ -1,3 +1,4 @@
+import { UserFacingError } from "@/lib/utils/error-message"
 import {
   billingUnits,
   type BillingUnit,
@@ -51,11 +52,11 @@ export function validatePaymentDraft(
       draft.caregiver_id
     )
   )
-    throw new Error("Vui lòng chọn caregiver trong nhóm.")
+    throw new UserFacingError("Vui lòng chọn caregiver trong nhóm.")
   if (!isBillingDate(draft.paid_on) || draft.paid_on > today)
-    throw new Error("Ngày thanh toán phải hợp lệ và không nằm trong tương lai.")
+    throw new UserFacingError("Ngày thanh toán phải hợp lệ và không nằm trong tương lai.")
   if (!Object.hasOwn(billingUnits, draft.billing_unit))
-    throw new Error("Loại công không hợp lệ.")
+    throw new UserFacingError("Loại công không hợp lệ.")
   const monthly = draft.billing_unit === "month"
   const period = monthly
     ? payrollPeriod(draft.payroll_month)
@@ -68,7 +69,7 @@ export function validatePaymentDraft(
     !isBillingDate(period.period_end) ||
     period.period_end < period.period_start
   )
-    throw new Error(
+    throw new UserFacingError(
       "Kỳ chăm sóc cần có ngày bắt đầu và kết thúc hợp lệ, đúng thứ tự."
     )
   const quantity = monthly ? 1 : Number(draft.quantity)
@@ -78,25 +79,25 @@ export function validatePaymentDraft(
       quantity <= 0 ||
       quantity > 10000)
   )
-    throw new Error(
+    throw new UserFacingError(
       "Số lượng phải lớn hơn 0, tối đa 10.000 và có tối đa 2 chữ số thập phân."
     )
   if (draft.billing_unit === "day" && !Number.isInteger(quantity * 2))
-    throw new Error("Ngày công phải theo bước 0,5 ngày.")
+    throw new UserFacingError("Ngày công phải theo bước 0,5 ngày.")
   if (
     !/^\d+$/.test(draft.unit_rate) ||
     Number(draft.unit_rate) <= 0 ||
     Number(draft.unit_rate) > 1e9
   )
-    throw new Error(
+    throw new UserFacingError(
       "Đơn giá / tiền thỏa thuận phải là số nguyên từ 1 đến 1.000.000.000 VND."
     )
   if (!/^\d+$/.test(draft.extra) || Number(draft.extra) > 1e12)
-    throw new Error(
+    throw new UserFacingError(
       "Khoản thêm phải là số nguyên từ 0 đến 1.000.000.000.000 VND."
     )
   if (draft.notes.trim().length > 1000)
-    throw new Error("Ghi chú tối đa 1.000 ký tự.")
+    throw new UserFacingError("Ghi chú tối đa 1.000 ký tự.")
   return {
     caregiver_id: draft.caregiver_id,
     paid_on: draft.paid_on,

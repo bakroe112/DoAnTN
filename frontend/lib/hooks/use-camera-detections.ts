@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { getCameraDetections } from "@/lib/services/cameras"
+import { errorMessage } from "@/lib/utils/error-message"
 import type { CameraDetections } from "@/lib/types/camera"
 
 export function useCameraDetections(id: string, revision: string, active: boolean) {
@@ -31,7 +32,7 @@ export function useCameraDetections(id: string, revision: string, active: boolea
       } catch (cause) {
         delay = 3000
         if (!controller.signal.aborted) setSnapshot({ key, data: null, receivedAt: Date.now(),
-          error: cause instanceof Error ? cause.message : "Không thể tải dữ liệu nhận diện" })
+          error: errorMessage(cause, "Không thể tải dữ liệu nhận diện.") })
       } finally {
         pending = false
         if (!controller.signal.aborted) timer = setTimeout(() => void poll(), delay)

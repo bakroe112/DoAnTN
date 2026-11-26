@@ -1,3 +1,4 @@
+import { UserFacingError } from "@/lib/utils/error-message"
 import { validateTransferQr } from "@/lib/billing-transfers"
 import type {
   GroupTransferSettings,
@@ -104,13 +105,13 @@ export async function saveGroupTransferSettings({
     } else {
       if (newPath) await storage.remove([newPath])
       if (error.code === "40001")
-        throw new Error(
+        throw new UserFacingError(
           "Cài đặt đã thay đổi. Hãy hủy bản chỉnh sửa và tải lại trước khi lưu."
         )
       throw error
     }
   }
-  if (!saved) throw new Error("Không nhận được cài đặt vừa lưu.")
+  if (!saved) throw new UserFacingError("Không nhận được cài đặt vừa lưu.")
   if (oldPath && oldPath !== saved.qr_path) await storage.remove([oldPath])
   return saved
 }

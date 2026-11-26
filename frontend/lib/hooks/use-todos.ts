@@ -50,7 +50,14 @@ export function useTodos(
   }, [refresh])
 
   const mutate = useCallback(
-    async (action: () => Promise<unknown>, success: string) => {
+    async (
+      action: () => Promise<unknown>,
+      success: string,
+      onError: (cause: unknown) => void = (cause) =>
+        setError(
+          errorMessage(cause, "Không thể lưu công việc. Vui lòng thử lại.")
+        )
+    ) => {
       if (locked.current) return false
       locked.current = true
       setBusy(true)
@@ -62,9 +69,7 @@ export function useTodos(
         setMessage(success)
         return true
       } catch (cause) {
-        setError(
-          errorMessage(cause, "Không thể lưu công việc. Vui lòng thử lại")
-        )
+        onError(cause)
         return false
       } finally {
         locked.current = false
@@ -85,8 +90,16 @@ export function useTodos(
     },
     create: (draft: TodoDraft) =>
       mutate(() => createTodo(userId, draft), "Đã thêm công việc"),
-    update: (id: string, patch: TodoUpdate) =>
-      mutate(() => updateTodo(userId, id, patch), "Đã cập nhật công việc"),
+    update: (
+      id: string,
+      patch: TodoUpdate,
+      onError?: (cause: unknown) => void
+    ) =>
+      mutate(
+        () => updateTodo(userId, id, patch),
+        "Đã cập nhật công việc",
+        onError
+      ),
     remove: (id: string) =>
       mutate(() => deleteTodo(userId, id), "Đã xóa công việc"),
   }

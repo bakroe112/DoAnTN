@@ -13,6 +13,9 @@ import {
   PersistentDialog,
 } from "@/src/components/ui/dialog"
 import { LoadError, PageLoading } from "@/src/components/ui/resource-state"
+import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { useErrorToast } from "@/src/components/notifications/error-toasts"
+import { errorMessage } from "@/lib/utils/error-message"
 import { CameraForm } from "./CameraForm"
 import { CameraGrid } from "./CameraGrid"
 import { CameraManagement } from "./CameraManagement"
@@ -32,8 +35,9 @@ export function CameraWorkspace({
   const [deleting, setDeleting] = useState<Camera | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const showErrorToast = useErrorToast()
   const lock = useRef(false)
-  async function mutate(operation: () => Promise<unknown>) {
+  async function mutate(operation: () => Promise<unknown>, onError: (cause: unknown) => void) {
     if (lock.current) return
     lock.current = true
     setBusy(true)
@@ -44,7 +48,7 @@ export function CameraWorkspace({
       cameras.refresh()
       events.refresh()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Không thể cập nhật camera")
+      onError(cause)
     } finally {
       lock.current = false
       setBusy(false)
@@ -66,14 +70,19 @@ export function CameraWorkspace({
           </div>
           {cameras.refreshError && <LoadError message={cameras.refreshError} retry={cameras.refresh} />}
           {cameras.data?.warning && <p role="status" className="text-sm text-muted-foreground">{cameras.data.warning}</p>}
-          {error && !deleting && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <div className="overflow-hidden rounded-xl border bg-card">
             <CameraGrid cameras={list} paused={Boolean(cameras.refreshError)} />
             <DetectTerminal events={events.data?.events ?? []} loading={events.loading}
-              error={events.error ?? events.refreshError} />
+              error={events.error ?? events.refreshError} retry={events.refresh} />
           </div>
           {isOwner && <CameraManagement cameras={list} busy={busy} onEdit={setEditor}
-            onToggle={(camera) => void mutate(() => updateCamera(camera.id, { enabled: !camera.enabled }))}
+            onToggle={(camera) => void mutate(
+              () => updateCamera(camera.id, { enabled: !camera.enabled }),
+              (cause) => showErrorToast(
+                camera.enabled ? "Không thể tắt camera" : "Không thể bật camera",
+                errorMessage(cause, "Vui lòng thử lại.")
+              )
+            )}
             onDelete={(camera) => { setError(null); setDeleting(camera) }} />}
         </>
       )}
@@ -105,11 +114,14 @@ export function CameraWorkspace({
         <DialogContent>
           <DialogTitle>Xóa camera?</DialogTitle>
           <DialogDescription>Camera {deleting?.name} sẽ được ngắt kết nối. Lịch sử phát hiện được giữ lại.</DialogDescription>
-          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <FeedbackMessage>{error}</FeedbackMessage>
           <div className="flex justify-end gap-2">
             <Button variant="outline" disabled={busy} onClick={() => setDeleting(null)}>Hủy</Button>
             <Button variant="destructive" disabled={busy} onClick={() => {
-              if (deleting) void mutate(() => deleteCamera(deleting.id))
+              if (deleting) void mutate(
+                () => deleteCamera(deleting.id),
+                (cause) => setError(errorMessage(cause, "Không thể xóa camera. Vui lòng thử lại."))
+              )
             }}>{busy ? "Đang xóa..." : "Xóa camera"}</Button>
           </div>
         </DialogContent>

@@ -1,5 +1,6 @@
 //  Care Group Invitations - quan ly loi moi
 
+import { UserFacingError } from "@/lib/utils/error-message"
 import type {
   CareGroupInvitation,
   InvitationDetails,
@@ -22,7 +23,7 @@ export async function createInvitation(
   })
 
   if (error) throw error
-  if (!token) throw new Error("Không thể tạo đường dẫn lời mời")
+  if (!token) throw new UserFacingError("Không thể tạo đường dẫn lời mời")
   return token
 }
 
@@ -82,7 +83,7 @@ export async function revokeInvitation(invitationId: string): Promise<boolean> {
 
   if (error) throw error
   if (!data)
-    throw new Error(
+    throw new UserFacingError(
       "Lời mời không còn khả dụng hoặc bạn không có quyền thu hồi"
     )
   return true

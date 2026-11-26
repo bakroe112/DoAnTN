@@ -3,6 +3,7 @@
 import { useRef, useState } from "react"
 import type { Camera, CameraSourceInput } from "@/lib/types/camera"
 import { addCamera, testCamera, updateCamera } from "@/lib/services/cameras"
+import { errorMessage } from "@/lib/utils/error-message"
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
 import { CameraSourceFields } from "./CameraSourceFields"
@@ -38,7 +39,12 @@ export function CameraForm({ groupId, camera, disabled, onSaved }: {
         onSaved()
       }
     } catch (error) {
-      setMessage({ error: true, text: error instanceof Error ? error.message : "Không thể lưu camera" })
+      setMessage({
+        error: true,
+        text: errorMessage(error, kind === "test"
+          ? "Không thể kiểm tra kết nối camera. Vui lòng thử lại."
+          : "Không thể lưu camera. Vui lòng thử lại."),
+      })
     } finally {
       lock.current = false
       setPending(null)

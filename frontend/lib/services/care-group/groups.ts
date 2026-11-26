@@ -1,5 +1,6 @@
 //  Care Group CRUD - quan ly nhom cham soc
 
+import { UserFacingError } from "@/lib/utils/error-message"
 import type { CareGroup } from "@/lib/types/care-group"
 import { getServiceClient } from "../client"
 
@@ -12,7 +13,7 @@ export async function createCareGroup(name: string): Promise<CareGroup> {
   })
 
   if (error) throw error
-  if (!groupId) throw new Error("Khong the tao care group")
+  if (!groupId) throw new UserFacingError("Kh?ng th? t?o nh?m ch?m s?c.")
 
   //  Fetch group vua tao
   const { data: group, error: fetchError } = await supabase
@@ -85,7 +86,7 @@ export async function deleteCareGroup(id: string): Promise<boolean> {
 
   if (error) throw error
   if (count !== 1) {
-    throw new Error("Nhóm không còn tồn tại hoặc bạn không có quyền xóa nhóm")
+    throw new UserFacingError("Nhóm không còn tồn tại hoặc bạn không có quyền xóa nhóm")
   }
   return true
 }

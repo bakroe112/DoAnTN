@@ -1,3 +1,4 @@
+import { UserFacingError } from "@/lib/utils/error-message"
 import { createClient } from "@/lib/supabase/browser"
 import { lockPush, pushEnabled, pushOwner, pushSupported } from "./push-state"
 
@@ -21,16 +22,16 @@ async function applicationKey() {
     }
   )
   if (!response.ok)
-    throw new Error("Không thể tải cấu hình thông báo. Vui lòng thử lại.")
+    throw new UserFacingError("Không thể tải cấu hình thông báo. Vui lòng thử lại.")
   const { publicKey: value } = await response.json()
   if (typeof value !== "string")
-    throw new Error("Thiếu cấu hình khóa thông báo.")
+    throw new UserFacingError("Thiếu cấu hình khóa thông báo.")
   const padded =
     value.replace(/-/g, "+").replace(/_/g, "/") +
     "=".repeat((4 - (value.length % 4)) % 4)
   const bytes = Uint8Array.from(atob(padded), (char) => char.charCodeAt(0))
   if (bytes.length !== 65 || bytes[0] !== 4)
-    throw new Error("Khóa thông báo không hợp lệ.")
+    throw new UserFacingError("Khóa thông báo không hợp lệ.")
   return bytes
 }
 
@@ -44,7 +45,7 @@ async function removeSubscription(
   if (subscription) {
     const endpoint = subscription.endpoint
     if (!(await subscription.unsubscribe()))
-      throw new Error("Không thể hủy đăng ký thông báo. Vui lòng thử lại.")
+      throw new UserFacingError("Không thể hủy đăng ký thông báo. Vui lòng thử lại.")
     const { error } = await createClient()
       .from("push_subscriptions")
       .delete()
@@ -76,7 +77,7 @@ async function saveSubscription(
   const supabase = createClient()
   const serialized = subscription.toJSON()
   if (!serialized.keys?.p256dh || !serialized.keys.auth)
-    throw new Error("Thiết bị không tạo được khóa thông báo.")
+    throw new UserFacingError("Thiết bị không tạo được khóa thông báo.")
   const { data, error: lookupError } = await supabase
     .from("push_subscriptions")
     .select("id")
@@ -102,10 +103,10 @@ async function saveSubscription(
 
 export async function enablePush(userId: string) {
   if (!pushSupported() || Notification.permission !== "granted")
-    throw new Error("Chưa được cấp quyền thông báo.")
+    throw new UserFacingError("Chưa được cấp quyền thông báo.")
   await lockPush(async () => {
     const registration = await registerPushWorker()
-    if (!registration) throw new Error("Trình duyệt không hỗ trợ thông báo.")
+    if (!registration) throw new UserFacingError("Trình duyệt không hỗ trợ thông báo.")
     const owner = await pushOwner()
     if (owner !== userId)
       await removeSubscription(registration, owner ?? userId)
@@ -131,7 +132,7 @@ export async function enablePush(userId: string) {
       //  Auth may have changed while waiting for the browser or network.
       const { data } = await createClient().auth.getUser()
       if (data.user?.id !== userId)
-        throw new Error("Tài khoản đã thay đổi. Vui lòng thử lại.")
+        throw new UserFacingError("Tài khoản đã thay đổi. Vui lòng thử lại.")
       await pushOwner(userId)
       localStorage.setItem(`eldercare:push:${userId}`, "on")
     } catch (error) {

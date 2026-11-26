@@ -1,3 +1,4 @@
+import { UserFacingError } from "@/lib/utils/error-message"
 import type { CaregiverProfileDraft, CertificateDraft } from "./types/caregiver"
 
 export const DOCUMENT_TYPES = {
@@ -17,7 +18,7 @@ export function validateCaregiverProfile(
     draft.years_experience < 0 ||
     draft.years_experience > 32767
   )
-    throw new Error("Số năm kinh nghiệm phải là số nguyên từ 0 đến 32767")
+    throw new UserFacingError("Số năm kinh nghiệm phải là số nguyên từ 0 đến 32767")
   return {
     introduction: draft.introduction.trim(),
     years_experience: draft.years_experience,
@@ -37,14 +38,14 @@ function validDate(value: string) {
 }
 
 export function validateCertificate(draft: CertificateDraft): CertificateDraft {
-  if (!draft.name.trim()) throw new Error("Vui lòng nhập tên chứng chỉ")
+  if (!draft.name.trim()) throw new UserFacingError("Vui lòng nhập tên chứng chỉ")
   if (
     (draft.issued_on && !validDate(draft.issued_on)) ||
     (draft.expires_on && !validDate(draft.expires_on))
   )
-    throw new Error("Ngày chứng chỉ không hợp lệ")
+    throw new UserFacingError("Ngày chứng chỉ không hợp lệ")
   if (draft.issued_on && draft.expires_on && draft.expires_on < draft.issued_on)
-    throw new Error("Ngày hết hạn phải từ ngày cấp trở đi")
+    throw new UserFacingError("Ngày hết hạn phải từ ngày cấp trở đi")
   return {
     name: draft.name.trim(),
     issuer: draft.issuer.trim(),
@@ -55,8 +56,8 @@ export function validateCertificate(draft: CertificateDraft): CertificateDraft {
 
 export function validateDocument(file: Pick<File, "size" | "type">) {
   if (!Object.hasOwn(DOCUMENT_TYPES, file.type))
-    throw new Error("Chỉ nhận tệp PDF, JPG, PNG hoặc WEBP")
+    throw new UserFacingError("Chỉ nhận tệp PDF, JPG, PNG hoặc WEBP")
   if (file.size <= 0 || file.size > DOCUMENT_MAX_BYTES)
-    throw new Error("Tệp phải có dung lượng lớn hơn 0 và không quá 10 MB")
+    throw new UserFacingError("Tệp phải có dung lượng lớn hơn 0 và không quá 10 MB")
   return DOCUMENT_TYPES[file.type as keyof typeof DOCUMENT_TYPES]
 }

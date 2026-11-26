@@ -3,6 +3,7 @@ import {
   CHAT_ERROR,
   CHAT_QUESTION_LIMIT,
   CHAT_TOKEN_LIMIT,
+  chatErrorMessage,
   type ChatEvent,
   type ChatRequest,
 } from "@/lib/chat"
@@ -17,10 +18,9 @@ import type { streamChatAnswer } from "./chatting"
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 const REQUEST_LIMIT = CHAT_TOKEN_LIMIT + CHAT_QUESTION_LIMIT * 6 + 512
 const NO_CACHE = { "Cache-Control": "no-store, no-transform" }
-const ACCESS_DENIED = "Bạn không có quyền truy cập nhóm chăm sóc này."
 
-function errorResponse(status: number, error: string) {
-  return Response.json({ error }, { status, headers: NO_CACHE })
+function errorResponse(status: number) {
+  return Response.json({ error: chatErrorMessage(status) }, { status, headers: NO_CACHE })
 }
 
 async function readRequest(request: Request): Promise<ChatRequest | null> {
@@ -135,7 +135,7 @@ export async function handleChatRequest(
   dependencies: ChatDependencies
 ) {
   const body = await readRequest(request)
-  if (!body) return errorResponse(400, "Yêu cầu chatbot không hợp lệ.")
+  if (!body) return errorResponse(400)
   const { groupId, question, historyToken } = body
   try {
     const client = await dependencies.createClient()
@@ -144,24 +144,20 @@ export async function handleChatRequest(
       error,
     } = await client.auth.getUser()
     if (error || !user)
-      return errorResponse(401, "Vui lòng đăng nhập để dùng chatbot.")
+      return errorResponse(401)
     const { signal } = request
     const group = await getChatGroupAccess(client, user.id, groupId, signal)
-    if (!group) return errorResponse(403, ACCESS_DENIED)
+    if (!group) return errorResponse(403)
 
     const secret = dependencies.getHistorySecret()
     if (!secret || Buffer.byteLength(secret) < 32)
-      return errorResponse(503, CHAT_ERROR)
+      return errorResponse(503)
     const scope = { userId: user.id, groupId }
     const history =
       historyToken === undefined
         ? []
         : readChatHistory(secret, scope, historyToken)
-    if (!history)
-      return errorResponse(
-        409,
-        "Lịch sử hỏi đáp không còn hợp lệ. Vui lòng gửi lại câu hỏi."
-      )
+    if (!history) return errorResponse(409)
 
     const context = await loadChatGroupContext(
       client,
@@ -171,7 +167,7 @@ export async function handleChatRequest(
       signal
     )
     if (!(await getChatGroupAccess(client, user.id, groupId, signal)))
-      return errorResponse(403, ACCESS_DENIED)
+      return errorResponse(403)
     signal.throwIfAborted()
     return streamReply(
       (signal) => dependencies.streamAnswer(question, history, context, signal),
@@ -180,6 +176,6 @@ export async function handleChatRequest(
       signal
     )
   } catch {
-    return errorResponse(503, CHAT_ERROR)
+    return errorResponse(503)
   }
 }

@@ -1,5 +1,6 @@
 //  Elderly Profiles CRUD
 
+import { UserFacingError } from "@/lib/utils/error-message"
 import type {
   ElderlyProfile,
   CreateElderlyPayload,
@@ -100,6 +101,6 @@ export async function deleteElderly(id: string): Promise<boolean> {
 
   if (error) throw error
   if (!data)
-    throw new Error("Hồ sơ không còn khả dụng hoặc bạn không có quyền xóa")
+    throw new UserFacingError("Hồ sơ không còn khả dụng hoặc bạn không có quyền xóa")
   return true
 }

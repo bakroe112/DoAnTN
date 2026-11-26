@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
+import { SESSION_EXPIRED_MESSAGE } from "@/lib/utils/error-message"
 
 //  Routes khong can auth
 const PUBLIC_PATHS = ["/auth/signin", "/auth/signup", "/auth/callback"]
@@ -53,11 +54,13 @@ export async function middleware(request: NextRequest) {
     redirectUrl.pathname = "/auth/signin"
     redirectUrl.search = ""
     redirectUrl.searchParams.set("redirect", pathname + request.nextUrl.search)
-    const redirectResponse = NextResponse.redirect(redirectUrl)
+    const unauthorized = pathname.startsWith("/api/")
+      ? NextResponse.json({ error: SESSION_EXPIRED_MESSAGE }, { status: 401 })
+      : NextResponse.redirect(redirectUrl)
     response.cookies
       .getAll()
-      .forEach((cookie) => redirectResponse.cookies.set(cookie))
-    return redirectResponse
+      .forEach((cookie) => unauthorized.cookies.set(cookie))
+    return unauthorized
   }
 
   return response

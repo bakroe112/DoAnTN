@@ -9,12 +9,13 @@ import { Button } from "@/src/components/ui/button"
 
 interface NotificationToastProps {
   title: string
-  subtitle: string
+  subtitle?: string
   description: string
-  href: string
-  actionLabel: string
+  href?: string
+  actionLabel?: string
   dismissLabel: string
   severity?: "default" | "warning" | "danger"
+  icon?: typeof Notification01Icon
   onDismiss?: () => void
 }
 
@@ -26,6 +27,7 @@ export function NotificationToast({
   actionLabel,
   dismissLabel,
   severity = "default",
+  icon = Notification01Icon,
   onDismiss,
 }: NotificationToastProps) {
   const [dismissed, setDismissed] = useState(false)
@@ -52,7 +54,7 @@ export function NotificationToast({
         )}
       >
         <HugeiconsIcon
-          icon={Notification01Icon}
+          icon={icon}
           className="size-5"
           strokeWidth={1.8}
           aria-hidden="true"
@@ -60,7 +62,7 @@ export function NotificationToast({
       </span>
       <div className="min-w-0 flex-1 space-y-1">
         <p className="font-semibold">{title}</p>
-        <p className="font-medium break-words">{subtitle}</p>
+        {subtitle && <p className="font-medium break-words">{subtitle}</p>}
         <p className="break-words text-muted-foreground">{description}</p>
       </div>
       <div className="flex shrink-0 flex-col items-end justify-between gap-1 self-stretch">
@@ -81,12 +83,14 @@ export function NotificationToast({
             aria-hidden="true"
           />
         </Button>
-        <Link
-          href={href}
-          className="inline-flex min-h-9 items-center rounded-full px-2 font-medium whitespace-nowrap text-primary underline-offset-4 transition-colors hover:bg-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          {actionLabel}
-        </Link>
+        {href && actionLabel && (
+          <Link
+            href={href}
+            className="inline-flex min-h-9 items-center rounded-full px-2 font-medium whitespace-nowrap text-primary underline-offset-4 transition-colors hover:bg-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {actionLabel}
+          </Link>
+        )}
       </div>
     </div>
   )

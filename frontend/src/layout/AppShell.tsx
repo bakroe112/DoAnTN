@@ -7,6 +7,7 @@ import AppSidebar from "@/src/layout/Sidebar"
 import { SidebarInset, SidebarProvider } from "@/src/components/ui/sidebar"
 import { AppNotifications } from "@/src/components/notifications/AppNotifications"
 import { NotificationHistory } from "@/src/components/notifications/NotificationHistory"
+import { ErrorToastProvider } from "@/src/components/notifications/error-toasts"
 
 //  Routes that should render without the sidebar/header shell.
 const AUTH_PATH_PREFIX = "/auth"
@@ -22,14 +23,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider>
-      <NotificationHistory />
-      <AppSidebar />
-      <SidebarInset>
-        <Header />
-        <AppNotifications />
-        {children}
-        <Footer />
-      </SidebarInset>
+      <ErrorToastProvider>
+        <NotificationHistory />
+        <AppSidebar />
+        <SidebarInset>
+          <Header />
+          <AppNotifications />
+          {children}
+          <Footer />
+        </SidebarInset>
+      </ErrorToastProvider>
     </SidebarProvider>
   )
 }

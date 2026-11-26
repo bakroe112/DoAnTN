@@ -1,3 +1,4 @@
+import { UserFacingError } from "@/lib/utils/error-message"
 import { validateMessageFile } from "../message-files"
 import { getServiceClient } from "./client"
 
@@ -33,7 +34,7 @@ export async function getMessageFileUrl(messageId: string) {
     .eq("id", messageId)
     .single()
   if (readError) throw readError
-  if (!message.file_path) throw new Error("Không tìm thấy file đính kèm.")
+  if (!message.file_path) throw new UserFacingError("Không tìm thấy file đính kèm.")
   const { data, error } = await client.storage
     .from(MESSAGE_FILE_BUCKET)
     .createSignedUrl(message.file_path, 60, {

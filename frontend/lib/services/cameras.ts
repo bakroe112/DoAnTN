@@ -1,10 +1,11 @@
 import type { CameraChanges, CameraDetectionEvent, CameraDetections, CameraList, CameraSourceInput } from "@/lib/types/camera"
+import { readCameraError } from "@/lib/cameras/errors"
+import { UserFacingError } from "@/lib/utils/error-message"
 
 export async function cameraRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, { cache: "no-store", ...init })
   if (!response.ok) {
-    const data = await response.json().catch(() => ({}))
-    throw new Error(typeof data.error === "string" ? data.error : "Không thể kết nối dịch vụ camera")
+    throw new UserFacingError(await readCameraError(response, "error"))
   }
   return response.status === 204 ? undefined as T : response.json()
 }

@@ -1,5 +1,6 @@
 "use client"
 
+import { errorMessage, UserFacingError } from "@/lib/utils/error-message"
 import { useMemo, useState } from "react"
 import type { ReportRange } from "../types/dashboard"
 import { addDays, presetRange, validateReportRange } from "../dashboard/dates"
@@ -25,14 +26,12 @@ export function useDashboardRange(today: string) {
   }
   function apply() {
     try {
-      if (!to) throw new Error("Vui lòng chọn ngày kết thúc.")
+      if (!to) throw new UserFacingError("Vui lòng chọn ngày kết thúc.")
       const next = validateReportRange({ from, until: addDays(to, 1) }, today)
       setCustom(next)
       setError(null)
     } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : "Khoảng ngày không hợp lệ."
-      )
+      setError(errorMessage(cause, "Khoảng ngày không hợp lệ."))
     }
   }
   return { preset, changePreset, from, setFrom, to, setTo, range, error, apply }

@@ -1,3 +1,4 @@
+import { UserFacingError } from "@/lib/utils/error-message"
 import { validateMessage } from "../group-messages"
 import type { GroupMessage } from "../types/group-message"
 import { getServiceClient } from "./client"
@@ -49,7 +50,7 @@ export async function sendGroupMessage(
   const { data, error: authError } = await client.auth.getUser()
   if (authError) throw authError
   if (!data.user || data.user.id !== userId)
-    throw new Error("Tài khoản đã thay đổi. Vui lòng tải lại trang.")
+    throw new UserFacingError("Tài khoản đã thay đổi. Vui lòng tải lại trang.")
   const attachment = file
     ? await uploadMessageFile(userId, groupId, file)
     : null
@@ -68,7 +69,7 @@ export async function sendGroupMessage(
     try {
       await removeUnsentMessageFile(attachment.file_path)
     } catch {
-      throw new Error(
+      throw new UserFacingError(
         "Chưa xác nhận được tin nhắn. Vui lòng tải lại trước khi gửi lại."
       )
     }

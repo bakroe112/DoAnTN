@@ -96,7 +96,12 @@ export function ChatComposer({
         />
       </div>
       <FeedbackMessage>
-        {tooLong ? "Câu hỏi không được quá 2.000 ký tự." : error}
+        {tooLong
+          ? "Câu hỏi không được quá 2.000 ký tự."
+          : (error ??
+            (voice.unavailable
+              ? "Tính năng giọng nói chưa sẵn sàng. Vui lòng tải lại trang."
+              : null))}
       </FeedbackMessage>
     </form>
   )

@@ -46,6 +46,7 @@ export function GroupTransferForm({
   const [draft, setDraft] = useState<Draft | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [qrError, setQrError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const value = draft ?? {
     previous: settings,
@@ -124,9 +125,10 @@ export function GroupTransferForm({
               if (!file) return
               try {
                 validateTransferQr(file)
+                setQrError(null)
                 change({ qr: file, removeQr: false })
               } catch (cause) {
-                setError(errorMessage(cause, "Ảnh QR không hợp lệ"))
+                setQrError(errorMessage(cause, "Ảnh QR không hợp lệ."))
               }
             }}
           />
@@ -134,13 +136,17 @@ export function GroupTransferForm({
         <p className="text-xs text-muted-foreground">
           JPG, PNG hoặc WebP, tối đa 10 MB.
         </p>
+        <FeedbackMessage>{qrError}</FeedbackMessage>
         {value.qr ? (
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="break-all">{value.qr.name}</span>
             <IconButton
               type="button"
               variant="outline"
-              onClick={() => change({ qr: null })}
+              onClick={() => {
+                setQrError(null)
+                change({ qr: null })
+              }}
               icon={Cancel01Icon}
               label="Bỏ ảnh QR vừa chọn"
             />
@@ -178,6 +184,7 @@ export function GroupTransferForm({
           onCancel={() => {
             setDraft(null)
             setError(null)
+            setQrError(null)
             onReload()
           }}
         />

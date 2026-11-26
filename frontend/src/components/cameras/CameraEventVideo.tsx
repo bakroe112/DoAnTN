@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { Video01Icon } from "@hugeicons/core-free-icons"
 import { cameraVideoDuration, cameraVideoState } from "@/lib/cameras/event-video"
+import { errorMessage } from "@/lib/utils/error-message"
 import { getCameraEventVideo } from "@/lib/services/cameras"
 import type { CameraDetectionEvent } from "@/lib/types/camera"
 import { Button } from "@/src/components/ui/button"
@@ -60,7 +61,8 @@ function VideoPlayer({ eventId }: { eventId: string }) {
     getCameraEventVideo(eventId, controller.signal).then(
       (result) => { if (!controller.signal.aborted) setSource(result) },
       (cause) => {
-        if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Không thể tải video")
+        if (!controller.signal.aborted)
+          setError(errorMessage(cause, "Không thể tải video. Vui lòng thử lại."))
       }
     )
     return () => controller.abort()

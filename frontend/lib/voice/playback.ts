@@ -1,3 +1,5 @@
+import { UserFacingError } from "@/lib/utils/error-message"
+
 export function playVoiceReply(blob: Blob, signal: AbortSignal): Promise<void> {
   signal.throwIfAborted()
   return new Promise((resolve, reject) => {
@@ -19,7 +21,7 @@ export function playVoiceReply(blob: Blob, signal: AbortSignal): Promise<void> {
 
     function fail() {
       cleanup()
-      reject(new Error("Không thể phát câu trả lời bằng giọng nói."))
+      reject(new UserFacingError("Không thể phát câu trả lời bằng giọng nói."))
     }
 
     audio.onended = () => {

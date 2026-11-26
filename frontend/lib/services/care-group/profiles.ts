@@ -1,3 +1,4 @@
+import { UserFacingError } from "@/lib/utils/error-message"
 import type { Profile } from "@/lib/types/care-group"
 import { getServiceClient } from "../client"
 import { removeProfileAvatar, uploadProfileAvatar } from "./avatars"
@@ -28,7 +29,7 @@ export async function updateMyProfile(
   avatarFile?: File | null
 ): Promise<Profile> {
   const fullName = payload.full_name.trim()
-  if (!fullName) throw new Error("Vui lòng nhập họ tên")
+  if (!fullName) throw new UserFacingError("Vui lòng nhập họ tên")
 
   const supabase = getServiceClient()
   const {
@@ -36,7 +37,7 @@ export async function updateMyProfile(
     error: authError,
   } = await supabase.auth.getUser()
   if (authError) throw authError
-  if (!user) throw new Error("Bạn chưa đăng nhập")
+  if (!user) throw new UserFacingError("Bạn chưa đăng nhập")
 
   let previousAvatar = ""
   if (avatarFile) {

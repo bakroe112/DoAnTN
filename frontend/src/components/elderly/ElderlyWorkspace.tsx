@@ -13,12 +13,11 @@ import {
   deleteElderly,
 } from "@/lib/services/care-group"
 import { useElderlyByGroup } from "@/lib/hooks/use-elderly"
-import { errorMessage } from "@/lib/utils/error-message"
+import { errorMessage, UserFacingError } from "@/lib/utils/error-message"
 import { Button } from "@/src/components/ui/button"
 import { ElderlyCards } from "./ElderlyCards"
 import { ElderlyFormDialog } from "./ElderlyFormDialog"
 import { PageLoading, LoadError } from "@/src/components/ui/resource-state"
-import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 
 export function ElderlyWorkspace({
   groupId,
@@ -38,7 +37,7 @@ export function ElderlyWorkspace({
 
   async function submit(payload: CreateElderlyPayload | UpdateElderlyPayload) {
     //  Let the form retain its values and show the error if the write fails.
-    if (!canManage) throw new Error("Chỉ chủ nhóm được thay đổi hồ sơ")
+    if (!canManage) throw new UserFacingError("Chỉ chủ nhóm được thay đổi hồ sơ")
     if (editing) await updateElderly(editing.id, payload)
     else await createElderly(payload as CreateElderlyPayload)
     resource.refresh()
@@ -73,7 +72,6 @@ export function ElderlyWorkspace({
           Thêm người cao tuổi
         </Button>
       )}
-      <FeedbackMessage>{error}</FeedbackMessage>
       {resource.loading ? (
         <PageLoading />
       ) : resource.error ? (

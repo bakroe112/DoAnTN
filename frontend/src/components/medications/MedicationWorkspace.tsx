@@ -16,8 +16,7 @@ import { DeleteConfirmDialog } from "./DeleteConfirmDialog"
 import { DoseRecordDialog } from "./DoseRecordDialog"
 import { PrnIntakeDialog } from "./PrnIntakeDialog"
 import { useElderlyMedications } from "./use-elderly-medications"
-import { errorMessage } from "@/lib/utils/error-message"
-import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { errorMessage, UserFacingError } from "@/lib/utils/error-message"
 
 interface Props {
   elderlyId: string
@@ -52,7 +51,7 @@ export function MedicationWorkspace({
 
   async function save(payload: CreateMedicationPayload) {
     if (!canManage || !profiles.some((p) => p.id === payload.elderly_id))
-      throw new Error("Bạn không có quyền lưu thuốc cho hồ sơ này")
+      throw new UserFacingError("Bạn không có quyền lưu thuốc cho hồ sơ này")
     if (editing) await medicationService.updateMedication(editing.id, payload)
     else await medicationService.createMedication(payload)
     if (payload.elderly_id !== elderlyId) onSelect(payload.elderly_id)
@@ -99,7 +98,6 @@ export function MedicationWorkspace({
           thông tin thuốc và lịch uống, hoặc cấp quyền cho thành viên.
         </p>
       )}
-      <FeedbackMessage>{actionError}</FeedbackMessage>
       <MedicationBrowser
         key={elderlyId}
         logs={logs}

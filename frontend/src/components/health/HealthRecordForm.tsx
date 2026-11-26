@@ -25,14 +25,16 @@ export function HealthRecordForm({
   const [value, setValue] = useState(record)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [allergyError, setAllergyError] = useState<string | null>(null)
   async function save() {
     if (busy || !canEdit) return
     setError(null)
+    setAllergyError(null)
     if (
       value.profile.allergy_status === "known" &&
       !value.profile.allergies.length
     ) {
-      setError("Vui lòng nhập ít nhất một dị ứng hoặc đổi tình trạng dị ứng")
+      setAllergyError("Vui lòng nhập ít nhất một dị ứng hoặc đổi tình trạng dị ứng.")
       return
     }
     setBusy(true)
@@ -65,10 +67,16 @@ export function HealthRecordForm({
           conditions={value.conditions}
           onChange={(conditions) => setValue({ ...value, conditions })}
         />
-        <AllergyEditor
-          profile={value.profile}
-          onChange={(profile) => setValue({ ...value, profile })}
-        />
+        <div className="space-y-2">
+          <AllergyEditor
+            profile={value.profile}
+            onChange={(profile) => {
+              setValue({ ...value, profile })
+              setAllergyError(null)
+            }}
+          />
+          <FeedbackMessage>{allergyError}</FeedbackMessage>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {healthTextFields.map(([key, label]) => (
             <FormField key={key} className="space-y-2" label={label}>

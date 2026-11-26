@@ -1,3 +1,5 @@
+import { UserFacingError } from "@/lib/utils/error-message"
+
 export const MESSAGE_FILE_MAX_BYTES = 10 * 1024 * 1024
 const fileTypes = {
   jpg: "image/jpeg",
@@ -21,11 +23,11 @@ export const MESSAGE_FILE_ACCEPT = Object.keys(fileTypes)
 export function validateMessageFile(file: Pick<File, "name" | "size">) {
   const extension = file.name.split(".").at(-1)?.toLowerCase() ?? ""
   if (!Object.hasOwn(fileTypes, extension))
-    throw new Error("Chọn ảnh, PDF, Word, Excel, TXT, CSV hoặc ZIP.")
+    throw new UserFacingError("Chọn ảnh, PDF, Word, Excel, TXT, CSV hoặc ZIP.")
   if (file.size <= 0 || file.size > MESSAGE_FILE_MAX_BYTES)
-    throw new Error("File phải lớn hơn 0 và không quá 10 MB.")
+    throw new UserFacingError("File phải lớn hơn 0 và không quá 10 MB.")
   if (!file.name.trim() || Array.from(file.name).length > 255)
-    throw new Error("Tên file phải có từ 1 đến 255 ký tự.")
+    throw new UserFacingError("Tên file phải có từ 1 đến 255 ký tự.")
   return { extension, type: fileTypes[extension as keyof typeof fileTypes] }
 }
 

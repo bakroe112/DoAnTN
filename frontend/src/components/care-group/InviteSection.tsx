@@ -35,8 +35,9 @@ export function InviteSection({
   const [email, setEmail] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [revokeError, setRevokeError] = useState<string | null>(null)
   const [link, setLink] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
+  const [copyStatus, setCopyStatus] = useState<"success" | "error" | null>(null)
   const [revoking, setRevoking] = useState<string | null>(null)
   const [now, setNow] = useState(Date.now)
 
@@ -51,7 +52,7 @@ export function InviteSection({
     setBusy(true)
     setError(null)
     setLink(null)
-    setCopied(false)
+    setCopyStatus(null)
     try {
       const token = await createInvitation(groupId, email)
       setLink(buildInvitationLink(token))
@@ -67,14 +68,16 @@ export function InviteSection({
   async function revoke(id: string) {
     if (busy) return
     setBusy(true)
-    setError(null)
+    setRevokeError(null)
     try {
       await revokeInvitation(id)
       setRevoking(null)
       setLink(null)
       onRefresh()
     } catch (reason) {
-      setError(errorMessage(reason, "Không thể thu hồi lời mời"))
+      setRevokeError(
+        errorMessage(reason, "Không thể thu hồi lời mời. Vui lòng thử lại.")
+      )
     } finally {
       setBusy(false)
     }
@@ -84,11 +87,9 @@ export function InviteSection({
     if (!link) return
     try {
       await navigator.clipboard.writeText(link)
-      setCopied(true)
+      setCopyStatus("success")
     } catch {
-      setError(
-        "Không thể sao chép tự động. Bạn có thể chọn và sao chép đường dẫn bên dưới."
-      )
+      setCopyStatus("error")
     }
   }
 
@@ -110,8 +111,8 @@ export function InviteSection({
             {busy ? "Đang xử lý..." : "Mời"}
           </Button>
         </div>
+        <FeedbackMessage>{error}</FeedbackMessage>
       </form>
-      <FeedbackMessage>{error}</FeedbackMessage>
       {link && (
         <div className="space-y-2 rounded-xl border bg-accent p-3">
           <p className="text-sm font-medium">Đường dẫn lời mời đã tạo</p>
@@ -120,13 +121,17 @@ export function InviteSection({
             <IconButton
               variant="outline"
               onClick={copy}
-              icon={copied ? Tick02Icon : Copy01Icon}
+              icon={copyStatus === "success" ? Tick02Icon : Copy01Icon}
               label="Sao chép liên kết mời"
             />
             <FeedbackMessage variant="success">
-              {copied && "Đã sao chép liên kết mời."}
+              {copyStatus === "success" && "Đã sao chép liên kết mời."}
             </FeedbackMessage>
           </div>
+          <FeedbackMessage>
+            {copyStatus === "error" &&
+              "Không thể sao chép tự động. Bạn có thể chọn và sao chép đường dẫn ở trên."}
+          </FeedbackMessage>
           <p className="text-xs text-muted-foreground">
             Chia sẻ đường dẫn với người được mời. Lời mời có hiệu lực trong 7
             ngày.
@@ -143,7 +148,7 @@ export function InviteSection({
           now={now}
           busy={busy}
           onRevoke={(id) => {
-            setError(null)
+            setRevokeError(null)
             setRevoking(id)
           }}
         />
@@ -153,14 +158,14 @@ export function InviteSection({
         onOpenChange={(value) => {
           if (!value) {
             setRevoking(null)
-            setError(null)
+            setRevokeError(null)
           }
         }}
         title="Thu hồi lời mời"
         description="Bạn có chắc chắn muốn thu hồi lời mời này?"
         confirmLabel="Thu hồi"
         busy={busy}
-        error={error}
+        error={revokeError}
         onConfirm={() => {
           if (revoking) void revoke(revoking)
         }}

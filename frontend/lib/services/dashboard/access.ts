@@ -1,3 +1,4 @@
+import { UserFacingError } from "@/lib/utils/error-message"
 import { getServiceClient } from "../client"
 import { ReportAccessError } from "../../dashboard/errors"
 
@@ -19,7 +20,7 @@ export async function getReportAccess(
   key: string
 ): Promise<{ isOwner: boolean }> {
   const [userId, groupId] = JSON.parse(key) as [string, string]
-  if (!groupId) throw new Error("Vui lòng chọn nhóm chăm sóc.")
+  if (!groupId) throw new UserFacingError("Vui lòng chọn nhóm chăm sóc.")
   const client = await assertReportUser(userId)
   const { data, error } = await client
     .from("care_group_members")

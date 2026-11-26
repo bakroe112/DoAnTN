@@ -1,3 +1,5 @@
+import { UserFacingError } from "@/lib/utils/error-message"
+
 export function billingToday(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Bangkok",
@@ -24,7 +26,7 @@ export function billingMonthRange(month: string) {
     month < "0001-01" ||
     month > "9998-12"
   )
-    throw new Error("Tháng không hợp lệ.")
+    throw new UserFacingError("Tháng không hợp lệ.")
   const [year, value] = month.split("-").map(Number)
   const next =
     value === 12
@@ -34,7 +36,7 @@ export function billingMonthRange(month: string) {
 }
 
 export function payrollPeriod(month: string) {
-  if (!month) throw new Error("Vui lòng chọn tháng lương.")
+  if (!month) throw new UserFacingError("Vui lòng chọn tháng lương.")
   const { from, until } = billingMonthRange(month)
   const end = new Date(`${until}T00:00:00Z`)
   end.setUTCDate(end.getUTCDate() - 1)

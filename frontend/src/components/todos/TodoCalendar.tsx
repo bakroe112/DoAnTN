@@ -33,12 +33,11 @@ interface Props {
   now: number
   disabled: boolean
   loading: boolean
-  error: string | null
   position: TodoCalendarPosition | null
   onPositionChange: (position: TodoCalendarPosition) => void
   onRangeChange: (range: TodoCalendarRange) => void
   onCreate: (date: string, time: string | null) => void
-  onToggle: (todo: Todo) => void
+  onToggle: (todo: Todo, onError: (cause: unknown) => void) => void
   onEdit: (todo: Todo) => void
   onDelete: (todo: Todo) => void
   onRefresh: () => void
@@ -51,7 +50,6 @@ export default function TodoCalendar({
   now,
   disabled,
   loading,
-  error,
   position,
   onPositionChange,
   onRangeChange,
@@ -165,12 +163,12 @@ export default function TodoCalendar({
       </div>
       {selected && (
         <TodoCalendarDetail
+          key={selected.id}
           todo={selected}
           now={now}
           busy={disabled}
-          error={error}
           onClose={() => setSelectedId(null)}
-          onToggle={() => onToggle(selected)}
+          onToggle={(onError) => onToggle(selected, onError)}
           onEdit={() => {
             setSelectedId(null)
             onEdit(selected)

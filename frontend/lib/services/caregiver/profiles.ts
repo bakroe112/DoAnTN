@@ -1,3 +1,4 @@
+import { UserFacingError } from "@/lib/utils/error-message"
 import { getServiceClient } from "../client"
 import type {
   CaregiverDetails,
@@ -13,7 +14,7 @@ export async function requireCaregiver() {
     error,
   } = await supabase.auth.getUser()
   if (error) throw error
-  if (!user) throw new Error("Bạn chưa đăng nhập")
+  if (!user) throw new UserFacingError("Bạn chưa đăng nhập")
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("account_role")
@@ -21,7 +22,7 @@ export async function requireCaregiver() {
     .single()
   if (profileError) throw profileError
   if (profile.account_role !== "caregiver")
-    throw new Error("Chỉ caregiver được cập nhật hồ sơ nghề nghiệp")
+    throw new UserFacingError("Chỉ caregiver được cập nhật hồ sơ nghề nghiệp")
   return { supabase, userId: user.id }
 }
 

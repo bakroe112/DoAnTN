@@ -34,19 +34,17 @@ class CameraBridge:
             if error.response.status_code in (401, 403):
                 raise HTTPException(503, "Dịch vụ go2rtc chưa được xác thực. Kiểm tra cấu hình tài khoản go2rtc trong backend.") from None
             lower = detail.lower()
-            target = re.search(r"\bdial tcp ((?:\[[0-9a-fA-F:]+\]|[0-9.]+):[0-9]+)", detail)
-            address = f" tại {target.group(1)}" if target else ""
             if "timeout" in lower or "timed out" in lower:
-                raise HTTPException(504, f"Không kết nối được camera{address}: hết thời gian chờ. Kiểm tra IP hiện tại, ứng dụng phát RTSP và kết nối mạng giữa điện thoại với máy backend.") from None
+                raise HTTPException(504, "Quá thời gian chờ mở camera. Kiểm tra kết nối mạng và ứng dụng phát luồng.") from None
             if "refused" in lower:
-                raise HTTPException(502, f"Camera{address} từ chối kết nối. Kiểm tra cổng và bật phát luồng trong ứng dụng camera.") from None
+                raise HTTPException(502, "Camera từ chối kết nối. Kiểm tra cổng và bật phát luồng trong ứng dụng camera.") from None
             if "401" in lower or "unauthorized" in lower:
                 raise HTTPException(422, "Camera yêu cầu tài khoản hoặc mật khẩu khác. Kiểm tra thông tin đăng nhập camera.") from None
             if "404" in lower or ("not found" in lower and "ffmpeg" not in lower):
                 raise HTTPException(422, "Không tìm thấy luồng camera. Kiểm tra đường dẫn trong URL RTSP.") from None
             if "ffmpeg" in lower and any(text in lower for text in ("not found", "cannot find", "executable file")):
                 raise HTTPException(503, "FFmpeg chưa sẵn sàng. Khởi động backend bằng python run_cameras.py.") from None
-            raise HTTPException(502, "Camera chưa cung cấp được video. Xem lỗi go2rtc trong terminal backend để kiểm tra nguồn phát.") from None
+            raise HTTPException(502, "Camera chưa cung cấp được video. Vui lòng kiểm tra nguồn phát.") from None
         except httpx.TimeoutException:
             raise HTTPException(504, "Quá thời gian chờ mở camera. Kiểm tra ứng dụng phát luồng và mạng giữa camera với máy backend.") from None
         except httpx.RequestError:

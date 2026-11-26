@@ -9,6 +9,7 @@ import {
   pushSupported,
 } from "@/lib/notifications/push-state"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { errorMessage } from "@/lib/utils/error-message"
 
 export function NotificationSettings({ userId }: { userId: string }) {
   const [supported, setSupported] = useState(false)
@@ -73,11 +74,7 @@ export function NotificationSettings({ userId }: { userId: string }) {
       }
       setEnabled(!enabled)
     } catch (failure) {
-      setError(
-        failure instanceof Error
-          ? failure.message
-          : "Không thể thay đổi thông báo. Vui lòng thử lại."
-      )
+      setError(errorMessage(failure, "Không thể thay đổi thông báo. Vui lòng thử lại."))
     } finally {
       setBusy(false)
     }

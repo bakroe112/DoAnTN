@@ -7,14 +7,14 @@ import { getMessageFileUrl } from "@/lib/services/message-files"
 import { messageFileSize } from "@/lib/message-files"
 import type { GroupMessage } from "@/lib/types/group-message"
 import { errorMessage } from "@/lib/utils/error-message"
+import { useErrorToast } from "@/src/components/notifications/error-toasts"
 
 export function MessageAttachment({ message }: { message: GroupMessage }) {
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const showErrorToast = useErrorToast()
   async function download() {
     if (busy) return
     setBusy(true)
-    setError(null)
     try {
       const url = await getMessageFileUrl(message.id)
       const link = document.createElement("a")
@@ -24,7 +24,7 @@ export function MessageAttachment({ message }: { message: GroupMessage }) {
       link.click()
       link.remove()
     } catch (cause) {
-      setError(errorMessage(cause, "Không thể tải file. Vui lòng thử lại."))
+      showErrorToast("Không thể tải tệp đính kèm", errorMessage(cause, "Vui lòng thử lại."))
     } finally {
       setBusy(false)
     }
@@ -48,11 +48,6 @@ export function MessageAttachment({ message }: { message: GroupMessage }) {
           </span>
         </span>
       </button>
-      {error && (
-        <p role="alert" className="text-xs whitespace-normal">
-          {error}
-        </p>
-      )}
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { UserFacingError } from "@/lib/utils/error-message"
 import type {
   CreateMedicationPayload,
   MedicationLog,
@@ -20,7 +21,7 @@ export async function createMedication(payload: CreateMedicationPayload) {
   )
   if (error) throw error
   const medication = await getMedicationById(data as string)
-  if (!medication) throw new Error("Không thể tải thuốc vừa lưu")
+  if (!medication) throw new UserFacingError("Không thể tải thuốc vừa lưu")
   notifyMedicationChanged()
   return medication
 }

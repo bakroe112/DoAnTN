@@ -11,6 +11,7 @@ export function useNotificationHistory(userId: string, open: boolean) {
   const [items, setItems] = useState<MedicationNotification[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
   const [revision, setRevision] = useState(0)
   const [busy, setBusy] = useState(false)
   const refresh = useCallback(() => setRevision((value) => value + 1), [])
@@ -54,6 +55,7 @@ export function useNotificationHistory(userId: string, open: boolean) {
   async function markRead(id?: string) {
     if (busy) return false
     setBusy(true)
+    setActionError(null)
     try {
       const readAt = await markNotificationsRead(userId, id)
       setItems((current) =>
@@ -65,11 +67,11 @@ export function useNotificationHistory(userId: string, open: boolean) {
       )
       return true
     } catch {
-      setError("Không thể đánh dấu đã đọc. Vui lòng thử lại.")
+      setActionError("Không thể đánh dấu đã đọc. Vui lòng thử lại.")
       return false
     } finally {
       setBusy(false)
     }
   }
-  return { items, loading, error, refresh, busy, markRead }
+  return { items, loading, error, actionError, refresh, busy, markRead }
 }

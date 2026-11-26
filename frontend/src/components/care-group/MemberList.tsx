@@ -13,7 +13,7 @@ import { updateMemberStatus, removeMember } from "@/lib/services/care-group"
 import { Badge } from "@/src/components/ui/badge"
 import { useState } from "react"
 import { ConfirmDialog } from "@/src/components/ui/confirm-dialog"
-import { FeedbackMessage } from "@/src/components/ui/feedback-message"
+import { useErrorToast } from "@/src/components/notifications/error-toasts"
 import { EmptyState } from "@/src/components/ui/resource-state"
 import { errorMessage } from "@/lib/utils/error-message"
 import { MemberProfileDialog } from "./MemberProfileDialog"
@@ -28,20 +28,25 @@ interface MemberListProps {
 
 export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
   const [actionError, setActionError] = useState<string | null>(null)
+  const showErrorToast = useErrorToast()
   const [busy, setBusy] = useState(false)
   const [removing, setRemoving] = useState<CareGroupMember | null>(null)
 
   async function handleSuspend(memberId: string, currentStatus: MemberStatus) {
     if (busy) return
     setBusy(true)
-    setActionError(null)
     const newStatus: MemberStatus =
       currentStatus === "active" ? "suspended" : "active"
     try {
       await updateMemberStatus(memberId, newStatus)
       onRefresh()
     } catch (err) {
-      setActionError(errorMessage(err, "Không thể cập nhật thành viên"))
+      showErrorToast(
+        newStatus === "suspended"
+          ? "Không thể tạm ngưng thành viên"
+          : "Không thể kích hoạt lại thành viên",
+        errorMessage(err, "Vui lòng thử lại.")
+      )
     } finally {
       setBusy(false)
     }
@@ -64,9 +69,6 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      <FeedbackMessage className="rounded-xl bg-destructive/10 px-4 py-3">
-        {actionError}
-      </FeedbackMessage>
       {!members.length && <EmptyState description="Chưa có thành viên nào." />}
       {members.map((member) => (
         <div
@@ -114,7 +116,11 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
                   onClick={() => handleSuspend(member.id, member.status)}
                   disabled={busy}
                   icon={member.status === "active" ? PauseIcon : PlayIcon}
-                  label={member.status === "active" ? "Tạm ngưng thành viên" : "Kích hoạt thành viên"}
+                  label={
+                    member.status === "active"
+                      ? "Tạm ngưng thành viên"
+                      : "Kích hoạt thành viên"
+                  }
                 />
                 <IconButton
                   variant="destructive-outline"

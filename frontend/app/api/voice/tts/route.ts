@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
+const TTS_ERROR = "Không thể tạo âm thanh cho câu trả lời. Vui lòng thử lại.";
 
 export async function POST(request: Request) {
     try {
@@ -8,18 +9,18 @@ export async function POST(request: Request) {
         const text = typeof body.text === "string" ? body.text.trim() : "";
 
         if (!text) {
-            return NextResponse.json({ error: "Text is required" }, { status: 400 });
+            return NextResponse.json({ error: "Vui lòng cung cấp nội dung cần đọc." }, { status: 400 });
         }
 
         if (text.length > 4500) {
-            return NextResponse.json({ error: "Text is too long" }, { status: 400 });
+            return NextResponse.json({ error: "Nội dung cần đọc không được quá 4.500 ký tự." }, { status: 400 });
         }
 
         const apiKey = process.env.ZALO_API_KEY;
         const apiUrl = process.env.ZALO_API_URL;
 
         if (!apiKey || !apiUrl) {
-            return NextResponse.json({ error: "TTS service is not configured" }, { status: 500 });
+            return NextResponse.json({ error: TTS_ERROR }, { status: 500 });
         }
 
         // Step 1: Request synthesis - Zalo returns a URL to the audio file
@@ -33,13 +34,13 @@ export async function POST(request: Request) {
         });
 
         if (!synthesizeRes.ok) {
-            return NextResponse.json({ error: "TTS synthesis failed" }, { status: 502 });
+            return NextResponse.json({ error: TTS_ERROR }, { status: 502 });
         }
 
         const synthesizeData = await synthesizeRes.json();
         const audioUrl: string | undefined = synthesizeData?.data?.url;
         if (!audioUrl) {
-            return NextResponse.json({ error: "TTS returned no audio URL" }, { status: 500 });
+            return NextResponse.json({ error: TTS_ERROR }, { status: 500 });
         }
 
         // Step 2: Download the audio file from the returned URL
@@ -66,7 +67,7 @@ export async function POST(request: Request) {
                 break;
             }
 
-            const errBody = await res.text().catch(() => "");
+            await res.body?.cancel().catch(() => undefined);
 
             if (attempt < MAX_RETRIES) {
                 await new Promise((r) => setTimeout(r, RETRY_DELAY_MS * attempt));
@@ -74,7 +75,7 @@ export async function POST(request: Request) {
         }
 
         if (!audioRes) {
-            return NextResponse.json({ error: "Failed to download audio after retries" }, { status: 502 });
+            return NextResponse.json({ error: TTS_ERROR }, { status: 502 });
         }
 
         const audioBuffer = await audioRes.arrayBuffer();
@@ -86,7 +87,7 @@ export async function POST(request: Request) {
                 "Cache-Control": "no-store",
             },
         });
-    } catch (error) {
-        return NextResponse.json({ error: "Unable to synthesize speech" }, { status: 500 });
+    } catch {
+        return NextResponse.json({ error: TTS_ERROR }, { status: 500 });
     }
 }

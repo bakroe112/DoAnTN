@@ -6,7 +6,7 @@ import {
   acceptInvitation,
 } from "@/lib/services/care-group"
 import { invitationState } from "@/lib/auth/invitation-state"
-import { errorMessage } from "@/lib/utils/error-message"
+import { errorMessage, UserFacingError } from "@/lib/utils/error-message"
 import { useResource } from "./use-resource"
 import { useCurrentUser } from "./use-current-user"
 
@@ -41,7 +41,7 @@ export function useInvitation(token: string) {
     setActionError(null)
     try {
       if (!(await acceptInvitation(token)))
-        throw new Error("Lời mời chưa được chấp nhận")
+        throw new UserFacingError("Lời mời chưa được chấp nhận")
       resource.refresh()
     } catch (reason) {
       setActionError(errorMessage(reason, "Không thể chấp nhận lời mời"))
