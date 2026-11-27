@@ -5,6 +5,7 @@ import {
   isDoseToday,
 } from "@/lib/medication-doses"
 import { Button } from "@/src/components/ui/button"
+import { DetailsList } from "@/src/components/ui/details-list"
 import {
   Dialog,
   DialogContent,
@@ -53,31 +54,33 @@ export function MedicationCalendarDetail({
           </DialogDescription>
         </DialogHeader>
         <MedicationStatusBadge status={dose.status} />
-        <p className="text-sm">
-          <span className="font-medium">Liều: </span>
-          {dose.dosage}
-        </p>
-        {dose.instructions && (
-          <p className="text-sm whitespace-pre-wrap">
-            <span className="font-medium">Hướng dẫn: </span>
-            {dose.instructions}
-          </p>
-        )}
-        {dose.log?.actual_time && (
-          <p className="text-sm">
-            Thực tế:{" "}
-            {Object.values(formatMedicationDateTime(dose.log.actual_time)).join(
-              " · "
-            )}
-          </p>
-        )}
-        {dose.log?.notes && (
-          <p className="text-sm whitespace-pre-wrap">
-            Ghi chú: {dose.log.notes}
-          </p>
-        )}
+        <DetailsList
+          layout="list"
+          items={[
+            { label: "Liều", value: dose.dosage, numeric: true },
+            ...(dose.instructions
+              ? [{ label: "Hướng dẫn", value: dose.instructions }]
+              : []),
+            ...(dose.log?.actual_time
+              ? [
+                  {
+                    label: "Thời gian thực tế",
+                    value: Object.values(
+                      formatMedicationDateTime(dose.log.actual_time)
+                    ).join(" · "),
+                    numeric: true,
+                  },
+                ]
+              : []),
+            ...(dose.log?.notes
+              ? [{ label: "Ghi chú", value: dose.log.notes }]
+              : []),
+          ]}
+        />
         {isDoseOverdue(dose, now) && (
-          <p className="text-sm text-risk-medium">Quá giờ, chưa xác nhận</p>
+          <p className="text-sm font-medium text-warning-ink">
+            Quá giờ, chưa xác nhận
+          </p>
         )}
         {current ? (
           <Button

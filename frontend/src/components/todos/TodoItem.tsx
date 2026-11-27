@@ -31,7 +31,7 @@ export function TodoItem({
       ? "Đánh dấu trễ hạn"
       : "Hoàn thành"
   return (
-    <li className="flex flex-wrap items-start gap-3 rounded-xl border border-border bg-card p-4">
+    <li className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 sm:p-4">
       <Checkbox
         id={id}
         checked={todo.completed}
@@ -45,13 +45,13 @@ export function TodoItem({
         <label
           htmlFor={id}
           className={cn(
-            "block cursor-pointer font-medium break-words",
+            "block cursor-pointer font-semibold wrap-anywhere",
             todo.completed && "text-muted-foreground line-through"
           )}
         >
           {todo.title}
         </label>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 text-meta text-muted-foreground tabular-nums">
           <Badge variant={todo.priority === "high" ? "warning" : "secondary"}>
             {todoPriorities[todo.priority]}
           </Badge>

@@ -5,6 +5,9 @@ import { IconButton } from "@/src/components/ui/icon-button"
 import type { MedicationLog } from "@/lib/types/medication"
 import { formatMedicationDateTime } from "@/lib/medication-doses"
 import { Card } from "@/src/components/ui/card"
+import { DetailsList } from "@/src/components/ui/details-list"
+import { PageHeader } from "@/src/components/ui/page-header"
+import { Disclosure } from "@/src/components/shared/disclosure"
 import { MedicationStatusBadge } from "./MedicationStatusBadge"
 import { EmptyState } from "@/src/components/ui/resource-state"
 import {
@@ -36,7 +39,7 @@ export function MedicationLogView({
           logs.length > 0 &&
           onReset && (
             <IconButton
-              variant="destructive"
+              variant="outline"
               onClick={onReset}
               icon={FilterRemoveIcon}
               label="Xóa bộ lọc lịch sử uống thuốc"
@@ -50,50 +53,77 @@ export function MedicationLogView({
     return `${date} · ${time}`
   }
   return (
-    <div className="mx-auto max-w-3xl space-y-3">
-      <p role="status" className="text-sm text-muted-foreground">
+    <Card className="p-4 sm:p-5">
+      <PageHeader as="h3" title="Lịch sử uống thuốc" />
+      <p
+        role="status"
+        className="mt-1 mb-3 text-sm text-muted-foreground tabular-nums"
+      >
         Hiển thị {filtered.length} / {logs.length} lượt ghi nhận
       </p>
-      {filtered.map((log) => (
-        <Card key={log.id} className="gap-2 p-4 text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-semibold">{log.medication_name}</h3>
-            <MedicationStatusBadge status={log.status} />
-          </div>
-          <p>
-            {log.intake_kind === "as_needed"
+      <ul className="divide-y border-t">
+        {filtered.map((log) => {
+          const schedule =
+            log.intake_kind === "as_needed"
               ? "Dùng khi cần"
               : log.scheduled_time_verified && log.scheduled_time
-                ? `Lịch uống: ${format(log.scheduled_time)}`
-                : "Giờ hẹn chưa xác định (dữ liệu cũ)"}
-          </p>
-          <p>
-            Liều:{" "}
-            {log.dosage_snapshot || "Chưa lưu liều tại thời điểm ghi nhận"}
-          </p>
-          {log.instructions_snapshot && (
-            <p className="whitespace-pre-wrap">
-              Hướng dẫn: {log.instructions_snapshot}
-            </p>
-          )}
-          {log.actual_time && (
-            <p>Thời gian thực tế: {format(log.actual_time)}</p>
-          )}
-          {log.recorded_by && (
-            <p>
-              Người ghi nhận: {log.recorded_by_name || "Thành viên trước đây"}
-            </p>
-          )}
-          {log.reason && (
-            <p className="whitespace-pre-wrap">Lý do dùng: {log.reason}</p>
-          )}
-          {log.notes && (
-            <p className="whitespace-pre-wrap text-muted-foreground">
-              Ghi chú: {log.notes}
-            </p>
-          )}
-        </Card>
-      ))}
-    </div>
+                ? format(log.scheduled_time)
+                : "Giờ hẹn chưa xác định (dữ liệu cũ)"
+          const extra = [
+            ...(log.recorded_by
+              ? [
+                  {
+                    label: "Người ghi nhận",
+                    value: log.recorded_by_name || "Thành viên trước đây",
+                  },
+                ]
+              : []),
+            ...(log.instructions_snapshot
+              ? [{ label: "Hướng dẫn", value: log.instructions_snapshot }]
+              : []),
+            ...(log.reason ? [{ label: "Lý do dùng", value: log.reason }] : []),
+            ...(log.notes ? [{ label: "Ghi chú", value: log.notes }] : []),
+          ]
+          return (
+            <li key={log.id} className="space-y-2 py-4">
+              <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]">
+                <h4 className="font-semibold wrap-anywhere">
+                  {log.medication_name}
+                </h4>
+                <DetailsList
+                  className="gap-3 xl:grid-cols-3"
+                  items={[
+                    { label: "Lịch uống", value: schedule, numeric: true },
+                    {
+                      label: "Liều đã lưu",
+                      value:
+                        log.dosage_snapshot ||
+                        "Chưa lưu tại thời điểm ghi nhận",
+                      numeric: true,
+                    },
+                    {
+                      label: "Thời gian thực tế",
+                      value: log.actual_time
+                        ? format(log.actual_time)
+                        : "Chưa ghi nhận",
+                      numeric: true,
+                    },
+                  ]}
+                />
+                <MedicationStatusBadge status={log.status} />
+              </div>
+              {extra.length > 0 && (
+                <Disclosure
+                  label="Chi tiết lần ghi nhận"
+                  className="rounded-lg bg-surface-secondary px-3 pb-1"
+                >
+                  <DetailsList items={extra} className="pb-3" />
+                </Disclosure>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </Card>
   )
 }

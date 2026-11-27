@@ -1,100 +1,104 @@
 "use client"
 
-import { PencilEdit02Icon } from "@hugeicons/core-free-icons"
-import { IconButton } from "@/src/components/ui/icon-button"
-import type { Medication, ScheduledDose } from "@/lib/types/medication"
-import { treatmentLabels, treatmentStatus } from "@/lib/medication-plan"
+import { Medicine02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons"
+import type { Medication } from "@/lib/types/medication"
+import { treatmentStatus } from "@/lib/medication-plan"
+import { cn } from "@/lib/utils"
 import { Card } from "@/src/components/ui/card"
-import { Badge } from "@/src/components/ui/badge"
 import { Button } from "@/src/components/ui/button"
-import { TodayMedicationDoses } from "./TodayMedicationDoses"
+import { DetailsList } from "@/src/components/ui/details-list"
+import { IconButton } from "@/src/components/ui/icon-button"
+import { IconTile } from "@/src/components/shared/icon-tile"
+import { Disclosure } from "@/src/components/shared/disclosure"
 import { MedicationPlanPreview } from "./MedicationPlanPreview"
 import { MedicationTreatmentActions } from "./MedicationTreatmentActions"
+import { TreatmentStatusBadge } from "./MedicationStatusBadge"
 
 interface Props {
   medication: Medication
-  doses: ScheduledDose[]
   now: Date
   canManage?: boolean
   onEdit: (medication: Medication) => void
   onDelete: (id: string) => void
-  onRecord: (dose: ScheduledDose) => void
   onRecordPrn: (medication: Medication) => void
   onChanged: () => Promise<void>
 }
 
 export function MedicationCard({
   medication: med,
-  doses,
   now,
   canManage = false,
   onEdit,
   onDelete,
-  onRecord,
   onRecordPrn,
   onChanged,
 }: Props) {
   const status = treatmentStatus(med, now)
-  const plan = med.plans.find((p) => !p.valid_until)
-  return (
-    <Card className="min-w-0 gap-4 p-4 break-words">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h3 className="text-lg font-semibold break-words">{med.name}</h3>
-          {med.strength && (
-            <p className="text-sm text-muted-foreground">
-              Hàm lượng: {med.strength}
-            </p>
-          )}
-        </div>
-        <Badge variant={status === "active" ? "default" : "secondary"}>
-          {treatmentLabels[status]}
-        </Badge>
-      </div>
-      <div className="space-y-1 text-sm">
-        <p>
-          <strong>Mục đích:</strong>{" "}
-          {med.indication || "Cần bổ sung mục đích sử dụng"}
-        </p>
-        <p className="text-muted-foreground">
-          {med.use_mode === "as_needed"
-            ? "Dùng khi cần, không nhắc theo giờ"
-            : "Dùng theo lịch cố định"}
-        </p>
-        {!!med.condition_names?.length && (
-          <p>Bệnh lý liên quan: {med.condition_names.join(", ")}</p>
-        )}
-        {(med.doctor || med.facility || med.prescribed_on) && (
-          <p className="text-muted-foreground">
-            {[med.doctor, med.facility, med.prescribed_on]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        )}
-      </div>
-      {plan && (
-        <details>
-          <summary className="text-sm font-medium">
-            Kế hoạch dùng thuốc ({plan.phases.length} giai đoạn)
-          </summary>
-          <div className="mt-3">
-            <MedicationPlanPreview phases={plan.phases} mode={med.use_mode} />
-          </div>
-        </details>
-      )}
-      {med.use_mode === "scheduled" ? (
-        <TodayMedicationDoses doses={doses} now={now} onRecord={onRecord} />
-      ) : (
-        <Button
-          variant="primary-outline"
-          disabled={status !== "active"}
-          onClick={() => onRecordPrn(med)}
+  const archived = status === "stopped" || status === "completed"
+  const plan = med.plans.find((item) => !item.valid_until)
+  const hasPrescription = Boolean(
+    med.doctor || med.facility || med.prescribed_on
+  )
+  const information = (
+    <>
+      <DetailsList
+        className="gap-3"
+        items={[
+          {
+            label: "Mục đích",
+            value: med.indication || "Cần bổ sung mục đích sử dụng",
+          },
+          {
+            label: "Cách dùng",
+            value:
+              med.use_mode === "as_needed"
+                ? "Khi cần, không nhắc theo giờ"
+                : "Theo lịch cố định",
+          },
+          ...(med.condition_names?.length
+            ? [
+                {
+                  label: "Bệnh lý liên quan",
+                  value: med.condition_names.join(", "),
+                },
+              ]
+            : []),
+        ]}
+      />
+      {(hasPrescription || plan) && (
+        <Disclosure
+          label={
+            plan
+              ? `Kế hoạch dùng thuốc (${plan.phases.length} giai đoạn)`
+              : "Thông tin kê đơn"
+          }
+          className="border-t"
         >
+          {hasPrescription && (
+            <DetailsList
+              items={[
+                { label: "Bác sĩ kê đơn", value: med.doctor },
+                { label: "Cơ sở", value: med.facility },
+                {
+                  label: "Ngày kê đơn",
+                  value: med.prescribed_on?.split("-").reverse().join("/"),
+                  numeric: true,
+                },
+              ]}
+            />
+          )}
+          {plan && (
+            <MedicationPlanPreview phases={plan.phases} mode={med.use_mode} />
+          )}
+        </Disclosure>
+      )}
+      {med.use_mode === "as_needed" && status === "active" && (
+        <Button className="w-fit" onClick={() => onRecordPrn(med)}>
           Ghi nhận dùng khi cần
         </Button>
       )}
       {canManage && (
-        <div className="flex flex-wrap gap-2 border-t pt-3">
+        <div className="flex flex-wrap items-start gap-2 border-t pt-3">
           <IconButton
             variant="primary-outline"
             size="icon-sm"
@@ -113,6 +117,33 @@ export function MedicationCard({
             </Button>
           )}
         </div>
+      )}
+    </>
+  )
+  return (
+    <Card
+      className={cn("space-y-3 p-4 sm:p-5", archived && "bg-surface-secondary")}
+    >
+      <div className="flex flex-wrap items-start gap-3">
+        <IconTile icon={Medicine02Icon} tone={archived ? "neutral" : "brand"} />
+        <div className="min-w-0 flex-1 basis-28">
+          <h4 className="text-lg font-semibold tracking-tight wrap-anywhere">
+            {med.name}
+          </h4>
+          {med.strength && (
+            <p className="text-sm wrap-anywhere text-muted-foreground tabular-nums">
+              Hàm lượng {med.strength}
+            </p>
+          )}
+        </div>
+        <TreatmentStatusBadge status={status} />
+      </div>
+      {archived ? (
+        <Disclosure label="Chi tiết thuốc" className="border-t">
+          {information}
+        </Disclosure>
+      ) : (
+        information
       )}
     </Card>
   )

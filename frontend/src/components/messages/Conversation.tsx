@@ -26,7 +26,8 @@ export function ConversationLog({
       role="log"
       aria-label={label}
       aria-live="polite"
-      className="h-[45dvh] min-h-52 overflow-y-auto overscroll-contain px-3 py-4 sm:h-[50dvh] sm:px-4"
+      tabIndex={0}
+      className="h-[45dvh] min-h-52 overflow-y-auto overscroll-contain bg-surface-secondary/50 px-3 py-4 sm:h-[52dvh] sm:px-6"
     >
       {empty && <EmptyState description={empty} />}
       {children}
@@ -78,7 +79,7 @@ export function ConversationMessage({
       >
         {mine && <span className="sr-only">Bạn</span>}
         {!mine && !followsPrevious && author && (
-          <p className="px-3 pb-1 text-[11px] break-words text-muted-foreground">
+          <p className="px-3 pb-1 text-meta font-medium wrap-anywhere text-muted-foreground">
             {author}
           </p>
         )}
@@ -87,8 +88,8 @@ export function ConversationMessage({
           className={cn(
             "max-w-full space-y-2 rounded-[20px] px-3 py-2 text-[15px] leading-5 [overflow-wrap:anywhere] whitespace-pre-wrap",
             mine
-              ? "bg-primary text-primary-foreground"
-              : "bg-[#f0f0f0] text-[#050505] dark:bg-[#303030] dark:text-[#f5f5f5]",
+              ? "bg-brand-ink text-card"
+              : "border bg-card text-card-foreground",
             followsPrevious && (mine ? "rounded-tr-md" : "rounded-tl-md"),
             continuesNext && (mine ? "rounded-br-md" : "rounded-bl-md")
           )}
@@ -99,7 +100,7 @@ export function ConversationMessage({
           <time
             dateTime={dateTime}
             title={fullTime}
-            className="mt-1 px-3 text-[10px] leading-4 text-muted-foreground"
+            className="mt-1 px-3 text-meta text-muted-foreground tabular-nums"
           >
             {sentAt.toLocaleDateString("vi-VN", {
               day: "2-digit",

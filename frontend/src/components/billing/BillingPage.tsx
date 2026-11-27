@@ -19,9 +19,9 @@ export default function BillingPage() {
     <LoadError message={group.refreshError} retry={group.refresh} />
   ) : null
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6">
+    <div className="workspace space-y-6">
       <PageHeader
-        title="Billing and Payroll"
+        title="Thanh toán chăm sóc"
         description="Theo dõi lịch sử thanh toán tiền chăm sóc và các khoản thêm cho caregiver."
       />
       {auth.loading || group.loading ? (

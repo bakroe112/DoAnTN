@@ -59,6 +59,7 @@ export function NavUser() {
             render={
               <SidebarMenuButton
                 size="lg"
+                aria-label="Menu tài khoản"
                 className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
               />
             }
@@ -70,12 +71,14 @@ export function NavUser() {
             />
             <div className="grid flex-1 text-left text-sm leading-tight">
               <span className="truncate font-medium">{displayName}</span>
-              <span className="truncate text-xs">{email}</span>
+              <span className="text-meta truncate text-muted-foreground">
+                {email}
+              </span>
             </div>
             <HugeiconsIcon icon={UnfoldMoreIcon} />
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="min-w-56 rounded-lg"
+            className="max-w-[calc(100vw-2rem)] min-w-56 rounded-xl border shadow-lg"
             side={isMobile ? "bottom" : "right"}
             align="end"
             sideOffset={4}
@@ -88,9 +91,13 @@ export function NavUser() {
                     src={avatarUrl}
                     className="h-8 w-8 rounded-lg"
                   />
-                  <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">{displayName}</span>
-                    <span className="truncate text-xs">{email}</span>
+                  <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
+                    <span className="truncate font-semibold">
+                      {displayName}
+                    </span>
+                    <span className="text-meta truncate text-muted-foreground">
+                      {email}
+                    </span>
                   </div>
                 </div>
               </DropdownMenuLabel>
@@ -102,11 +109,11 @@ export function NavUser() {
                 onClick={() => setOpenMobile(false)}
               >
                 <HugeiconsIcon icon={BadgeIcon} strokeWidth={1.5} />
-                Account
+                Tài khoản
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <HugeiconsIcon icon={CreditCardIcon} strokeWidth={1.5} />
-                Billing
+                Thanh toán
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => {
@@ -115,14 +122,14 @@ export function NavUser() {
                 }}
               >
                 <HugeiconsIcon icon={Notification01Icon} strokeWidth={1.5} />
-                Notifications
+                Thông báo
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem onClick={handleSignOut}>
                 <HugeiconsIcon icon={Logout01Icon} strokeWidth={1.5} />
-                Log out
+                Đăng xuất
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>

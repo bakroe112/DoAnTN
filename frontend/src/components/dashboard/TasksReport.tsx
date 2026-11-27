@@ -7,7 +7,7 @@ import type {
 import { taskLabels } from "@/lib/types/dashboard"
 import { LoadError, PageLoading } from "@/src/components/ui/resource-state"
 import { ReportSection } from "./ReportSection"
-import { ReportCounters } from "./ReportCounters"
+import { MetricGrid } from "@/src/components/shared/metric-grid"
 import { ReportChart } from "./ReportChart"
 import { TaskObjectTable } from "./TaskObjectTable"
 import { reportNumber } from "./report-format"
@@ -40,7 +40,7 @@ export function TasksReport({
         <LoadError message={error} retry={overdue.refresh} />
       ) : (
         overdue.data && (
-          <ReportCounters
+          <MetricGrid
             label="Công việc quá hạn toàn bộ"
             items={[
               {
@@ -62,7 +62,7 @@ export function TasksReport({
       >
         {data && (
           <>
-            <ReportCounters
+            <MetricGrid
               label="Công việc trong khoảng ngày"
               items={taskLabels.map((label, index) => ({
                 label,

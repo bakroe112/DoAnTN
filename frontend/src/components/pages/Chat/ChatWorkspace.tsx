@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react"
-import { useVoicePipeline } from "@/hooks/use-voice-pipeline"
 import { CHAT_ERROR, CHAT_QUESTION_LIMIT } from "@/lib/chat"
 import { ChatRequestError, requestChat } from "@/lib/chat-client"
-import { errorMessage, UserFacingError } from "@/lib/utils/error-message"
+import { errorMessage } from "@/lib/utils/error-message"
 import { Card } from "@/src/components/ui/card"
 import { ChatComposer } from "./ChatComposer"
 import { ChatMessages, type DisplayTurn } from "./ChatMessages"
@@ -27,20 +26,16 @@ export function ChatWorkspace({
 
   useLayoutEffect(() => () => inFlight.current?.abort(), [])
 
-  async function send(raw: string, voiceSignal?: AbortSignal) {
-    if (inFlight.current)
-      throw new UserFacingError("Unity đang trả lời câu hỏi trước.")
-    voiceSignal?.throwIfAborted()
-    const question = raw.trim()
+  async function send() {
+    if (inFlight.current) return
+    const question = input.trim()
     if (!question || Array.from(question).length > CHAT_QUESTION_LIMIT) {
-      throw new UserFacingError("Vui lòng nhập câu hỏi từ 1 đến 2.000 ký tự.")
+      return
     }
 
     const controller = new AbortController()
     inFlight.current = controller
-    const signal = voiceSignal
-      ? AbortSignal.any([voiceSignal, controller.signal])
-      : controller.signal
+    const { signal } = controller
     const turn: DisplayTurn = {
       id: crypto.randomUUID(),
       createdAt: new Date().toISOString(),
@@ -63,10 +58,9 @@ export function ChatWorkspace({
         turns: [...conversation.turns, { ...turn, answer: result.answer }],
         historyToken: result.historyToken,
       })
-      return result.answer
+      setInput("")
     } catch (cause) {
-      if (signal.aborted) throw cause
-      const message = errorMessage(cause, CHAT_ERROR)
+      if (signal.aborted) return
       if (
         cause instanceof ChatRequestError &&
         [401, 403, 409].includes(cause.status)
@@ -74,40 +68,22 @@ export function ChatWorkspace({
         onConversationChange({ turns: [] })
         if (cause.status !== 409) onAccessChanged()
       }
-      if (!voiceSignal) setError(message)
-      throw new UserFacingError(message)
+      setError(errorMessage(cause, CHAT_ERROR))
     } finally {
       inFlight.current = null
-      if (!controller.signal.aborted) setPending(null)
+      if (!signal.aborted) setPending(null)
     }
-  }
-
-  const voice = useVoicePipeline({
-    onTranscriptReady: send,
-    onError: setError,
-  })
-
-  function sendTyped() {
-    void send(input).then(
-      () => setInput(""),
-      () => undefined
-    )
   }
 
   return (
     <Card className="min-w-0 gap-0 overflow-hidden py-0">
       <ChatMessages turns={conversation.turns} pending={pending} />
       <ChatComposer
-        voice={voice}
         input={input}
         busy={pending !== null}
         error={error}
         onInputChange={setInput}
-        onVoiceToggle={() => {
-          setError(null)
-          voice.toggleVoice()
-        }}
-        onSend={sendTyped}
+        onSend={() => void send()}
       />
     </Card>
   )

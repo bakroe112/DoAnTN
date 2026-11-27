@@ -10,6 +10,8 @@ import type { ElderlyProfile } from "@/lib/types/care-group"
 import { treatmentStatus } from "@/lib/medication-plan"
 import { medicationService } from "@/lib/services/medication"
 import { Button } from "@/src/components/ui/button"
+import { PageHeader } from "@/src/components/ui/page-header"
+import { Callout } from "@/src/components/shared/callout"
 import { MedicationBrowser } from "./MedicationBrowser"
 import { MedicationForm } from "./MedicationForm"
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog"
@@ -23,6 +25,7 @@ interface Props {
   profiles: ElderlyProfile[]
   canManage: boolean
   onSelect: (id: string) => void
+  embedded?: boolean
 }
 
 export function MedicationWorkspace({
@@ -30,6 +33,7 @@ export function MedicationWorkspace({
   profiles,
   canManage,
   onSelect,
+  embedded = false,
 }: Props) {
   const { medications, logs, doses, now, loading, error, reload } =
     useElderlyMedications(elderlyId)
@@ -74,29 +78,31 @@ export function MedicationWorkspace({
   }
 
   return (
-    <div className="flex-1 space-y-5 overflow-y-auto p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          Thuốc của{" "}
-          <span className="font-medium text-foreground">{selectedName}</span>
-        </p>
-        {canManage && (
-          <Button
-            disabled={loading || !!error}
-            onClick={() => {
-              setEditing(null)
-              setFormOpen(true)
-            }}
-          >
-            Thêm thuốc
-          </Button>
-        )}
-      </div>
+    <div className="min-w-0 flex-1 space-y-5">
+      <PageHeader
+        as="h2"
+        title={embedded ? "Quản lý thuốc" : selectedName}
+        actions={
+          canManage && (
+            <Button
+              disabled={loading || !!error}
+              onClick={() => {
+                setEditing(null)
+                setFormOpen(true)
+              }}
+            >
+              Thêm thuốc
+            </Button>
+          )
+        }
+      />
       {!canManage && (
-        <p className="text-sm text-muted-foreground">
-          Bạn có thể xem thuốc và ghi nhận việc uống thuốc. Chủ nhóm quản lý
-          thông tin thuốc và lịch uống, hoặc cấp quyền cho thành viên.
-        </p>
+        <Callout>
+          <p>
+            Bạn có thể xem thuốc và ghi nhận việc uống thuốc. Chủ nhóm quản lý
+            thông tin thuốc và lịch uống, hoặc cấp quyền cho thành viên.
+          </p>
+        </Callout>
       )}
       <MedicationBrowser
         key={elderlyId}

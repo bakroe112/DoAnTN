@@ -73,9 +73,17 @@ export function StatusUpdateDialog({
         </DialogHeader>
 
         <fieldset disabled={loading} className="space-y-4">
-          <p className="text-sm">
-            Lịch hẹn: {scheduled.date} • {scheduled.time}
-          </p>
+          <dl className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-surface-secondary p-3">
+            <dt className="text-sm text-muted-foreground">Lịch uống</dt>
+            <dd>
+              <time
+                dateTime={scheduledTime}
+                className="font-semibold tabular-nums"
+              >
+                {scheduled.time} · {scheduled.date}
+              </time>
+            </dd>
+          </dl>
           <FormField label="Trạng thái" htmlFor="status">
             <NativeSelect
               id="status"

@@ -1,6 +1,6 @@
 import type { ElderlyReport, ReportResource } from "@/lib/types/dashboard"
 import { ReportSection } from "./ReportSection"
-import { ReportCounters } from "./ReportCounters"
+import { MetricGrid } from "@/src/components/shared/metric-grid"
 import { ReportObjectTable } from "./ReportObjectTable"
 import { ElderHealthDetails } from "./ElderHealthDetails"
 import { reportNumber } from "./report-format"
@@ -36,7 +36,7 @@ export function EldersReport({
       empty={!data?.total}    >
       {data && (
         <>
-          <ReportCounters
+          <MetricGrid
             label="Thống kê sức khỏe người cao tuổi"
             items={[
               {

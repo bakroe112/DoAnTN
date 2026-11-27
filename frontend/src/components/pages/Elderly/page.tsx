@@ -52,7 +52,7 @@ export default function ElderlyContainerPage() {
     )
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="workspace space-y-6">
       <PageHeader title="Người cao tuổi" />
       {auth.error && <LoadError message={auth.error} retry={auth.refresh} />}
       {group.loading ? (

@@ -56,7 +56,7 @@ function GroupChat() {
 export default function ChatContainerPage() {
   const auth = useCurrentUser()
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-4 p-4 sm:p-6">
+    <div className="workspace max-w-5xl space-y-4">
       <PageHeader
         title="Chatbot"
         description="Hỏi Unity về thông tin trong nhóm chăm sóc."

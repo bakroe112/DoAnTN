@@ -21,7 +21,7 @@ export function CameraEventVideo({ event }: { event: CameraDetectionEvent }) {
   const state = cameraVideoState(event)
   const duration = cameraVideoDuration(event)
   if (state !== "ready") {
-    return <span className="font-sans text-muted-foreground">{stateLabels[state]}</span>
+    return <span className="font-sans text-muted-foreground text-sm">- {stateLabels[state]}</span>
   }
 
   return (
@@ -37,7 +37,7 @@ export function CameraEventVideo({ event }: { event: CameraDetectionEvent }) {
             />
           }
         />
-        {duration && <span className="tabular-nums">{duration}</span>}
+        {duration && <span className="tabular-nums text-sm">{duration}</span>}
       </span>
       <DialogContent className="max-w-3xl">
         <DialogTitle>Video phát hiện ngã - {event.camera_name}</DialogTitle>

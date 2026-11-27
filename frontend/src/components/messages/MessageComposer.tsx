@@ -71,7 +71,7 @@ export function MessageComposer({
     })
   }
   return (
-    <form onSubmit={submit} className="space-y-3 border-t p-4">
+    <form onSubmit={submit} className="space-y-3 border-t bg-card p-4 sm:px-6">
       <label htmlFor={id} className="text-sm font-medium">
         Tin nhắn
       </label>

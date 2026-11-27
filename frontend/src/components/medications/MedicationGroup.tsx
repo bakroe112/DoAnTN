@@ -58,11 +58,10 @@ export function MedicationGroup({
     }
   }, [groupId, attempt])
 
-  if (loading) return <Skeleton className="m-6 h-48" />
+  if (loading) return <Skeleton className="h-48" />
   if (error)
     return (
       <LoadError
-        className="m-6"
         message="Không thể tải danh sách người cao tuổi."
         retry={() => setAttempt((v) => v + 1)}
       />
@@ -73,7 +72,7 @@ export function MedicationGroup({
         className="p-6"
         description="Nhóm chưa có người cao tuổi để quản lý thuốc."
         action={
-          <Link href="/elderly" className="text-sm text-primary underline">
+          <Link href="/elderly" className="text-sm text-brand-ink underline">
             Xem hồ sơ người cao tuổi
           </Link>
         }
@@ -82,7 +81,7 @@ export function MedicationGroup({
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 px-6 pt-4">
+      <div className="flex flex-wrap items-center gap-3 border-b pb-4">
         <label htmlFor="medication-profile" className="text-sm font-medium">
           Người cao tuổi
         </label>

@@ -27,12 +27,11 @@ export default function MedicationsPage() {
   const { user } = useCurrentUser()
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="space-y-4 border-b border-border bg-background px-6 py-4">
+    <div className="workspace space-y-5">
+      <div className="space-y-4">
         <PageHeader
           title="Quản lý thuốc"
           description="Theo dõi thuốc và lịch sử uống thuốc theo từng người cao tuổi"
-          titleClassName="text-page-title"
         />
         <GroupSelector
           groups={groups}
@@ -45,15 +44,12 @@ export default function MedicationsPage() {
         />
       </div>
       {permissions.error && (
-        <div className="px-6 pt-4">
-          <LoadError message={permissions.error} retry={permissions.refresh} />
-        </div>
+        <LoadError message={permissions.error} retry={permissions.refresh} />
       )}
       {loading ? (
-        <Skeleton className="m-6 h-48" />
+        <Skeleton className="h-48" />
       ) : error ? (
         <LoadError
-          className="m-6"
           message="Không thể tải nhóm chăm sóc."
           retry={refresh}
         />

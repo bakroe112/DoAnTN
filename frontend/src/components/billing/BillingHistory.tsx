@@ -41,13 +41,18 @@ export function BillingHistory({
           description="Chưa có khoản thanh toán phù hợp với bộ lọc."
         />
       ) : (
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto"
+          tabIndex={0}
+          role="region"
+          aria-label="Bảng lịch sử thanh toán"
+        >
           <table className="w-full min-w-[680px] text-left text-sm">
             <caption className="sr-only">
               Lịch sử thanh toán caregiver, tiền chăm sóc, khoản thêm và tổng
               tiền.
             </caption>
-            <thead className="bg-muted/50 text-muted-foreground">
+            <thead className="bg-surface-secondary text-muted-foreground">
               <tr>
                 {[
                   "Caregiver",
@@ -69,7 +74,10 @@ export function BillingHistory({
             </thead>
             <tbody className="divide-y">
               {rows.map((payment) => (
-                <tr key={payment.id} className="align-top">
+                <tr
+                  key={payment.id}
+                  className="align-top hover:bg-surface-secondary/60"
+                >
                   <th scope="row" className="max-w-64 px-5 py-4 font-medium">
                     <span className="break-words">
                       {payment.caregiver_name}
@@ -91,7 +99,7 @@ export function BillingHistory({
                   <td className="px-5 py-4 text-right whitespace-nowrap tabular-nums">
                     {formatMoney(payment.extra)}
                   </td>
-                  <td className="px-5 py-4 text-right font-semibold whitespace-nowrap text-primary tabular-nums">
+                  <td className="px-5 py-4 text-right font-semibold whitespace-nowrap text-brand-ink tabular-nums">
                     {formatMoney(payment.total)}
                   </td>
                   <td className="px-5 py-4 text-right whitespace-nowrap">

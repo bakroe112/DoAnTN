@@ -34,9 +34,9 @@ export function GroupSelector({
   const id = useId()
   if (groups.length < (showSingle ? 1 : 2)) return null
   return (
-    <div className="flex items-center gap-2 text-sm">
-      <label htmlFor={id} className="text-muted-foreground">
-        Nhóm chăm sóc:
+    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+      <label htmlFor={id} className="font-medium text-foreground">
+        Nhóm chăm sóc
       </label>
       <NativeSelect
         id={id}

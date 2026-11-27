@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import { Button } from "./button"
 import { Skeleton } from "./skeleton"
+import { Callout } from "../shared/callout"
 
 export function LoadError({
   message,
@@ -13,24 +14,18 @@ export function LoadError({
   className?: string
 }) {
   return (
-    <div
-      role="alert"
-      className={cn(
-        "rounded-xl bg-destructive/10 p-4 text-sm text-destructive",
-        className
-      )}
-    >
-      <p>{message}</p>
+    <Callout tone="danger" className={className}>
+      <p role="alert">{message}</p>
       <Button
         type="button"
         variant="outline"
         size="sm"
-        className="mt-2"
+        className="bg-card text-foreground"
         onClick={retry}
       >
         Thử lại
       </Button>
-    </div>
+    </Callout>
   )
 }
 
@@ -71,7 +66,7 @@ export function EmptyState({
   className?: string
 }) {
   return (
-    <div className={cn("space-y-2 text-sm text-muted-foreground", className)}>
+    <div className={cn("space-y-2 rounded-xl bg-surface-secondary px-4 py-3 text-sm leading-relaxed text-muted-foreground wrap-anywhere", className)}>
       {title && <p className="font-medium text-foreground">{title}</p>}
       <p>{description}</p>
       {action && <div>{action}</div>}

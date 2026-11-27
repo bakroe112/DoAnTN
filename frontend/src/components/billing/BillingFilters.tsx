@@ -28,7 +28,7 @@ export function BillingFilters({
   onCreate: () => void
 }) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 rounded-2xl border bg-card p-4 sm:p-5">
       <div className="flex flex-wrap items-end gap-3">
         <FormField label="Tháng thanh toán" className="w-full sm:w-auto">
           <Input

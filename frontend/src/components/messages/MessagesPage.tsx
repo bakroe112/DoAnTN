@@ -15,9 +15,9 @@ export default function MessagesPage() {
   const auth = useCurrentUser()
   const group = useCareGroup()
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-4 p-4 sm:p-6">
+    <div className="workspace max-w-5xl space-y-4">
       <PageHeader
-        title="Message"
+        title="Tin nhắn nhóm"
         description="Trao đổi với các thành viên trong nhóm chăm sóc."
       />
       {auth.loading || group.loading ? (

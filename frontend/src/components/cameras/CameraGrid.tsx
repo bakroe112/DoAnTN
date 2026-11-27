@@ -10,10 +10,9 @@ export function CameraGrid({ cameras, paused = false }: { cameras: Camera[]; pau
     </div>
   )
   return (
-    <div aria-label="Camera của nhóm" className={`grid gap-px bg-border ${enabled.length > 1 ? "sm:grid-cols-2" : "grid-cols-1"}`}>
-      {enabled.map((camera, index) => (
-        <CameraTile key={camera.id} camera={camera} paused={paused}
-          className={enabled.length > 1 && enabled.length % 2 === 1 && index === enabled.length - 1 ? "sm:col-span-2" : ""} />
+    <div aria-label="Camera của nhóm" className={`grid gap-px bg-border ${enabled.length > 1 ? "md:grid-cols-2" : "grid-cols-1"}`}>
+      {enabled.map((camera) => (
+        <CameraTile key={camera.id} camera={camera} paused={paused} />
       ))}
     </div>
   )

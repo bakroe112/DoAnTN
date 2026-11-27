@@ -9,8 +9,6 @@ from app.cameras.router import router as camera_router
 from app.cameras.settings import CameraSettings
 from app.cameras.store import CameraStore
 
-from app.api.stt import router as stt_router
-
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -30,5 +28,4 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
-app.include_router(stt_router)
 app.include_router(camera_router)

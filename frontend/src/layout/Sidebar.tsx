@@ -1,12 +1,7 @@
 "use client"
 
-//  AppSidebar - primary navigation sidebar for ElderCare AI.
-//
-//  Uses the shadcn/ui Sidebar primitive with HugeIcons (project-standard icon library).
-//  Nav items are intentionally unlinked until their respective pages are implemented.
-//
-//  Keyboard shortcut: Ctrl/Cmd + B toggles the sidebar (wired up inside SidebarProvider).
-
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { NavUser } from "./NavUser"
 import {
   Sidebar,
@@ -21,6 +16,8 @@ import {
   SidebarMenuItem,
   SidebarRail,
   SidebarSeparator,
+  SidebarTrigger,
+  useSidebar,
 } from "@/src/components/ui/sidebar"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
@@ -36,95 +33,98 @@ import {
   Invoice01Icon,
 } from "@hugeicons/core-free-icons"
 
-//  Navigation items
-const navItems = [
+const navigation = [
   {
-    label: "Dashboard",
-    icon: DashboardSquare01Icon,
-    href: "/",
+    label: "Theo dõi chăm sóc",
+    items: [
+      { label: "Tổng quan", icon: DashboardSquare01Icon, href: "/" },
+      { label: "Công việc", icon: CheckListIcon, href: "/todos" },
+      { label: "Người cao tuổi", icon: UserMultipleIcon, href: "/elderly" },
+      { label: "Quản lý thuốc", icon: Medicine02Icon, href: "/medications" },
+      { label: "Camera", icon: CctvCameraIcon, href: "/camera-check" },
+    ],
   },
   {
-    label: "Todo List",
-    icon: CheckListIcon,
-    href: "/todos",
-  },
-  {
-    label: "Elderly",
-    icon: UserMultipleIcon,
-    href: "/elderly",
-  },
-  {
-    label: "Care Group",
-    icon: UserGroupIcon,
-    href: "/care-group",
-  },
-  {
-    label: "Message",
-    icon: Chat01Icon,
-    href: "/messages",
-  },
-  {
-    label: "Chatbot",
-    icon: BotIcon,
-    href: "/chat",
-  },
-  {
-    label: "Medications",
-    icon: Medicine02Icon,
-    href: "/medications",
-  },
-  {
-    label: "Billing and Payroll",
-    icon: Invoice01Icon,
-    href: "/billing-payroll",
-  },
-  {
-    label: "Camera Check",
-    icon: CctvCameraIcon,
-    href: "/camera-check",
+    label: "Nhóm và trao đổi",
+    items: [
+      { label: "Nhóm chăm sóc", icon: UserGroupIcon, href: "/care-group" },
+      { label: "Tin nhắn", icon: Chat01Icon, href: "/messages" },
+      { label: "Chatbot", icon: BotIcon, href: "/chat" },
+      { label: "Thanh toán", icon: Invoice01Icon, href: "/billing-payroll" },
+    ],
   },
 ]
 
 export default function AppSidebar() {
+  const pathname = usePathname()
+  const { setOpenMobile } = useSidebar()
   return (
     <Sidebar collapsible="icon">
-      {/* Brand header - shows app name when expanded, collapses to a dot when icon-only */}
-      <SidebarHeader>
-        <div className="flex items-center gap-2 px-1 py-1 group-data-[collapsible=icon]:hidden">
-          <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-            <HugeiconsIcon icon={CaduceusIcon} className="size-4" />
-          </div>
-          <span
-            className="text-status font-semibold tracking-tight text-sidebar-primary"
-            aria-label="ElderCare AI"
-          >
+      <SidebarHeader className="flex-row items-center gap-2 p-3 group-data-[collapsible=icon]:justify-center">
+        <Link
+          href="/"
+          onClick={() => setOpenMobile(false)}
+          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg group-data-[collapsible=icon]:hidden"
+          aria-label="Trang chủ ElderCare AI"
+        >
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-ink text-card">
+            <HugeiconsIcon
+              icon={CaduceusIcon}
+              aria-hidden="true"
+              className="size-5"
+            />
+          </span>
+          <span className="text-base font-bold tracking-tight text-foreground">
             ElderCare AI
           </span>
-        </div>
+        </Link>
+        <SidebarTrigger
+          className="hidden shrink-0 md:inline-flex"
+          aria-label="Thu gọn hoặc mở menu điều hướng"
+        />
       </SidebarHeader>
 
       <SidebarSeparator />
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {navItems.map((item) => (
-                <SidebarMenuItem key={item.label}>
-                  <SidebarMenuButton
-                    tooltip={item.label}
-                    aria-label={item.label}
-                    render={<a href={item.href} />}
-                  >
-                    <HugeiconsIcon icon={item.icon} strokeWidth={1.5} />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {navigation.map(({ label, items }) => (
+          <SidebarGroup key={label}>
+            <SidebarGroupLabel className="font-semibold text-muted-foreground">
+              {label}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {items.map((item) => {
+                  const active = pathname === item.href
+                  return (
+                    <SidebarMenuItem key={item.href}>
+                      <SidebarMenuButton
+                        tooltip={item.label}
+                        aria-label={item.label}
+                        isActive={active}
+                        render={
+                          <Link
+                            href={item.href}
+                            onClick={() => setOpenMobile(false)}
+                            aria-current={active ? "page" : undefined}
+                          />
+                        }
+                        className="h-10 rounded-lg data-[active=true]:bg-brand-soft data-[active=true]:text-brand-ink"
+                      >
+                        <HugeiconsIcon
+                          icon={item.icon}
+                          aria-hidden="true"
+                          strokeWidth={1.8}
+                        />
+                        <span>{item.label}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
 
       {/* User footer */}

@@ -33,13 +33,13 @@ export function MedicationBrowserFilters(props: Props) {
     <section
       id={id}
       aria-label={`Bộ lọc ${label}`}
-      className="space-y-3 rounded-xl border border-primary/20 bg-primary/10 p-4"
+      className="space-y-3 rounded-xl border bg-surface-secondary p-4"
     >
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-semibold">Bộ lọc {label}</h2>
         <IconButton
           type="button"
-          variant="destructive"
+          variant="outline"
           onClick={onReset}
           icon={FilterRemoveIcon}
           label={
@@ -61,13 +61,13 @@ export function MedicationBrowserFilters(props: Props) {
           />
         )}
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-meta text-muted-foreground">
         {tab === "list"
           ? "Giai đoạn và nhóm lịch uống theo ngày đã chọn, mặc định là hôm nay. Ngày được đối chiếu với kế hoạch hiện tại."
           : "Lọc theo ngày hẹn uống. Thuốc dùng khi cần và dữ liệu cũ theo ngày thực tế hoặc ngày ghi nhận (giờ Việt Nam)."}
       </p>
       {invalidRange && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-danger-ink">
           Ngày kết thúc phải từ ngày bắt đầu trở đi.
         </p>
       )}

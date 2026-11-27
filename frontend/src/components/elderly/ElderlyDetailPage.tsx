@@ -2,10 +2,12 @@
 
 import Link from "next/link"
 import { useState } from "react"
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
 import { TabNavigation } from "@/src/components/ui/tab-navigation"
 import { useElderlyDetail } from "@/lib/hooks/use-elderly"
 import { useCarePermissions } from "@/lib/hooks/use-care-permissions"
-import { Card } from "@/src/components/ui/card"
+import { ProfileAvatar } from "@/src/components/account/ProfileAvatar"
 import { HealthWorkspace } from "@/src/components/health/HealthWorkspace"
 import { HealthSummary } from "@/src/components/health/HealthSummary"
 import { MedicationWorkspace } from "@/src/components/medications/MedicationWorkspace"
@@ -58,9 +60,17 @@ export function ElderlyDetailPage({
     )
   }
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 p-4 sm:p-6">
-      <Link href="/elderly" className="text-sm text-primary underline">
-        Về danh sách người cao tuổi
+    <div className="workspace space-y-5">
+      <Link
+        href="/elderly"
+        className="inline-flex min-h-9 items-center gap-2 rounded-md text-sm font-medium text-brand-ink underline-offset-4 hover:underline"
+      >
+        <HugeiconsIcon
+          icon={ArrowLeft01Icon}
+          aria-hidden="true"
+          className="size-4"
+        />
+        Danh sách người cao tuổi
       </Link>
       {detail.loading ? (
         <LoadingState>Đang tải hồ sơ...</LoadingState>
@@ -74,8 +84,20 @@ export function ElderlyDetailPage({
         <>
           <PageHeader
             title={detail.data.full_name}
-            description="Hồ sơ và quá trình chăm sóc sức khỏe"
-            titleClassName="text-2xl font-semibold break-words"
+            description={
+              detail.data.date_of_birth
+                ? `Ngày sinh ${detail.data.date_of_birth.split("-").reverse().join("/")}`
+                : "Hồ sơ người cao tuổi"
+            }
+            leading={
+              <ProfileAvatar
+                name={detail.data.full_name}
+                src={detail.data.avatar_url}
+                className="size-14 sm:size-16"
+              />
+            }
+            className="rounded-2xl border bg-card p-4 sm:p-6"
+            descriptionClassName="tabular-nums"
           />
           {permissions.error && (
             <LoadError
@@ -89,12 +111,13 @@ export function ElderlyDetailPage({
             onValueChange={selectTab}
             label="Hồ sơ người cao tuổi"
             idPrefix="elderly"
+            className="flex-wrap"
           />
-          <Card
+          <div
             role="tabpanel"
             id={`elderly-panel-${tab}`}
             aria-labelledby={`elderly-tab-${tab}`}
-            className="p-4 sm:p-6"
+            className="min-w-0"
           >
             {visitedTabs.has("info") && (
               <div hidden={tab !== "info"}>
@@ -115,6 +138,7 @@ export function ElderlyDetailPage({
             {visitedTabs.has("medications") && (
               <div hidden={tab !== "medications"}>
                 <MedicationWorkspace
+                  embedded
                   elderlyId={id}
                   profiles={[detail.data]}
                   canManage={permissions.canManageMedications}
@@ -124,7 +148,7 @@ export function ElderlyDetailPage({
             )}
             {tab === "history" && <MedicationHistory elderlyId={id} />}
             {tab === "summary" && <HealthSummary profile={detail.data} />}
-          </Card>
+          </div>
         </>
       )}
     </div>

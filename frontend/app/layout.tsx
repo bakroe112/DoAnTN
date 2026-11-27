@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils"
 import AppShell from "@/src/layout/AppShell"
 
 const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
 })
 

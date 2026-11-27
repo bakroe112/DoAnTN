@@ -42,7 +42,7 @@ export function ChatMessages({
                 <AvatarImage
                   src="/images/avatar/AI_avatar.png"
                   alt="Unity"
-                  className="border-[1.5px] border-teal-900 bg-teal-600"
+                  className="border border-brand-ink bg-brand-soft"
                 />
               </Avatar>
             }

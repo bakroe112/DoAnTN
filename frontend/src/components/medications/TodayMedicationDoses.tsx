@@ -1,8 +1,13 @@
+import { Calendar03Icon } from "@hugeicons/core-free-icons"
 import type { ScheduledDose } from "@/lib/types/medication"
 import { isDoseOverdue } from "@/lib/medication-doses"
 import { Button } from "@/src/components/ui/button"
-import { MedicationStatusBadge } from "./MedicationStatusBadge"
+import { Card } from "@/src/components/ui/card"
+import { PageHeader } from "@/src/components/ui/page-header"
 import { EmptyState } from "@/src/components/ui/resource-state"
+import { Disclosure } from "@/src/components/shared/disclosure"
+import { IconTile } from "@/src/components/shared/icon-tile"
+import { MedicationStatusBadge } from "./MedicationStatusBadge"
 
 interface Props {
   doses: ScheduledDose[]
@@ -10,40 +15,83 @@ interface Props {
   onRecord: (dose: ScheduledDose) => void
 }
 
-export function TodayMedicationDoses({ doses, now, onRecord }: Props) {
+function DoseList({ doses, now, onRecord }: Props) {
   return (
-    <div className="space-y-2 border-t pt-3">
-      <p className="text-sm font-medium">Liều hôm nay</p>
-      {!doses.length && <EmptyState description="Hôm nay không có lịch uống" />}
+    <ul className="divide-y border-t">
       {doses.map((dose) => (
-        <div
-          key={dose.scheduled_time}
-          className="space-y-2 rounded-lg bg-muted/30 p-3"
+        <li
+          key={`${dose.medication_id}:${dose.schedule_id}:${dose.scheduled_time}`}
+          className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-3 py-3 md:grid-cols-[5.25rem_minmax(0,1fr)_auto] md:items-center md:gap-x-4"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-medium">{dose.time}</span>
-            <MedicationStatusBadge status={dose.status} />
-          </div>
-          <p className="text-sm font-medium">Liều: {dose.dosage}</p>
-          {dose.instructions && (
-            <p className="text-sm whitespace-pre-wrap text-muted-foreground">
-              {dose.instructions}
-            </p>
-          )}
-          {isDoseOverdue(dose, now) && (
-            <p className="text-xs text-risk-medium">Quá giờ, chưa xác nhận</p>
-          )}
-          <Button
-            size="sm"
-            variant={dose.status === "PENDING" ? "default" : "outline"}
-            className="w-full"
-            onClick={() => onRecord(dose)}
-            aria-label={`Ghi nhận ${dose.medication_name} lúc ${dose.time}`}
+          <time
+            dateTime={dose.scheduled_time}
+            className="rounded-lg bg-surface-secondary px-2.5 py-2 text-center text-lg font-semibold tracking-tight tabular-nums"
           >
-            {dose.status === "PENDING" ? "Đã uống" : "Cập nhật trạng thái"}
-          </Button>
-        </div>
+            {dose.time}
+          </time>
+          <div className="min-w-0 space-y-1">
+            <p className="font-semibold wrap-anywhere">
+              {dose.medication_name}
+            </p>
+            <p className="text-sm font-medium wrap-anywhere tabular-nums">
+              {dose.dosage || "Chưa cập nhật liều"}
+            </p>
+            {dose.instructions && (
+              <p className="text-sm wrap-anywhere whitespace-pre-wrap text-muted-foreground">
+                {dose.instructions}
+              </p>
+            )}
+          </div>
+          <div className="col-span-2 flex flex-wrap items-center gap-2 md:col-span-1 md:justify-end">
+            {isDoseOverdue(dose, now) ? (
+              <p className="text-meta font-medium text-warning-ink">
+                Quá giờ, chưa xác nhận
+              </p>
+            ) : (
+              <MedicationStatusBadge status={dose.status} />
+            )}
+            <Button
+              variant={dose.status === "PENDING" ? "default" : "outline"}
+              onClick={() => onRecord(dose)}
+              aria-label={`${dose.status === "PENDING" ? "Ghi nhận" : "Cập nhật"} ${dose.medication_name} lúc ${dose.time}`}
+            >
+              {dose.status === "PENDING"
+                ? "Ghi nhận liều"
+                : "Cập nhật trạng thái"}
+            </Button>
+          </div>
+        </li>
       ))}
-    </div>
+    </ul>
+  )
+}
+
+export function TodayMedicationDoses({ doses, now, onRecord }: Props) {
+  const pending = doses.filter((dose) => dose.status === "PENDING")
+  const recorded = doses.filter((dose) => dose.status !== "PENDING")
+  return (
+    <Card className="space-y-3 p-4 sm:p-5">
+      <PageHeader
+        as="h3"
+        title="Lịch uống hôm nay"
+        description={
+          doses.length > 0
+            ? `${pending.length} liều cần ghi nhận · Giờ Việt Nam`
+            : undefined
+        }
+        leading={<IconTile icon={Calendar03Icon} />}
+      />
+      {!doses.length && (
+        <EmptyState description="Hôm nay không có liều theo lịch." />
+      )}
+      {pending.length > 0 && (
+        <DoseList doses={pending} now={now} onRecord={onRecord} />
+      )}
+      {recorded.length > 0 && (
+        <Disclosure label={`Các liều đã có trạng thái (${recorded.length})`}>
+          <DoseList doses={recorded} now={now} onRecord={onRecord} />
+        </Disclosure>
+      )}
+    </Card>
   )
 }

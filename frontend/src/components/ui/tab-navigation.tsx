@@ -50,7 +50,7 @@ export function TabNavigation<T extends string>({
       role="tablist"
       aria-label={label}
       onKeyDown={navigate}
-      className={cn("flex gap-2 overflow-x-auto pb-2", className)}
+      className={cn("flex min-w-0 max-w-full gap-1.5 overflow-x-auto rounded-xl border bg-card p-1.5", className)}
     >
       {keys.map((key) => (
         <Button
@@ -61,7 +61,8 @@ export function TabNavigation<T extends string>({
           aria-selected={value === key}
           aria-controls={`${idPrefix}-panel-${key}`}
           tabIndex={value === key ? 0 : -1}
-          variant={value === key ? "default" : "outline"}
+          variant={value === key ? "primary-outline" : "ghost"}
+          className="min-h-10 rounded-lg px-3.5"
           onClick={() => onValueChange(key)}
         >
           {items[key]}

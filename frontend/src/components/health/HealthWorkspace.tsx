@@ -6,6 +6,7 @@ import { useResource } from "@/lib/hooks/use-resource"
 import { Button } from "@/src/components/ui/button"
 import { HealthRecordForm } from "./HealthRecordForm"
 import { HealthRecordView } from "./HealthRecordView"
+import { PageHeader } from "@/src/components/ui/page-header"
 import { LoadingState, LoadError } from "@/src/components/ui/resource-state"
 
 export function HealthWorkspace({
@@ -28,12 +29,16 @@ export function HealthWorkspace({
   if (!resource.data) return null
   return (
     <section className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Hồ sơ sức khỏe</h2>
-        {canEdit && !editing && (
-          <Button onClick={() => setEditing(true)}>Cập nhật hồ sơ</Button>
-        )}
-      </div>
+      <PageHeader
+        as="h2"
+        title="Hồ sơ sức khỏe"
+        actions={
+          canEdit &&
+          !editing && (
+            <Button onClick={() => setEditing(true)}>Cập nhật hồ sơ</Button>
+          )
+        }
+      />
       {editing ? (
         <HealthRecordForm
           record={resource.data}

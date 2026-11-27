@@ -50,8 +50,8 @@ export function CameraTile({ camera, paused, className }: { camera: Camera; paus
         <p role="status" className={cn("max-w-xs text-xs sm:text-sm", !paused && streamFailed && "text-destructive")}>{message}</p>
         {!paused && <button type="button" onClick={retry} className="text-xs underline underline-offset-4">Kết nối lại</button>}
       </div>}
-      <span className={cn("absolute left-3 top-3 rounded-full px-2 py-1 text-[10px] font-medium",
-        live ? "bg-emerald-600 text-white" : "bg-background/80 text-muted-foreground")}>{live ? "● LIVE" : "● OFFLINE"}</span>
+      <span className={cn("absolute left-3 top-3 rounded-full px-2 py-1 text-meta font-medium",
+        live ? "bg-success-soft text-success-ink" : "bg-card text-muted-foreground")}>{live ? "Đang phát" : "Chưa phát"}</span>
       <button type="button" aria-label={`Phóng lớn ${camera.name}`} onClick={fullscreen}
         className="absolute right-2 top-2 rounded-lg bg-black/40 p-2 text-white hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-primary">
         <HugeiconsIcon icon={Maximize01Icon} className="size-4" />

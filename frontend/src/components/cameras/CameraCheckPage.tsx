@@ -21,9 +21,9 @@ export default function CameraCheckPage() {
     <LoadError message={group.refreshError} retry={group.refresh} />
   ) : null
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:p-6">
+    <div className="workspace space-y-4">
       <PageHeader
-        title="Camera Check"
+        title="Theo dõi camera"
         description="Theo dõi camera và các dấu hiệu cần kiểm tra trong nhóm chăm sóc."
       />
       {auth.loading || group.loading ? (
@@ -62,6 +62,6 @@ export default function CameraCheckPage() {
           />
         </>
       )}
-    </main>
+    </div>
   )
 }

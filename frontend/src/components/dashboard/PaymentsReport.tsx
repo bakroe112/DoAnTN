@@ -5,7 +5,7 @@ import type {
 } from "@/lib/types/dashboard"
 import { paymentLabels } from "@/lib/types/dashboard"
 import { ReportSection } from "./ReportSection"
-import { ReportCounters } from "./ReportCounters"
+import { MetricGrid } from "@/src/components/shared/metric-grid"
 import { ReportTimeChart } from "./ReportTimeChart"
 import { PaymentObjectTable } from "./PaymentObjectTable"
 import { reportMoney, reportNumber } from "./report-format"
@@ -36,7 +36,7 @@ export function PaymentsReport({
     >
       {data && (
         <>
-          <ReportCounters
+          <MetricGrid
             label="Thống kê thanh toán"
             items={labels.map((label, index) => ({
               label,

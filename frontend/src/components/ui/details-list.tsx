@@ -5,10 +5,12 @@ export function DetailsList({
   items,
   layout = "grid",
   className,
+  valueClassName,
 }: {
-  items: { label: string; value: ReactNode }[]
+  items: { label: string; value: ReactNode; numeric?: boolean }[]
   layout?: "grid" | "list"
   className?: string
+  valueClassName?: string
 }) {
   return (
     <dl
@@ -18,25 +20,25 @@ export function DetailsList({
         className
       )}
     >
-      {items.map(({ label, value }) => (
-        <div key={label}>
-          <dt
-            className={
-              layout === "grid" ? "font-medium" : "text-muted-foreground"
-            }
-          >
-            {label}
-          </dt>
-          <dd
-            className={cn(
-              "break-words whitespace-pre-wrap",
-              layout === "grid" && "mt-1 text-muted-foreground"
-            )}
-          >
-            {value == null || value === "" ? "Chưa cập nhật" : value}
-          </dd>
-        </div>
-      ))}
+      {items.map(({ label, value, numeric }) => {
+        const missing =
+          value == null || (typeof value === "string" && !value.trim())
+        return (
+          <div key={label} className="min-w-0">
+            <dt className="text-meta text-muted-foreground">{label}</dt>
+            <dd
+              className={cn(
+                "mt-1 font-medium wrap-anywhere whitespace-pre-wrap",
+                numeric && "tabular-nums",
+                valueClassName,
+                missing && "font-normal text-muted-foreground"
+              )}
+            >
+              {missing ? "Chưa cập nhật" : value}
+            </dd>
+          </div>
+        )
+      })}
     </dl>
   )
 }

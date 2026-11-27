@@ -20,7 +20,7 @@ export function TodoToolbar({
   onFilter: (filter: TodoFilter) => void
 }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
       <div className="flex flex-wrap items-end gap-3">
         <FormField label="Ngày thực hiện" className="w-full sm:w-auto">
           <Input

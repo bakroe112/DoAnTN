@@ -5,6 +5,8 @@ import { useCameraCheck } from "@/lib/hooks/use-camera-check"
 import { deleteCamera, updateCamera } from "@/lib/services/cameras"
 import type { Camera } from "@/lib/types/camera"
 import { Button } from "@/src/components/ui/button"
+import { PageHeader } from "@/src/components/ui/page-header"
+import { Callout } from "@/src/components/shared/callout"
 import {
   Dialog,
   DialogContent,
@@ -64,14 +66,19 @@ export function CameraWorkspace({
         <LoadError message={cameras.error} retry={cameras.refresh} />
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">{enabled.length} camera đang bật · {enabled.filter((camera) => camera.status === "online").length} có tín hiệu</p>
-            {isOwner && <Button onClick={() => setEditor(null)}>Thêm camera</Button>}
-          </div>
+          <PageHeader
+            as="h2"
+            title="Camera của nhóm"
+            description={`${enabled.length} camera đang bật · ${enabled.filter((camera) => camera.status === "online").length} có tín hiệu`}
+            descriptionClassName="tabular-nums"
+            actions={isOwner && <Button onClick={() => setEditor(null)}>Thêm camera</Button>}
+          />
           {cameras.refreshError && <LoadError message={cameras.refreshError} retry={cameras.refresh} />}
-          {cameras.data?.warning && <p role="status" className="text-sm text-muted-foreground">{cameras.data.warning}</p>}
-          <div className="overflow-hidden rounded-xl border bg-card">
+          {cameras.data?.warning && <Callout tone="warning" role="status"><p>{cameras.data.warning}</p></Callout>}
+          <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(19rem,1fr)]">
+            <div className="overflow-hidden rounded-2xl border bg-card">
             <CameraGrid cameras={list} paused={Boolean(cameras.refreshError)} />
+            </div>
             <DetectTerminal events={events.data?.events ?? []} loading={events.loading}
               error={events.error ?? events.refreshError} retry={events.refresh} />
           </div>

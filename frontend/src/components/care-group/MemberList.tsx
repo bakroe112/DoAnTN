@@ -73,7 +73,7 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
       {members.map((member) => (
         <div
           key={member.id}
-          className="flex flex-col gap-3 rounded-xl border border-border p-3 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3 sm:flex-row sm:justify-between"
         >
           <div className="flex min-w-0 items-center gap-3">
             <ProfileAvatar
@@ -83,7 +83,7 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
             />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-medium break-words text-foreground">
+                <span className="font-semibold wrap-anywhere text-foreground">
                   {member.profile?.full_name?.trim() || "Thành viên"}
                 </span>
                 <Badge

@@ -26,7 +26,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <ErrorToastProvider>
         <NotificationHistory />
         <AppSidebar />
-        <SidebarInset>
+        <SidebarInset className="min-w-0">
           <Header />
           <AppNotifications />
           {children}

@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import type { HealthRecord } from "@/lib/types/health"
-import { healthTextFields, saveHealthRecord } from "@/lib/services/health"
+import { saveHealthRecord } from "@/lib/services/health"
 import { errorMessage } from "@/lib/utils/error-message"
 import { Textarea } from "@/src/components/ui/textarea"
 import { ConditionEditor } from "./ConditionEditor"
@@ -10,6 +10,7 @@ import { AllergyEditor } from "./AllergyEditor"
 import { FormField } from "@/src/components/ui/form-field"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { FormActions } from "@/src/components/ui/form-actions"
+import { fieldsFor, healthFieldGroups } from "./health-fields"
 
 export function HealthRecordForm({
   record,
@@ -34,7 +35,9 @@ export function HealthRecordForm({
       value.profile.allergy_status === "known" &&
       !value.profile.allergies.length
     ) {
-      setAllergyError("Vui lòng nhập ít nhất một dị ứng hoặc đổi tình trạng dị ứng.")
+      setAllergyError(
+        "Vui lòng nhập ít nhất một dị ứng hoặc đổi tình trạng dị ứng."
+      )
       return
     }
     setBusy(true)
@@ -62,12 +65,7 @@ export function HealthRecordForm({
         </FeedbackMessage>
       )}
       <fieldset disabled={busy || !canEdit} className="space-y-6">
-        <ConditionEditor
-          elderlyId={record.profile.elderly_id}
-          conditions={value.conditions}
-          onChange={(conditions) => setValue({ ...value, conditions })}
-        />
-        <div className="space-y-2">
+        <div className="space-y-2 rounded-2xl border bg-card p-4 sm:p-5">
           <AllergyEditor
             profile={value.profile}
             onChange={(profile) => {
@@ -77,22 +75,39 @@ export function HealthRecordForm({
           />
           <FeedbackMessage>{allergyError}</FeedbackMessage>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {healthTextFields.map(([key, label]) => (
-            <FormField key={key} className="space-y-2" label={label}>
-              <Textarea
-                rows={3}
-                value={value.profile[key]}
-                onChange={(e) =>
-                  setValue({
-                    ...value,
-                    profile: { ...value.profile, [key]: e.target.value },
-                  })
-                }
-              />
-            </FormField>
-          ))}
+        <div className="rounded-2xl border bg-card p-4 sm:p-5">
+          <ConditionEditor
+            elderlyId={record.profile.elderly_id}
+            conditions={value.conditions}
+            onChange={(conditions) => setValue({ ...value, conditions })}
+          />
         </div>
+        {Object.entries(healthFieldGroups).map(([group, section]) => (
+          <section
+            key={group}
+            className="space-y-4 rounded-2xl border bg-card p-4 sm:p-5"
+          >
+            <h3 className="text-lg font-semibold">{section.label}</h3>
+            <div
+              className={group === "care" ? "" : "grid gap-4 sm:grid-cols-2"}
+            >
+              {fieldsFor(section.keys).map(([key, label]) => (
+                <FormField key={key} label={label}>
+                  <Textarea
+                    rows={3}
+                    value={value.profile[key]}
+                    onChange={(e) =>
+                      setValue({
+                        ...value,
+                        profile: { ...value.profile, [key]: e.target.value },
+                      })
+                    }
+                  />
+                </FormField>
+              ))}
+            </div>
+          </section>
+        ))}
       </fieldset>
       <FeedbackMessage>{error}</FeedbackMessage>
       <FormActions

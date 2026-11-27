@@ -31,7 +31,7 @@
     --color-secondary-foreground: var(--secondary-foreground);
 
     --color-muted: var(--muted);
-    --color-muted-foreground: var(--muted-foreground);
+    --color-muted-foreground: var(--supporting-ink);
 
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
@@ -51,6 +51,19 @@
     /* Extended brand tokens */
     --color-primary-dark: var(--primary-dark);
     --color-primary-light: var(--primary-light);
+    --color-brand-ink: var(--brand-ink);
+    --color-brand-soft: var(--brand-soft);
+    --color-action-secondary: var(--action-secondary);
+    --color-control-border: var(--control-border);
+    --color-surface-secondary: var(--surface-secondary);
+    --color-success-ink: var(--success-ink);
+    --color-success-soft: var(--success-soft);
+    --color-warning-ink: var(--warning-ink);
+    --color-warning-soft: var(--warning-soft);
+    --color-info-ink: var(--accent-foreground);
+    --color-info-soft: var(--accent);
+    --color-danger-ink: var(--danger-ink);
+    --color-danger-soft: var(--danger-soft);
 
     /* Chart */
     --color-chart-1: var(--chart-1);
@@ -93,6 +106,19 @@
 
     --secondary: #6366f1;         /* Indigo 500 */
     --secondary-foreground: #ffffff;
+
+    --brand-ink: var(--primary-dark);
+    --brand-soft: #edf9f6;
+    --action-secondary: #4f46e5;
+    --control-border: #8a827d;
+    --surface-secondary: #f7f6f3;
+    --supporting-ink: #706964;
+    --success-ink: #166534;
+    --success-soft: #edf8ef;
+    --warning-ink: #854d0e;
+    --warning-soft: #fff6de;
+    --danger-ink: #9f1239;
+    --danger-soft: #fff1f4;
 
     /* ── Surface / background ──────────────────────────────── */
     --background: #fafaf9;        /* Stone 50 */
@@ -163,6 +189,19 @@
     --secondary: #818cf8;         /* Indigo 400 */
     --secondary-foreground: #1e1b4b;
 
+    --brand-ink: var(--primary);
+    --brand-soft: #15342f;
+    --action-secondary: var(--secondary);
+    --control-border: #8a817b;
+    --surface-secondary: #211e1c;
+    --supporting-ink: var(--muted-foreground);
+    --success-ink: #86efac;
+    --success-soft: #163425;
+    --warning-ink: #fcd678;
+    --warning-soft: #3c2e16;
+    --danger-ink: #fda4af;
+    --danger-soft: #42242b;
+
     /* ── Surface / background ──────────────────────────────── */
     --background: #1c1917;        /* Stone 900 */
     --foreground: #f5f5f4;        /* Stone 100 */
@@ -220,9 +259,10 @@
 @layer utilities {
     /* Page / dashboard heading — 28px / 600 */
     .text-page-title {
-        font-size: 1.75rem;    /* 28px */
-        font-weight: 600;
-        line-height: 1.3;
+        font-size: clamp(1.625rem, 1.25rem + 1vw, 2.125rem);
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
     }
 
     /* Patient name — 20px / 600 */
@@ -254,6 +294,10 @@
     }
 }
 
+@utility workspace {
+    @apply mx-auto w-full min-w-0 max-w-[96rem] p-4 sm:p-6 xl:p-8;
+}
+
 /* ─────────────────────────────────────────────────────────────
    BASE LAYER
    ───────────────────────────────────────────────────────────── */
@@ -266,6 +310,10 @@
     }
     html {
         @apply font-sans;
+    }
+    :where(a[href], button, summary, [tabindex]):focus-visible {
+        outline: 2px solid var(--brand-ink);
+        outline-offset: 3px;
     }
 
     /* Pointer cursor on all interactive elements so users — especially
@@ -295,6 +343,14 @@
     }
 }
 
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
 .health-print-root { display: none; }
 @media print {
     @page { size: A4; margin: 14mm; }
@@ -306,4 +362,6 @@
     .health-print-root article, .health-print-root section { overflow: visible; }
     .health-print-root dl > div, .health-print-root li { break-inside: avoid; }
     .health-print-root p, .health-print-root dd { overflow-wrap: anywhere; }
+    .health-print-root .health-grid { display: block; }
+    .health-print-root .health-grid > * + * { margin-top: 1rem; }
 }

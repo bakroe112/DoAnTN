@@ -1,6 +1,6 @@
 import { FilterRemoveIcon } from "@hugeicons/core-free-icons"
 import { IconButton } from "@/src/components/ui/icon-button"
-import type { Medication, ScheduledDose } from "@/lib/types/medication"
+import type { Medication } from "@/lib/types/medication"
 import {
   filterMedications,
   type MedicationListFilters,
@@ -10,6 +10,7 @@ import {
   type MedicationGrouping,
 } from "@/lib/medication-groups"
 import { localDateKey } from "@/lib/medication-plan"
+import { cn } from "@/lib/utils"
 import { NativeSelect } from "@/src/components/ui/native-select"
 import { Badge } from "@/src/components/ui/badge"
 import { MedicationCard } from "./MedicationCard"
@@ -17,7 +18,6 @@ import { EmptyState } from "@/src/components/ui/resource-state"
 
 interface Props {
   medications: Medication[]
-  doses: ScheduledDose[]
   now: Date
   filters: MedicationListFilters
   onReset: () => void
@@ -26,14 +26,12 @@ interface Props {
   canManage: boolean
   onEdit: (medication: Medication) => void
   onDelete: (medication: Medication) => void
-  onRecord: (dose: ScheduledDose) => void
   onRecordPrn: (medication: Medication) => void
   onChanged: () => Promise<void>
 }
 
 export function MedicationList({
   medications,
-  doses,
   now,
   filters,
   onReset,
@@ -42,7 +40,6 @@ export function MedicationList({
   canManage,
   onEdit,
   onDelete,
-  onRecord,
   onRecordPrn,
   onChanged,
 }: Props) {
@@ -56,7 +53,7 @@ export function MedicationList({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="text-sm text-muted-foreground tabular-nums">
           Hiển thị {filtered.length} / {medications.length} thuốc
         </p>
         <label className="flex items-center gap-2 text-sm">
@@ -81,27 +78,28 @@ export function MedicationList({
             aria-label={group.label}
             className="space-y-3"
           >
-            <div className="flex items-center gap-2 border-b pb-3">
-              <h2 className="min-w-0 text-lg font-semibold break-words">
+            <div className="flex flex-wrap items-center gap-2 border-b pb-3">
+              <h3 className="min-w-0 text-lg font-semibold wrap-anywhere">
                 {group.label}
-              </h2>
+              </h3>
               <Badge variant="secondary">
                 {group.medications.length} thuốc
               </Badge>
             </div>
-            <div className="grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div
+              className={cn(
+                "grid items-start gap-4",
+                group.medications.length > 1 && "lg:grid-cols-2"
+              )}
+            >
               {group.medications.map((medication) => (
                 <MedicationCard
                   key={medication.id}
                   medication={medication}
-                  doses={doses.filter(
-                    (dose) => dose.medication_id === medication.id
-                  )}
                   now={now}
                   canManage={canManage}
                   onEdit={onEdit}
                   onDelete={() => onDelete(medication)}
-                  onRecord={onRecord}
                   onRecordPrn={onRecordPrn}
                   onChanged={onChanged}
                 />
@@ -120,7 +118,7 @@ export function MedicationList({
           action={
             medications.length > 0 && (
               <IconButton
-                variant="destructive"
+                variant="outline"
                 onClick={onReset}
                 icon={FilterRemoveIcon}
                 label="Xóa bộ lọc thuốc"

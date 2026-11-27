@@ -5,6 +5,7 @@ export function PageHeader({
   title,
   description,
   actions,
+  leading,
   className,
   titleClassName,
   descriptionClassName,
@@ -13,6 +14,7 @@ export function PageHeader({
   title: ReactNode
   description?: ReactNode
   actions?: ReactNode
+  leading?: ReactNode
   className?: string
   titleClassName?: string
   descriptionClassName?: string
@@ -20,21 +22,25 @@ export function PageHeader({
 }) {
   return (
     <div
-      className={cn(
-        "flex flex-wrap items-center justify-between gap-3",
-        className
-      )}
+      className={cn("flex flex-wrap items-center gap-x-4 gap-y-3", className)}
     >
-      <div className="min-w-0 flex-1 space-y-1">
+      {leading}
+      <div className="min-w-0 flex-1 basis-44 space-y-1">
         <Heading
-          className={cn("text-xl font-semibold break-words", titleClassName)}
+          className={cn(
+            Heading === "h1"
+              ? "text-page-title"
+              : "text-lg font-semibold tracking-tight",
+            "wrap-anywhere text-foreground",
+            titleClassName
+          )}
         >
           {title}
         </Heading>
         {description && (
           <p
             className={cn(
-              "text-sm text-muted-foreground",
+              "text-body max-w-[70ch] wrap-anywhere text-muted-foreground",
               descriptionClassName
             )}
           >

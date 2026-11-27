@@ -20,9 +20,10 @@ export default function DashboardContainerPage() {
 
   if (auth.loading || group.loading) return <PageLoading />
   return (
-    <div className="mx-auto w-full max-w-7xl min-w-0 space-y-6 p-4 sm:p-6">
+    <div className="workspace space-y-6">
       <PageHeader
-        title="Dashboard"
+        title="Tổng quan"
+        description="Theo dõi công việc, hồ sơ chăm sóc, thuốc và thanh toán."
         actions={
           isOwner &&
           !group.error &&

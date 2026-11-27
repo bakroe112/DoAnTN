@@ -5,7 +5,7 @@ import type {
 } from "@/lib/types/dashboard"
 import { medicationLabels } from "@/lib/types/dashboard"
 import { ReportSection } from "./ReportSection"
-import { ReportCounters } from "./ReportCounters"
+import { MetricGrid } from "@/src/components/shared/metric-grid"
 import { ReportTimeChart } from "./ReportTimeChart"
 import { MedicationObjectTable } from "./MedicationObjectTable"
 import { reportNumber } from "./report-format"
@@ -27,7 +27,7 @@ export function MedicationReport({
     >
       {data && (
         <>
-          <ReportCounters
+          <MetricGrid
             label="Thống kê lịch sử dùng thuốc"
             items={[4, 0, 1, 2, 3].map((index) => ({
               label: medicationLabels[index],

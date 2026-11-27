@@ -18,8 +18,8 @@ export function FeedbackMessage({
       className={cn(
         "text-sm",
         {
-          error: "text-destructive",
-          success: "text-primary",
+          error: "text-danger-ink",
+          success: "text-success-ink",
           info: "text-muted-foreground",
         }[variant],
         className

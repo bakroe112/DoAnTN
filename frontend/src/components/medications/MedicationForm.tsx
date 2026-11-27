@@ -47,7 +47,7 @@ function FormContent(props: Props) {
   const form = useMedicationForm(props.medication, props.selectedElderlyId)
   const { formData: data, setFormData, loading, error, updatePhase } = form
   return (
-    <DialogContent className="max-h-[90vh] w-[calc(100%-1rem)] max-w-3xl overflow-y-auto">
+      <DialogContent className="max-w-3xl">
       <DialogHeader>
         <DialogTitle>
           {props.medication ? "Cập nhật kế hoạch thuốc" : "Thêm kế hoạch thuốc"}
@@ -128,7 +128,7 @@ function FormContent(props: Props) {
           >
             Thêm giai đoạn
           </Button>
-          <section className="space-y-3 rounded-xl bg-muted/30 p-4">
+          <section className="space-y-3 rounded-xl bg-surface-secondary p-4">
             <h3 className="font-semibold">Xem trước kế hoạch</h3>
             <MedicationPlanPreview phases={data.phases} mode={data.use_mode} />
           </section>

@@ -5,7 +5,7 @@ type Props = ComponentProps<"label"> & { label: ReactNode }
 
 export function FormField({ label, children, className, ...props }: Props) {
   return (
-    <label className={cn("block space-y-1 text-sm", className)} {...props}>
+    <label className={cn("block min-w-0 space-y-1.5 text-sm wrap-anywhere", className)} {...props}>
       <span className="block font-medium">{label}</span>
       {children}
     </label>

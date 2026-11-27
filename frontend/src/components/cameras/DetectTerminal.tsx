@@ -1,36 +1,85 @@
 import type { CameraDetectionEvent } from "@/lib/types/camera"
-import { LoadError } from "@/src/components/ui/resource-state"
+import { Badge } from "@/src/components/ui/badge"
+import {
+  EmptyState,
+  LoadingState,
+  LoadError,
+} from "@/src/components/ui/resource-state"
 import { CameraEventVideo } from "./CameraEventVideo"
 
-export function DetectTerminal({ events, loading, error, retry }: {
-  events: CameraDetectionEvent[]; loading: boolean; error: string | null; retry: () => void
+export function DetectTerminal({
+  events,
+  loading,
+  error,
+  retry,
+}: {
+  events: CameraDetectionEvent[]
+  loading: boolean
+  error: string | null
+  retry: () => void
 }) {
   return (
-    <section aria-labelledby="detect-terminal-heading" className="border-t bg-card">
-      <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
-        <h2 id="detect-terminal-heading" className="text-lg font-medium">Detect terminal</h2>
-        <span className="text-xs text-muted-foreground">100 sự kiện gần nhất</span>
+    <section
+      aria-labelledby="detect-terminal-heading"
+      className="min-w-0 overflow-hidden rounded-2xl border bg-card"
+    >
+      <div className="space-y-1 border-b px-4 py-3">
+        <h2 id="detect-terminal-heading" className="text-lg font-semibold">
+          Lịch sử phát hiện
+        </h2>
+        <p className="text-meta text-muted-foreground">
+          Tối đa 100 sự kiện gần nhất
+        </p>
       </div>
       {error ? (
         <LoadError className="m-4" message={error} retry={retry} />
       ) : (
-        <div role="log" aria-label="Lịch sử phát hiện" aria-live="polite" aria-relevant="additions"
-          className="h-64 space-y-3 overflow-y-auto bg-muted/20 p-4 font-mono text-xs sm:h-72">
-          {loading ? <p className="text-muted-foreground">Đang tải lịch sử...</p>
-            : !events.length ? <p className="text-muted-foreground">Chưa có sự kiện phát hiện.</p> : null}
-          {events.map((event) => (
-            <div key={event.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <time dateTime={event.occurred_at} className="text-muted-foreground">
-                {new Date(event.occurred_at).toLocaleString("vi-VN", { hour12: false })}
-              </time>
-              <span className="text-muted-foreground">→</span>
-              <span className="font-sans font-medium">{event.camera_name}</span>
-              <span className={event.event_type === "fall" ? "text-destructive" : "text-amber-700 dark:text-amber-300"}>
-                {event.event_type === "fall" ? "Fall Detect" : "Cần kiểm tra"}
-              </span>
-              <CameraEventVideo event={event} />
-            </div>
-          ))}
+        <div
+          role="log"
+          tabIndex={0}
+          aria-label="Lịch sử phát hiện"
+          aria-live="polite"
+          aria-relevant="additions"
+          className="max-h-[28rem] space-y-2 overflow-y-auto p-4"
+        >
+          {loading ? (
+            <LoadingState>Đang tải lịch sử...</LoadingState>
+          ) : !events.length ? (
+            <EmptyState description="Chưa có sự kiện phát hiện." />
+          ) : null}
+          <ul className="divide-y">
+            {events.map((event) => (
+              <li
+                key={event.id}
+                className="space-y-2 py-3 first:pt-0 last:pb-0"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="min-w-0 flex-1 text-sm font-semibold wrap-anywhere">
+                    {event.camera_name}
+                  </p>
+                  <Badge
+                    variant={
+                      event.event_type === "fall" ? "destructive" : "warning"
+                    }
+                  >
+                    {event.event_type === "fall"
+                      ? "Phát hiện té ngã"
+                      : "Cần kiểm tra"}
+                  </Badge>
+                </div>
+                <time
+                  dateTime={event.occurred_at}
+                  className="text-meta text-muted-foreground tabular-nums"
+                >
+                  {new Date(event.occurred_at).toLocaleString("vi-VN", {
+                    hour12: false,
+                  })}
+                </time>
+                {" "}
+                <CameraEventVideo event={event} />
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </section>

@@ -1,6 +1,7 @@
 import type { ElderHealthSummary } from "@/lib/types/dashboard-detail"
 import { ReportTable } from "./ReportTable"
 import { DrugSummaryDetails } from "./DrugSummaryDetails"
+import { Callout } from "@/src/components/shared/callout"
 
 const conditionLabels = {
   active: "Đang mắc",
@@ -13,9 +14,13 @@ export function ElderHealthDetails({ person }: { person: ElderHealthSummary }) {
       <section className="space-y-2">
         <h3 className="font-semibold">Dị ứng và phản ứng thuốc</h3>
         {person.allergyStatus === "unknown" ? (
-          <p>Chưa cập nhật dị ứng.</p>
+          <Callout>
+            <p>Chưa cập nhật dị ứng.</p>
+          </Callout>
         ) : person.allergyStatus === "none" ? (
-          <p>Không ghi nhận dị ứng.</p>
+          <Callout tone="success">
+            <p>Không ghi nhận dị ứng.</p>
+          </Callout>
         ) : (
           <ReportTable
             caption="Danh sách dị ứng"
