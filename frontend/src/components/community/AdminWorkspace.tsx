@@ -1,0 +1,81 @@
+"use client"
+
+import { useState } from "react"
+import type { AdminTab } from "@/lib/auth/application-access"
+import { useCommunity } from "@/lib/hooks/use-community"
+import { useResource } from "@/lib/hooks/use-resource"
+import { listEntries } from "@/lib/services/community/entries"
+import { PageHeader } from "@/src/components/ui/page-header"
+import { EmptyState, LoadingState, LoadError } from "@/src/components/ui/resource-state"
+import { ButtonLink } from "@/src/components/ui/button-link"
+import { EntryCard } from "./EntryCard"
+import { EntryReview } from "./EntryReview"
+import { CommunityGate, Pagination } from "./CommunityShared"
+import { AdminAccounts } from "./AdminAccounts"
+import { AdminReports } from "./AdminReports"
+import { ModerationFilters, INITIAL_MODERATION_FILTER } from "./ModerationFilters"
+
+const tabs = { content: "Duyệt nội dung", accounts: "Tài khoản", reports: "Báo cáo vi phạm" }
+export function AdminWorkspace({ tab = "content" }: { tab?: AdminTab }) {
+  const account = useCommunity()
+  const [filters, setFilters] = useState(INITIAL_MODERATION_FILTER)
+  const [page, setPage] = useState(0)
+  const resource = useResource(
+    account.isAdmin && tab === "content" ? JSON.stringify({ ...filters, moderation: true, page }) : null,
+    listEntries,
+    "Không thể tải nội dung kiểm duyệt"
+  )
+  return (
+    <CommunityGate account={account}>
+      <div className="workspace max-w-6xl space-y-5">
+        <PageHeader
+          title="Quản trị hệ thống"
+          description="Quản lý tài khoản, duyệt nội dung và xử lý báo cáo từ cộng đồng."
+          actions={
+            account.isAdmin && tab === "content" ? (
+              <ButtonLink href="/admin/new">Viết bài chia sẻ</ButtonLink>
+            ) : undefined
+          }
+        />
+        {!account.identity?.is_admin ? (
+          <EmptyState description="Chức năng này chỉ dành cho quản trị viên." />
+        ) : (
+          <>
+            <section aria-label={tabs[tab]}>
+              {tab === "accounts" ? (
+                <AdminAccounts />
+              ) : tab === "reports" ? (
+                <AdminReports />
+              ) : (
+                <div className="space-y-4">
+                  <ModerationFilters
+                    value={filters}
+                    onChange={(next) => {
+                      setFilters(next)
+                      setPage(0)
+                    }}
+                  />
+                  {resource.loading ? (
+                    <LoadingState />
+                  ) : resource.error ? (
+                    <LoadError message={resource.error} retry={resource.refresh} />
+                  ) : resource.data?.length ? (
+                    resource.data.map((e) => (
+                      <article key={e.id} aria-label={`Nội dung: ${e.title}`} className="space-y-2">
+                        <EntryCard entry={e} moderation />
+                        <EntryReview entry={e} onChange={resource.refresh} />
+                      </article>
+                    ))
+                  ) : (
+                    <EmptyState description="Không có nội dung phù hợp với bộ lọc." />
+                  )}
+                  <Pagination page={page} hasNext={resource.data?.length === 20} onChange={setPage} />
+                </div>
+              )}
+            </section>
+          </>
+        )}
+      </div>
+    </CommunityGate>
+  )
+}

@@ -19,11 +19,13 @@ export function AccountForm({
   profile,
   displayName,
   avatarUrl,
+  admin = false,
 }: {
   user: User
   profile: Profile | null
   displayName: string
   avatarUrl: string
+  admin?: boolean
 }) {
   const [name, setName] = useState(profile?.full_name || displayName)
   const [phone, setPhone] = useState(profile?.phone ?? "")
@@ -50,21 +52,14 @@ export function AccountForm({
     submitting.current = true
     setSaving(true)
     try {
-      const saved = await updateMyProfile(
-        { full_name: name, phone },
-        avatar.file
-      )
+      const saved = await updateMyProfile({ full_name: name, phone }, avatar.file)
       setName(saved.full_name)
       setPhone(saved.phone)
       avatar.select(null)
       setSuccess(true)
-      window.dispatchEvent(
-        new CustomEvent(PROFILE_UPDATED_EVENT, { detail: saved })
-      )
+      window.dispatchEvent(new CustomEvent(PROFILE_UPDATED_EVENT, { detail: saved }))
     } catch (reason) {
-      setError(
-        errorMessage(reason, "Không thể lưu thông tin. Vui lòng thử lại.")
-      )
+      setError(errorMessage(reason, "Không thể lưu thông tin. Vui lòng thử lại."))
     } finally {
       submitting.current = false
       setSaving(false)
@@ -78,8 +73,9 @@ export function AccountForm({
           <div>
             <h2 className="font-semibold">Thông tin cá nhân</h2>
             <p className="text-sm text-muted-foreground">
-              Thành viên cùng nhóm chăm sóc có thể xem họ tên và số điện thoại
-              của bạn.
+              {admin
+                ? "Thông tin cá nhân của quản trị viên hệ thống."
+                : "Thành viên cùng nhóm chăm sóc có thể xem họ tên và số điện thoại của bạn."}
             </p>
           </div>
           <AvatarPicker
@@ -111,11 +107,7 @@ export function AccountForm({
           />
         </FormField>
         <FeedbackMessage id="account-name-error">{nameError}</FeedbackMessage>
-        <FormField
-          className="space-y-2"
-          label="Số điện thoại"
-          htmlFor="account-phone"
-        >
+        <FormField className="space-y-2" label="Số điện thoại" htmlFor="account-phone">
           <Input
             id="account-phone"
             name="phone"
@@ -140,20 +132,12 @@ export function AccountForm({
             aria-describedby="account-email-description"
             className="bg-muted/50"
           />
-          <p
-            id="account-email-description"
-            className="text-xs text-muted-foreground"
-          >
-            Email đăng nhập chỉ hiển thị tại đây và không thể chỉnh sửa trên
-            trang này.
+          <p id="account-email-description" className="text-xs text-muted-foreground">
+            Email đăng nhập chỉ hiển thị tại đây và không thể chỉnh sửa trên trang này.
           </p>
         </div>
         <FeedbackMessage>{error}</FeedbackMessage>
-        {success && (
-          <FeedbackMessage variant="success">
-            Đã lưu thông tin tài khoản.
-          </FeedbackMessage>
-        )}
+        {success && <FeedbackMessage variant="success">Đã lưu thông tin tài khoản.</FeedbackMessage>}
         <Button type="submit" disabled={saving}>
           {saving ? "Đang lưu..." : "Lưu thay đổi"}
         </Button>

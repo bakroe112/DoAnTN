@@ -12,6 +12,10 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
+    "test:community": "node scripts/test-community.mjs",
+    "test:access": "tsx --test scripts/application-access.test.ts",
+    "test:community:seed": "node scripts/test-community-seed.mjs",
+    "test:community:ui": "node scripts/test-community-ui.mjs",
     "postinstall": "node scripts/copy-pdf-assets.mjs"
   },
   "dependencies": {

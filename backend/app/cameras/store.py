@@ -73,6 +73,9 @@ async def camera_identity(request: Request):
         raise HTTPException(401, "Vui lòng đăng nhập để xem camera")
     token = bearer[7:]
     user = await store.user(token)
+    identity = await store.rpc("community_identity", {}, token=token)
+    if not identity or not identity.get("active"):
+        raise HTTPException(403, "Tài khoản không hoạt động")
     try:
         UUID(user["id"])
     except (ValueError, KeyError, TypeError):

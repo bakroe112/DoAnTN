@@ -22,6 +22,8 @@ export async function proxyCamera(request: Request, path: string): Promise<Respo
     const supabase = await createClient()
     const { data: { user }, error } = await supabase.auth.getUser()
     if (error || !user) return Response.json({ error: "Vui lòng đăng nhập" }, { status: 401 })
+    const identity = await supabase.rpc("community_identity")
+    if (identity.error || !identity.data?.active) return Response.json({ error: "Tài khoản không hoạt động" }, { status: 403 })
     const { data: { session } } = await supabase.auth.getSession()
     if (!session) return Response.json({ error: "Phiên đăng nhập đã hết hạn" }, { status: 401 })
     const backend = process.env.CAMERA_API_URL

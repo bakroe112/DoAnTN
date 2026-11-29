@@ -1,0 +1,24 @@
+import type { AccountRole } from "../types/caregiver"
+
+export type ApplicationRole = AccountRole | "admin"
+export const ADMIN_PAGES = { content: "/admin", accounts: "/admin/accounts", reports: "/admin/reports" } as const
+export type AdminTab = keyof typeof ADMIN_PAGES
+
+export function applicationRole(isAdmin: boolean, accountRole?: AccountRole): ApplicationRole | null {
+  return isAdmin ? "admin" : (accountRole ?? null)
+}
+
+//  The server and client use the same workspace boundaries.
+export function workspaceRedirect(pathname: string, isAdmin: boolean): string | null {
+  if (pathname === "/account") return null
+  const adminPath = pathname === "/admin" || pathname.startsWith("/admin/")
+  if (!isAdmin) return adminPath ? "/" : null
+  if (adminPath) return null
+  const legacyDetail = pathname.match(/^\/community\/([0-9a-f-]{36})$/i)
+  return legacyDetail ? `/admin/content/${legacyDetail[1]}` : "/admin"
+}
+
+export function workspaceApiAllowed(pathname: string, isAdmin: boolean): boolean {
+  const adminApi = pathname === "/api/admin" || pathname.startsWith("/api/admin/")
+  return isAdmin === adminApi
+}

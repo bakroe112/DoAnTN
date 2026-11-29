@@ -10,12 +10,14 @@ import {
   PageLoading,
 } from "@/src/components/ui/resource-state"
 import { MessagesWorkspace } from "./MessagesWorkspace"
+import { MessageNavigation } from "../community/MessageNavigation"
 
 export default function MessagesPage() {
   const auth = useCurrentUser()
   const group = useCareGroup()
   return (
     <div className="workspace max-w-5xl space-y-4">
+      <MessageNavigation />
       <PageHeader
         title="Tin nhắn nhóm"
         description="Trao đổi với các thành viên trong nhóm chăm sóc."

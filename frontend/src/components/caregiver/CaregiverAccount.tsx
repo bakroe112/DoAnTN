@@ -6,6 +6,7 @@ import { Card } from "@/src/components/ui/card"
 import { LoadingState, LoadError } from "@/src/components/ui/resource-state"
 import { CaregiverProfileForm } from "./CaregiverProfileForm"
 import { CertificateManager } from "./CertificateManager"
+import { ButtonLink } from "@/src/components/ui/button-link"
 
 export function CaregiverAccount({ userId }: { userId: string }) {
   const resource = useResource(
@@ -22,6 +23,7 @@ export function CaregiverAccount({ userId }: { userId: string }) {
           được xem hồ sơ và chứng chỉ.
         </p>
       </div>
+      <ButtonLink href="/caregivers/profile" variant="outline">Đăng hồ sơ nhận việc để người nhà tìm thấy</ButtonLink>
       {resource.loading ? (
         <LoadingState />
       ) : resource.error ? (
