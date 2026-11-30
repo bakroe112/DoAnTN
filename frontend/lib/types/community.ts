@@ -7,7 +7,9 @@ export interface CareCriteria {
   years: number
   from: string
   to: string
+  dates_negotiable?: boolean
   slots: string[]
+  schedule_negotiable?: boolean
   rate: number
   unit: "hour" | "shift"
 }

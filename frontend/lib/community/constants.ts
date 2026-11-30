@@ -32,7 +32,10 @@ export const SHIFTS: Record<string, string> = {
 }
 export const WEEKDAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"]
 export function emptyCriteria(): CareCriteria {
-  return { region: "", district: "", skills: [], years: 0, from: "", to: "", slots: [], rate: 0, unit: "shift" }
+  return {
+    region: "", district: "", skills: [], years: 0, from: "", to: "", slots: [],
+    dates_negotiable: false, schedule_negotiable: false, rate: 0, unit: "shift",
+  }
 }
 export function displayTime(value: string) {
   return new Intl.DateTimeFormat("vi-VN", {

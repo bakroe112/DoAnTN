@@ -32,8 +32,10 @@ export function EntryForm({ initial, profile = false }: { initial?: CommunityEnt
     e.preventDefault()
     await action.run(async () => {
       if (!title.trim() || !body.trim()) throw new UserFacingError("Vui lòng nhập tiêu đề và nội dung.")
-      if (kind !== "knowledge" && (!criteria.skills.length || !criteria.slots.length))
-        throw new UserFacingError("Chọn ít nhất một kỹ năng và ca chăm sóc.")
+      if (kind !== "knowledge" && !criteria.skills.length)
+        throw new UserFacingError("Chọn ít nhất một kỹ năng chăm sóc.")
+      if (kind !== "knowledge" && !criteria.schedule_negotiable && !criteria.slots.length)
+        throw new UserFacingError("Chọn ít nhất một ca chăm sóc hoặc tick Có thể trao đổi lịch.")
       if (adminEditing && !reason.trim()) throw new UserFacingError("Vui lòng nhập lý do chỉnh sửa.")
       const result = adminEditing
         ? await adminEditEntry(initial!.id, { title, body, criteria }, reason)

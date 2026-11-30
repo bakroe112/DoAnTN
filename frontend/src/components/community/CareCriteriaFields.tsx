@@ -19,7 +19,12 @@ export function CareCriteriaFields({
     onChange({ ...value, [key]: next })
   }
   function toggle(key: "skills" | "slots", item: string) {
-    set(key, value[key].includes(item) ? value[key].filter((s) => s !== item) : [...value[key], item])
+    set(
+      key,
+      value[key].includes(item)
+        ? value[key].filter((s) => s !== item)
+        : [...value[key], item]
+    )
   }
   return (
     <fieldset className="space-y-4 rounded-xl border p-4">
@@ -28,12 +33,23 @@ export function CareCriteriaFields({
       </legend>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label="Tỉnh / thành phố">
-          <Input required maxLength={100} value={value.region} onChange={(e) => set("region", e.target.value)} />
+          <Input
+            required
+            maxLength={100}
+            value={value.region}
+            onChange={(e) => set("region", e.target.value)}
+          />
         </FormField>
         <FormField label="Địa bàn ưu tiên (phường/xã)">
-          <Input maxLength={100} value={value.district} onChange={(e) => set("district", e.target.value)} />
+          <Input
+            maxLength={100}
+            value={value.district}
+            onChange={(e) => set("district", e.target.value)}
+          />
         </FormField>
-        <FormField label={request ? "Kinh nghiệm tối thiểu (năm)" : "Kinh nghiệm (năm)"}>
+        <FormField
+          label={request ? "Kinh nghiệm tối thiểu (năm)" : "Kinh nghiệm (năm)"}
+        >
           <Input
             type="number"
             required
@@ -54,17 +70,42 @@ export function CareCriteriaFields({
           />
         </FormField>
         <FormField label="Đơn vị giá">
-          <NativeSelect value={value.unit} onChange={(e) => set("unit", e.target.value as CareCriteria["unit"])}>
+          <NativeSelect
+            value={value.unit}
+            onChange={(e) =>
+              set("unit", e.target.value as CareCriteria["unit"])
+            }
+          >
             <option value="shift">Theo ca</option>
             <option value="hour">Theo giờ</option>
           </NativeSelect>
         </FormField>
         <FormField label="Từ ngày">
-          <Input type="date" required value={value.from} onChange={(e) => set("from", e.target.value)} />
+          <Input
+            type="date"
+            required={!value.dates_negotiable}
+            value={value.from}
+            onChange={(e) => set("from", e.target.value)}
+          />
         </FormField>
         <FormField label="Đến ngày">
-          <Input type="date" required min={value.from} value={value.to} onChange={(e) => set("to", e.target.value)} />
+          <Input
+            type="date"
+            required={!value.dates_negotiable}
+            min={value.from}
+            value={value.to}
+            onChange={(e) => set("to", e.target.value)}
+          />
         </FormField>
+        <label className="flex min-h-10 items-center gap-2 text-sm sm:col-span-2">
+          <input
+            type="checkbox"
+            checked={value.dates_negotiable === true}
+            onChange={(e) => set("dates_negotiable", e.target.checked)}
+            className="size-4 accent-primary"
+          />
+          Có thể thương lượng ngày
+        </label>
       </div>
       <fieldset>
         <legend className="mb-2 text-sm font-medium">
@@ -72,7 +113,10 @@ export function CareCriteriaFields({
         </legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {Object.entries(CARE_SKILLS).map(([key, label]) => (
-            <label key={key} className="flex min-h-10 items-center gap-2 text-sm">
+            <label
+              key={key}
+              className="flex min-h-10 items-center gap-2 text-sm"
+            >
               <input
                 type="checkbox"
                 checked={value.skills.includes(key)}
@@ -85,13 +129,27 @@ export function CareCriteriaFields({
         </div>
       </fieldset>
       <fieldset>
-        <legend className="mb-2 text-sm font-medium">Lịch hằng tuần (giờ Việt Nam)</legend>
+        <legend className="mb-2 text-sm font-medium">
+          Lịch hằng tuần (giờ Việt Nam)
+        </legend>
+        <label className="mb-3 flex min-h-10 items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={value.schedule_negotiable === true}
+            onChange={(e) => set("schedule_negotiable", e.target.checked)}
+            className="size-4 accent-primary"
+          />
+          Có thể trao đổi lịch
+        </label>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {WEEKDAYS.map((day, i) => (
             <fieldset key={day} className="rounded-lg border p-2">
               <legend className="px-1 text-sm font-medium">{day}</legend>
               {Object.entries(SHIFTS).map(([shift, label]) => (
-                <label key={shift} className="flex min-h-10 items-center gap-2 text-sm">
+                <label
+                  key={shift}
+                  className="flex min-h-10 items-center gap-2 text-sm"
+                >
                   <input
                     type="checkbox"
                     checked={value.slots.includes(`${i + 1}:${shift}`)}
