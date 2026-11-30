@@ -5,12 +5,17 @@ import { workspaceApiAllowed, workspaceRedirect } from "@/lib/auth/application-a
 
 //  Routes khong can auth
 const PUBLIC_PATHS = ["/auth/signin", "/auth/signup", "/auth/callback", "/auth/blocked"]
+const PUBLIC_PWA_FILES = new Set([
+  "/sw.js",
+  "/manifest.webmanifest",
+  "/.well-known/assetlinks.json",
+])
 //  Routes cho phep xem khong can auth (nhung accept can auth)
 const INVITATION_PREFIX = "/invitation/"
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
-  if (pathname === "/sw.js") return NextResponse.next()
+  if (PUBLIC_PWA_FILES.has(pathname)) return NextResponse.next()
 
   //  Cho phep public routes
   if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) {

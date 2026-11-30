@@ -1,15 +1,7 @@
 import { UserFacingError } from "@/lib/utils/error-message"
 import { createClient } from "@/lib/supabase/browser"
+import { registerServiceWorker } from "@/lib/pwa/service-worker"
 import { lockPush, pushEnabled, pushOwner, pushSupported } from "./push-state"
-
-export async function registerPushWorker() {
-  if (!pushSupported()) return null
-  await navigator.serviceWorker.register("/sw.js", {
-    scope: "/",
-    updateViaCache: "none",
-  })
-  return navigator.serviceWorker.ready
-}
 
 async function applicationKey() {
   //  Read from the sender so a stale frontend environment cannot select another key.
@@ -105,7 +97,7 @@ export async function enablePush(userId: string) {
   if (!pushSupported() || Notification.permission !== "granted")
     throw new UserFacingError("Chưa được cấp quyền thông báo.")
   await lockPush(async () => {
-    const registration = await registerPushWorker()
+    const registration = await registerServiceWorker()
     if (!registration) throw new UserFacingError("Trình duyệt không hỗ trợ thông báo.")
     const owner = await pushOwner()
     if (owner !== userId)
@@ -147,7 +139,7 @@ export async function syncPush(userId: string | null) {
   if (!pushSupported()) return
   const owner = await pushOwner()
   if (owner && owner !== userId) await disablePush(owner, true)
-  await registerPushWorker()
+  await registerServiceWorker()
   if (userId && pushEnabled(userId) && Notification.permission === "granted")
     await enablePush(userId)
   else if (owner === userId && userId) await disablePush(userId, true)

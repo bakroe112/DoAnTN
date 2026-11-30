@@ -5,6 +5,7 @@ import "./globals.css"
 import { ThemeProvider } from "@/src/layout/theme-provider"
 import { cn } from "@/lib/utils"
 import AppShell from "@/src/layout/AppShell"
+import { ServiceWorkerRegistration } from "@/src/layout/ServiceWorkerRegistration"
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin", "vietnamese"],
@@ -38,6 +39,7 @@ export default function RootLayout({
       )}
     >
       <body>
+        <ServiceWorkerRegistration />
         <ThemeProvider>
           <AppShell>{children}</AppShell>
         </ThemeProvider>
