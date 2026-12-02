@@ -2,6 +2,8 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from queue import Empty, Queue
 
+from fastapi import HTTPException
+
 from .sources import source_cipher
 from .worker import CameraWorker
 from .video_service import CameraVideoService
@@ -73,6 +75,8 @@ class CameraManager:
                     self.revisions[camera_id] = row["updated_at"]
                     self.errors.pop(camera_id, None)
                     worker.start()
+                except HTTPException as error:
+                    self.errors[camera_id] = error.detail
                 except Exception:
                     self.errors[camera_id] = "Không thể mở nguồn camera. Kiểm tra địa chỉ, tài khoản và go2rtc."
             self.healthy = True

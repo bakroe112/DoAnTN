@@ -23,8 +23,10 @@ export function CameraTile({ camera, paused, className }: { camera: Camera; paus
     return () => clearInterval(timer)
   }, [])
   const live = !paused && streamLive && camera.status === "online"
+  const sourceError = camera.status === "offline" && camera.detection_status === "starting"
+    ? camera.detection_message : null
   const message = paused ? "Tạm ngừng phát. Đang xác minh quyền truy cập..."
-    : !streamFailed && camera.status === "offline" ? "Mất tín hiệu camera. Đang kết nối lại..." : streamMessage
+    : sourceError ?? (!streamFailed && camera.status === "offline" ? "Mất tín hiệu camera. Đang kết nối lại..." : streamMessage)
   async function fullscreen() {
     const fullscreenVideo = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null
     try {
@@ -47,7 +49,7 @@ export function CameraTile({ camera, paused, className }: { camera: Camera; paus
       {live && detections.fresh && detections.data && <CameraDetectionOverlay data={detections.data} />}
       {!live && <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-muted-foreground">
         <HugeiconsIcon icon={CctvCameraIcon} className="size-8 opacity-40" />
-        <p role="status" className={cn("max-w-xs text-xs sm:text-sm", !paused && streamFailed && "text-destructive")}>{message}</p>
+        <p role="status" className={cn("max-w-xs text-xs sm:text-sm", !paused && (streamFailed || sourceError) && "text-destructive")}>{message}</p>
         {!paused && <button type="button" onClick={retry} className="text-xs underline underline-offset-4">Kết nối lại</button>}
       </div>}
       <span className={cn("absolute left-3 top-3 rounded-full px-2 py-1 text-meta font-medium",

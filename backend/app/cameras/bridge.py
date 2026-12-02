@@ -10,6 +10,7 @@ from .settings import CameraSettings
 
 
 logger = logging.getLogger(__name__)
+SOURCE_NOT_FOUND = "Không tìm thấy luồng camera. Kiểm tra đường dẫn trong URL nguồn phát."
 
 
 class CameraBridge:
@@ -28,12 +29,17 @@ class CameraBridge:
             return response
         except httpx.HTTPStatusError as error:
             detail = error.response.text[:2000]
+            status = error.response.status_code
+            lower = detail.strip().lower()
+            if status == 500 and lower == "streams: 404 not found":
+                # go2rtc wraps an upstream HTTP 404 in a 500 during camera probes.
+                logger.debug("go2rtc %s %s: camera source returned 404", method, path)
+                raise HTTPException(422, SOURCE_NOT_FOUND) from None
             safe = re.sub(r"(?i)([a-z][a-z0-9+.-]*://)[^/\s@]+@", r"\1***@", detail)
             safe = re.sub(r"(?i)(\b(?:password|passwd|token|api_key|credential)=)[^&\s\"']+", r"\1***", safe)
-            logger.warning("go2rtc %s %s returned %s: %s", method, path, error.response.status_code, safe.strip())
-            if error.response.status_code in (401, 403):
+            logger.warning("go2rtc %s %s returned %s: %s", method, path, status, safe.strip())
+            if status in (401, 403):
                 raise HTTPException(503, "Dịch vụ go2rtc chưa được xác thực. Kiểm tra cấu hình tài khoản go2rtc trong backend.") from None
-            lower = detail.lower()
             if "timeout" in lower or "timed out" in lower:
                 raise HTTPException(504, "Quá thời gian chờ mở camera. Kiểm tra kết nối mạng và ứng dụng phát luồng.") from None
             if "refused" in lower:
@@ -41,7 +47,7 @@ class CameraBridge:
             if "401" in lower or "unauthorized" in lower:
                 raise HTTPException(422, "Camera yêu cầu tài khoản hoặc mật khẩu khác. Kiểm tra thông tin đăng nhập camera.") from None
             if "404" in lower or ("not found" in lower and "ffmpeg" not in lower):
-                raise HTTPException(422, "Không tìm thấy luồng camera. Kiểm tra đường dẫn trong URL RTSP.") from None
+                raise HTTPException(422, SOURCE_NOT_FOUND) from None
             if "ffmpeg" in lower and any(text in lower for text in ("not found", "cannot find", "executable file")):
                 raise HTTPException(503, "FFmpeg chưa sẵn sàng. Khởi động backend bằng python run_cameras.py.") from None
             raise HTTPException(502, "Camera chưa cung cấp được video. Vui lòng kiểm tra nguồn phát.") from None
