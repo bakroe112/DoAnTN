@@ -17,7 +17,7 @@ Follow these project rules from the repository root:
 
 - Read `../DESIGN.md` and `../UI_PATTERNS.md` before creating or editing UI.
 - Reuse shadcn primitives and the shared compositions in `src/components/ui` and `src/components/shared`.
-- Use the existing semantic tokens in `app/globals.css`. Preserve the Teal and Indigo brand values in both themes.
+- Use the semantic tokens in `app/globals.css` and the brand palette in `../DESIGN.md`.
 - Establish a reading order for headings, primary values, labels, status and actions. Pick tables, lists, definition lists, schedules or disclosure based on the data.
 - Keep clinical, medication and financial values grounded in the existing data. Follow current validation, permissions and business rules.
 - Check keyboard focus, labels, contrast in both themes, responsive layouts, Vietnamese wrapping and loading, empty and error states. Verify affected user flows in a browser when available.

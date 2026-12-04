@@ -14,26 +14,33 @@ ElderCare AI phục vụ người cao tuổi, người thân và thành viên ch
 
 ## Màu
 
+Vàng champagne là màu chủ đạo của ElderCare AI. Dùng cho hành động chính, liên kết, vòng focus và dấu điều hướng. Nền nội dung dùng xám ấm ở chế độ sáng và than chì ở chế độ tối. Indigo làm điểm nhấn phụ và biểu thị thông tin.
+
 | Token nhận diện | Sáng | Tối | Cách dùng |
 | --- | --- | --- | --- |
-| `primary` | `#0d9488` | `#2dd4bf` | Nhận diện Teal, đồ họa nhấn |
-| `primary-dark` | `#0f766e` | `#0d9488` | Sắc độ đậm, tham chiếu cho màu chữ Teal ở light mode |
-| `primary-light` | `#ccfbf1` | `#0f4c46` | Sắc độ nhẹ của thương hiệu |
+| `primary` / `primary-foreground` | `#876321` / `#ffffff` | `#d9ba7c` / `#271e14` | Vàng champagne và chữ trên nút chính |
+| `primary-dark` | `#76551d` | `#a88143` | Sắc vàng đậm của thương hiệu |
+| `primary-light` | `#f5ebd7` | `#352d22` | Nền nhẹ cho trạng thái chọn |
 | `secondary` | `#6366f1` | `#818cf8` | Nhận diện Indigo và chuỗi biểu đồ |
-| `background` / `foreground` | `#fafaf9` / `#44403c` | `#1c1917` / `#f5f5f4` | Nền trang và chữ chính |
-| `card` | `#ffffff` | `#292524` | Form, panel, bảng, hộp thoại |
+| `background` / `foreground` | `#f7f6f3` / `#252a32` | `#1c2027` / `#f1f0ed` | Nền trang và chữ chính |
+| `card` | `#ffffff` | `#242830` | Form, panel, bảng, hộp thoại |
 | `accent` / `accent-foreground` | `#eef2ff` / `#4338ca` | `#1e1b4b` / `#a5b4fc` | Bổ sung ngữ cảnh và thông tin |
+| `auth-gradient-start` / `auth-gradient-end` | `#f7f6f3` / `#eae3d7` | `#14171c` / `#302921` | Nền chuyển sắc của Đăng nhập và Đăng ký |
 
 | Cặp token | Sáng | Tối | Ngữ nghĩa |
 | --- | --- | --- | --- |
-| `brand-soft` / `brand-ink` | `#edf9f6` / `#0f766e` | `#15342f` / `#2dd4bf` | Vùng chọn, dữ liệu chính, liên kết |
+| `brand-soft` / `brand-ink` | `#f5ebd7` / `#876321` | `#352d22` / `#d9ba7c` | Vùng chọn, dữ liệu chính, liên kết |
 | `success-soft` / `success-ink` | `#edf8ef` / `#166534` | `#163425` / `#86efac` | Hoàn thành, xác nhận, ổn định |
 | `warning-soft` / `warning-ink` | `#fff6de` / `#854d0e` | `#3c2e16` / `#fcd678` | Tạm ngừng, quá giờ, cần kiểm tra |
-| `info-soft` / `info-ink` | Indigo accent hiện có | Indigo accent hiện có | Thông tin bổ sung, sắp tới |
+| `info-soft` / `info-ink` | `#eef2ff` / `#4338ca` | `#1e1b4b` / `#a5b4fc` | Thông tin bổ sung, sắp tới |
 | `danger-soft` / `danger-ink` | `#fff1f4` / `#9f1239` | `#42242b` / `#fda4af` | Dị ứng đã ghi, lỗi, thao tác dừng hoặc xóa |
-| `surface-secondary` / `supporting-ink` | `#f7f6f3` / `#706964` | `#211e1c` / `#a8a29e` | Vùng nền nhẹ, metadata và trạng thái trung tính |
+| `surface-secondary` / `supporting-ink` | `#efeee9` / `#5c626b` | `#292d35` / `#b9bec6` | Vùng nền nhẹ, metadata và trạng thái trung tính |
 
-`action-secondary` dùng Indigo `#4f46e5` ở light mode và `secondary` ở dark mode. `control-border` dùng `#8a827d` và `#8a817b` để nhận biết biên input trên nền card. Các token `risk-*` và `chart-*` tiếp tục biểu diễn mức độ và chuỗi dữ liệu đã có. Dùng semantic ink cho chữ thông thường.
+`action-secondary` dùng Indigo `#4f46e5` ở chế độ sáng và `#818cf8` ở chế độ tối. `control-border` dùng `#78766e` và `#777e89` để nhận biết biên ô nhập. Chuỗi đầu tiên của biểu đồ dùng màu chủ đạo. Màu hoàn thành, cảnh báo, lỗi và mức rủi ro đi kèm nhãn trạng thái.
+
+## Điều hướng
+
+Sidebar dùng nền sáng `#f7f4ed` chuyển nhẹ sang `#f2eee4` trong cả hai chế độ màu. Các mục chữ nằm dọc đường kẻ `#a89d8d`. Mục hiện tại dùng chữ đậm, vạch cạnh và gạch chân vàng `#876321`. Các nhóm con mở bằng nút có chevron. Nút ba gạch thu gọn menu trên desktop và mở menu trên điện thoại. Mục Tài khoản trong sidebar mở hồ sơ cá nhân. Các thao tác tài khoản nằm trong menu ở góc phải thanh đầu trang.
 
 ## Typography và khoảng cách
 

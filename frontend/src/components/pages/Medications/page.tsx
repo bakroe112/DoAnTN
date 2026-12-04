@@ -10,6 +10,7 @@ import { Skeleton } from "@/src/components/ui/skeleton"
 import { MedicationGroup } from "@/src/components/medications/MedicationGroup"
 import { useCarePermissions } from "@/lib/hooks/use-care-permissions"
 import { PageHeader } from "@/src/components/ui/page-header"
+import { Card } from "@/src/components/ui/card"
 
 export default function MedicationsPage() {
   const router = useRouter()
@@ -25,24 +26,29 @@ export default function MedicationsPage() {
   } = useCareGroup(search.get("groupId"))
   const permissions = useCarePermissions(currentGroupId)
   const { user } = useCurrentUser()
+  const groupSelector = groups.length > 0 && (
+    <GroupSelector
+      groups={groups}
+      value={currentGroupId}
+      showSingle
+      className="grid gap-2 [&>select]:w-full"
+      onChange={(id) => {
+        switchGroup(id)
+        router.replace(reminderUrl(id))
+      }}
+    />
+  )
 
   return (
-    <div className="workspace space-y-5">
-      <div className="space-y-4">
-        <PageHeader
-          title="Quản lý thuốc"
-          description="Theo dõi thuốc và lịch sử uống thuốc theo từng người cao tuổi"
-        />
-        <GroupSelector
-          groups={groups}
-          value={currentGroupId}
-          showSingle
-          onChange={(id) => {
-            switchGroup(id)
-            router.replace(reminderUrl(id))
-          }}
-        />
-      </div>
+    <div className="medications-page workspace space-y-5">
+      <PageHeader
+        className="border-b pb-4"
+        title="Quản lý thuốc"
+        description="Theo dõi thuốc và lịch sử uống thuốc theo từng người cao tuổi"
+      />
+      {(loading || error || !currentGroup) && groupSelector && (
+        <Card className="p-4 sm:max-w-md">{groupSelector}</Card>
+      )}
       {permissions.error && (
         <LoadError message={permissions.error} retry={permissions.refresh} />
       )}
@@ -57,6 +63,7 @@ export default function MedicationsPage() {
         <MedicationGroup
           key={currentGroup.id}
           groupId={currentGroup.id}
+          groupSelector={groupSelector}
           preferredElderlyId={search.get("elderlyId")}
           onSelectElderly={(id) =>
             router.replace(reminderUrl(currentGroup.id, id))

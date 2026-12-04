@@ -1,8 +1,8 @@
 .medication-calendar {
-  --fc-monarch-primary: var(--primary-dark);
-  --fc-monarch-primary-foreground: white;
-  --fc-monarch-primary-over: var(--primary);
-  --fc-monarch-primary-down: var(--primary-dark);
+  --fc-monarch-primary: var(--primary);
+  --fc-monarch-primary-foreground: var(--primary-foreground);
+  --fc-monarch-primary-over: color-mix(in srgb, var(--primary) 94%, var(--primary-foreground));
+  --fc-monarch-primary-down: var(--primary);
   --fc-monarch-secondary: var(--accent);
   --fc-monarch-secondary-foreground: var(--accent-foreground);
   --fc-monarch-secondary-over: var(--muted);
@@ -15,10 +15,10 @@
   --fc-monarch-event-contrast: white;
   --fc-monarch-highlight: color-mix(in srgb, var(--primary) 12%, transparent);
   --fc-monarch-now: var(--destructive);
-  --fc-monarch-selected: var(--primary-dark);
-  --fc-monarch-selected-foreground: white;
-  --fc-monarch-selected-over: var(--primary);
-  --fc-monarch-selected-down: var(--primary-dark);
+  --fc-monarch-selected: var(--brand-soft);
+  --fc-monarch-selected-foreground: var(--brand-ink);
+  --fc-monarch-selected-over: var(--brand-soft);
+  --fc-monarch-selected-down: var(--brand-soft);
   --fc-monarch-outline: var(--ring);
   --fc-monarch-popover: var(--popover);
   --fc-monarch-popover-foreground: var(--popover-foreground);
@@ -33,6 +33,12 @@
   --fc-monarch-muted-foreground: var(--muted-foreground);
   --fc-monarch-border: var(--border);
   --fc-monarch-strong-border: var(--border);
+}
+
+.medications-page .medication-calendar {
+  --fc-monarch-tertiary: var(--action-secondary);
+  --fc-monarch-tertiary-over: var(--action-secondary);
+  --fc-monarch-tertiary-down: var(--action-secondary);
 }
 
 .medication-calendar .medication-calendar-toolbar {

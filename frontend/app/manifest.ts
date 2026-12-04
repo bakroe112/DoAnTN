@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#fafaf9",
-    theme_color: "#0f766e",
+    background_color: "#f7f6f3",
+    theme_color: "#876321",
     icons: [
       {
         src: "/icons/eldercare-192.png",

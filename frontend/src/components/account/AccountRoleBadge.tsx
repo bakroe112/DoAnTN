@@ -11,7 +11,7 @@ export function AccountRoleBadge({ role }: { role: ApplicationRole }) {
         role === "admin"
           ? "border-secondary/30 bg-accent text-accent-foreground"
           : role === "caregiver"
-            ? "border-teal-200 bg-teal-50 text-teal-800 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-300"
+            ? "border-primary/30 bg-brand-soft text-brand-ink"
             : "border-purple-200 bg-purple-50 text-purple-800 dark:border-purple-800 dark:bg-purple-950 dark:text-purple-300"
       )}
     >

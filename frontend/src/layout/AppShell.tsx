@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, type ReactNode } from "react"
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { AccountAccessProvider } from "@/lib/hooks/use-account-access"
 import { useCommunity } from "@/lib/hooks/use-community"
@@ -13,6 +13,7 @@ import { AppNotifications } from "@/src/components/notifications/AppNotification
 import { NotificationHistory } from "@/src/components/notifications/NotificationHistory"
 import { ErrorToastProvider } from "@/src/components/notifications/error-toasts"
 import { PageLoading, LoadError } from "@/src/components/ui/resource-state"
+import { useWorkspaceTransition } from "./use-workspace-transition"
 
 //  Routes that should render without the sidebar/header shell.
 const AUTH_PATH_PREFIX = "/auth"
@@ -27,7 +28,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <AccountAccessProvider>
-      <SidebarProvider>
+      <SidebarProvider style={{ "--sidebar-width": "13rem", "--sidebar-width-icon": "3.75rem" } as CSSProperties}>
         <WorkspaceShell>{children}</WorkspaceShell>
       </SidebarProvider>
     </AccountAccessProvider>
@@ -38,6 +39,8 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
   const account = useCommunity()
   const pathname = usePathname()
   const router = useRouter()
+  const mobileMenuTrigger = useRef<HTMLButtonElement>(null)
+  const { pageRef, transitionTo } = useWorkspaceTransition(pathname, account.loading, account.isAdmin)
   const destination =
     !account.user && !account.loading
       ? "/auth/signin"
@@ -47,7 +50,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!account.loading && !account.error && destination) router.replace(destination)
   }, [account.loading, account.error, destination, router])
-  if (account.loading) return <PageLoading />
+  if (account.loading && !account.hasDisplayIdentity) return <PageLoading />
   if (account.error)
     return (
       <div className="workspace">
@@ -64,11 +67,13 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
   return (
     <ErrorToastProvider>
       {!account.isAdmin && <NotificationHistory />}
-      <AppSidebar />
+      <AppSidebar mobileMenuTrigger={mobileMenuTrigger} transitionTo={transitionTo} />
       <SidebarInset className="min-w-0">
-        <Header />
+        <Header mobileMenuTrigger={mobileMenuTrigger} />
         {!account.isAdmin && <AppNotifications />}
-        {children}
+        <div ref={pageRef} className="workspace-page flex min-w-0 flex-1 flex-col">
+          {account.loading ? <PageLoading /> : children}
+        </div>
         <Footer />
       </SidebarInset>
     </ErrorToastProvider>

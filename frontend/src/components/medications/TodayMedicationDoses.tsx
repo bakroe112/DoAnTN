@@ -21,11 +21,11 @@ function DoseList({ doses, now, onRecord }: Props) {
       {doses.map((dose) => (
         <li
           key={`${dose.medication_id}:${dose.schedule_id}:${dose.scheduled_time}`}
-          className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-3 py-3 md:grid-cols-[5.25rem_minmax(0,1fr)_auto] md:items-center md:gap-x-4"
+          className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-3 py-3 lg:grid-cols-[5.25rem_minmax(0,1fr)_auto] lg:items-center lg:gap-x-4"
         >
           <time
             dateTime={dose.scheduled_time}
-            className="rounded-lg bg-surface-secondary px-2.5 py-2 text-center text-lg font-semibold tracking-tight tabular-nums"
+            className="rounded-lg bg-surface-secondary px-2.5 py-2 text-center text-lg font-semibold tracking-tight tabular-nums in-[.medications-page]:bg-brand-soft in-[.medications-page]:text-brand-ink"
           >
             {dose.time}
           </time>
@@ -42,7 +42,7 @@ function DoseList({ doses, now, onRecord }: Props) {
               </p>
             )}
           </div>
-          <div className="col-span-2 flex flex-wrap items-center gap-2 md:col-span-1 md:justify-end">
+          <div className="col-span-2 flex flex-wrap items-center gap-2 lg:col-span-1 lg:justify-end">
             {isDoseOverdue(dose, now) ? (
               <p className="text-meta font-medium text-warning-ink">
                 Quá giờ, chưa xác nhận
@@ -51,6 +51,7 @@ function DoseList({ doses, now, onRecord }: Props) {
               <MedicationStatusBadge status={dose.status} />
             )}
             <Button
+              size="lg"
               variant={dose.status === "PENDING" ? "default" : "outline"}
               onClick={() => onRecord(dose)}
               aria-label={`${dose.status === "PENDING" ? "Ghi nhận" : "Cập nhật"} ${dose.medication_name} lúc ${dose.time}`}
@@ -70,7 +71,7 @@ export function TodayMedicationDoses({ doses, now, onRecord }: Props) {
   const pending = doses.filter((dose) => dose.status === "PENDING")
   const recorded = doses.filter((dose) => dose.status !== "PENDING")
   return (
-    <Card className="space-y-3 p-4 sm:p-5">
+    <Card className="space-y-3 p-4 sm:p-5 in-[.medications-page]:border-s-2 in-[.medications-page]:border-s-brand-ink">
       <PageHeader
         as="h3"
         title="Lịch uống hôm nay"

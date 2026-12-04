@@ -4,6 +4,7 @@ import { EmptyState } from "@/src/components/ui/resource-state"
 import { Card } from "@/src/components/ui/card"
 import { NativeSelect } from "@/src/components/ui/native-select"
 import { ButtonLink } from "@/src/components/ui/button-link"
+import { cn } from "@/lib/utils"
 
 export function NoGroups() {
   return (
@@ -25,16 +26,18 @@ export function GroupSelector({
   value,
   onChange,
   showSingle = false,
+  className,
 }: {
   groups: CareGroup[]
   value: string | null
   onChange: (id: string) => void
   showSingle?: boolean
+  className?: string
 }) {
   const id = useId()
   if (groups.length < (showSingle ? 1 : 2)) return null
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+    <div className={cn("flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 text-sm", className)}>
       <label htmlFor={id} className="font-medium text-foreground">
         Nhóm chăm sóc
       </label>

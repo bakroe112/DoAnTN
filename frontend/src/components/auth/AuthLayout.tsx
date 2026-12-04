@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { CaduceusIcon } from "@hugeicons/core-free-icons"
 import { IconTile } from "@/src/components/shared/icon-tile"
+import { Card } from "@/src/components/ui/card"
 
 export function AuthLayout({
   title,
@@ -16,22 +17,22 @@ export function AuthLayout({
   link: string
 }) {
   return (
-    <main className="grid min-h-dvh place-items-center bg-surface-secondary px-4 py-8 sm:py-12">
+    <main className="grid min-h-dvh place-items-center bg-linear-to-b from-(--auth-gradient-start) to-(--auth-gradient-end) px-4 py-8 sm:py-12">
       <div className="w-full max-w-md">
-        <div className="space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-8">
-          <header className="space-y-2">
+        <Card className="space-y-6 border-t-2 border-t-navigation-accent-foreground/75 p-5 shadow-md sm:p-8 [&_button[type=submit]]:min-h-11">
+          <header className="space-y-4 border-b pb-5">
             <div className="flex items-center gap-2 text-sm font-semibold text-brand-ink">
               <IconTile icon={CaduceusIcon} /> ElderCare AI
             </div>
-            <h1 className="text-page-title">{title}</h1>
+            <h1 className="text-page-title wrap-anywhere">{title}</h1>
           </header>
           {children}
-        </div>
+        </Card>
         <p className="mt-6 text-center text-sm text-muted-foreground">
           {footer}{" "}
           <Link
             href={href}
-            className="font-medium text-brand-ink underline underline-offset-4"
+            className="font-medium text-primary-dark underline underline-offset-4 dark:text-brand-ink"
           >
             {link}
           </Link>

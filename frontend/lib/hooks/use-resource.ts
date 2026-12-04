@@ -58,6 +58,7 @@ export function useResource<T>(
   const error = current?.error ?? null
   return {
     data: current?.data ?? null,
+    lastResolved: result?.resolved ? { key: result.key, data: result.data } : null,
     error: current?.resolved ? null : error,
     refreshError: current?.resolved ? error : null,
     loading: pending && !current?.resolved,

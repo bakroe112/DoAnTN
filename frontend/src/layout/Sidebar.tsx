@@ -2,99 +2,151 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { NavUser } from "./NavUser"
-import { useCommunity } from "@/lib/hooks/use-community"
-import { ADMIN_NAVIGATION, USER_NAVIGATION } from "./navigation"
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarRail,
-  SidebarSeparator,
-  SidebarTrigger,
-  useSidebar,
-} from "@/src/components/ui/sidebar"
+import { useLayoutEffect, useRef, type RefObject } from "react"
+import { ArrowDown01Icon, Menu01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { CaduceusIcon } from "@hugeicons/core-free-icons"
+import { useCommunity } from "@/lib/hooks/use-community"
+import { Button } from "@/src/components/ui/button"
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/src/components/ui/sheet"
+import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from "@/src/components/ui/sidebar"
+import {
+  activeNavigationHref,
+  ADMIN_NAVIGATION,
+  USER_NAVIGATION,
+  WORKSPACE_NAVIGATION_ID,
+} from "./navigation"
 
-export default function AppSidebar() {
+export default function AppSidebar({
+  mobileMenuTrigger,
+  transitionTo,
+}: {
+  mobileMenuTrigger: RefObject<HTMLButtonElement | null>
+  transitionTo: (href: string) => boolean
+}) {
   const pathname = usePathname()
-  const account = useCommunity()
-  const navigation = account.isAdmin ? ADMIN_NAVIGATION : USER_NAVIGATION
-  const { setOpenMobile } = useSidebar()
-  return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="flex-row items-center gap-2 p-3 group-data-[collapsible=icon]:justify-center">
+  const { isAdmin } = useCommunity()
+  const navigation = isAdmin ? ADMIN_NAVIGATION : USER_NAVIGATION
+  const currentHref = activeNavigationHref(pathname, navigation)
+  const { isMobile, open, openMobile, setOpenMobile, toggleSidebar } = useSidebar()
+  const marker = useRef<HTMLSpanElement>(null)
+  const previousMarker = useRef<number>(null)
+
+  useLayoutEffect(() => {
+    const from = previousMarker.current
+    previousMarker.current = null
+    const element = marker.current
+    if (from === null || !element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    const distance = from - element.getBoundingClientRect().top
+    const animation = element.animate(
+      [{ translate: `0 ${distance}px` }, { translate: "0 0" }],
+      { duration: 500, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" }
+    )
+    return () => animation.cancel()
+  }, [currentHref])
+
+  function renderLink(item: { href: string; label: string }, nested = false) {
+    const current = pathname === item.href ? "page" : "location"
+    const isCurrent = currentHref === item.href
+    return (
+      <li key={item.href}>
         <Link
-          href={account.homeHref}
-          onClick={() => setOpenMobile(false)}
-          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg group-data-[collapsible=icon]:hidden"
-          aria-label={account.isAdmin ? "Trang quản trị ElderCare AI" : "Trang chủ ElderCare AI"}
+          href={item.href}
+          onNavigate={(event) => {
+            if (!isMobile && !isCurrent) {
+              previousMarker.current = marker.current?.getBoundingClientRect().top ?? null
+            }
+            setOpenMobile(false)
+            if (transitionTo(item.href)) event.preventDefault()
+          }}
+          aria-current={isCurrent ? current : undefined}
+          className={nested ? "workspace-menu-link workspace-menu-sublink" : "workspace-menu-link"}
         >
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-ink text-card">
-            <HugeiconsIcon icon={CaduceusIcon} aria-hidden="true" className="size-5" />
-          </span>
-          <span className="text-base font-bold tracking-tight text-foreground">
-            ElderCare AI
-            {account.isAdmin && <span className="block text-xs font-medium text-muted-foreground">Admin</span>}
-          </span>
+          {isCurrent && <span ref={marker} aria-hidden="true" className="workspace-menu-marker" />}
+          <span>{item.label}</span>
         </Link>
-        <SidebarTrigger className="hidden shrink-0 md:inline-flex" aria-label="Thu gọn hoặc mở menu điều hướng" />
-      </SidebarHeader>
+      </li>
+    )
+  }
 
-      <SidebarSeparator />
+  const menu = (
+    <SidebarContent className="group-data-[collapsible=icon]:hidden">
+      <nav id={WORKSPACE_NAVIGATION_ID} aria-label="Điều hướng ElderCare AI">
+        <ul className="workspace-menu-list">
+          {navigation.map((item) => {
+            if ("href" in item) return renderLink(item)
+            const activeHref = item.items.find(({ href }) => href === currentHref)?.href
+            return (
+              <li key={item.label}>
+                <details key={activeHref ? "active" : "inactive"} open={Boolean(activeHref)} className="group/nav">
+                  <summary className="workspace-menu-link workspace-menu-group">
+                    <span>{item.label}</span>
+                    <HugeiconsIcon
+                      icon={ArrowDown01Icon}
+                      aria-hidden="true"
+                      className="size-4 shrink-0 transition-transform duration-160 group-open/nav:rotate-180"
+                    />
+                  </summary>
+                  <ul>{item.items.map((child) => renderLink(child, true))}</ul>
+                </details>
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
+    </SidebarContent>
+  )
 
-      <SidebarContent>
-        {navigation.map(({ label, items }) => (
-          <SidebarGroup key={label}>
-            <SidebarGroupLabel className="font-semibold text-muted-foreground">{label}</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {items.map((item) => {
-                  const active =
-                    pathname === item.href ||
-                    (item.href === "/admin" && (pathname.startsWith("/admin/content/") || pathname === "/admin/new"))
-                  return (
-                    <SidebarMenuItem key={item.href}>
-                      <SidebarMenuButton
-                        tooltip={item.label}
-                        aria-label={item.label}
-                        isActive={active}
-                        render={
-                          <Link
-                            href={item.href}
-                            onClick={() => setOpenMobile(false)}
-                            aria-current={active ? "page" : undefined}
-                          />
-                        }
-                        className="h-10 rounded-lg data-[active=true]:bg-brand-soft data-[active=true]:text-brand-ink"
-                      >
-                        <HugeiconsIcon icon={item.icon} aria-hidden="true" strokeWidth={1.8} />
-                        <span>{item.label}</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  )
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
-      </SidebarContent>
+  const toggleClass = "size-10 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-sidebar-ring"
+  if (isMobile) {
+    return (
+      <Sheet open={openMobile} onOpenChange={setOpenMobile}>
+        <SheetContent
+          id={`${WORKSPACE_NAVIGATION_ID}-dialog`}
+          side="left"
+          finalFocus={mobileMenuTrigger}
+          showCloseButton={false}
+          className="workspace-menu-panel max-w-[calc(100%-2rem)] border-sidebar-border bg-sidebar p-0 text-sidebar-foreground data-[side=left]:w-52"
+        >
+          <SheetHeader className="sr-only">
+            <SheetTitle>Menu điều hướng</SheetTitle>
+            <SheetDescription>Chọn mục cần mở trong ElderCare AI.</SheetDescription>
+          </SheetHeader>
+          <SidebarHeader className="px-3 py-2">
+            <SheetClose render={<Button variant="ghost" className={toggleClass} aria-label="Đóng menu điều hướng" />}>
+              <HugeiconsIcon icon={Menu01Icon} aria-hidden="true" className="size-6" />
+            </SheetClose>
+          </SidebarHeader>
+          {menu}
+        </SheetContent>
+      </Sheet>
+    )
+  }
 
-      {/* User footer */}
-      <SidebarFooter>
-        <NavUser />
-      </SidebarFooter>
-
-      {/* Drag rail to resize / collapse the sidebar */}
-      <SidebarRail />
+  return (
+    <Sidebar collapsible="icon" className="border-sidebar-border">
+      <div className="workspace-menu-panel flex min-h-0 flex-1 flex-col">
+        <SidebarHeader className="px-3 py-2">
+          <Button
+            variant="ghost"
+            className={toggleClass}
+            aria-label={open ? "Thu gọn menu điều hướng" : "Mở rộng menu điều hướng"}
+            aria-expanded={open}
+            aria-controls={WORKSPACE_NAVIGATION_ID}
+            onClick={toggleSidebar}
+          >
+            <HugeiconsIcon icon={Menu01Icon} aria-hidden="true" className="size-6" />
+          </Button>
+        </SidebarHeader>
+        {menu}
+      </div>
     </Sidebar>
   )
 }

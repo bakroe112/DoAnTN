@@ -74,7 +74,7 @@ export function MedicationBrowser({
         onValueChange={setTab}
         label="Quản lý thuốc"
         idPrefix={id}
-        className="w-fit"
+        className="medication-browser-tabs w-fit"
       />
       <div
         role="tabpanel"
@@ -89,12 +89,12 @@ export function MedicationBrowser({
             onRecord={onRecord}
           />
         )}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 in-[.medications-page]:rounded-xl in-[.medications-page]:border in-[.medications-page]:bg-card in-[.medications-page]:p-3">
           {tab === "list" && (
             <div
               role="group"
               aria-label="Chế độ hiển thị thuốc"
-              className="inline-flex gap-1 rounded-full border bg-muted/40 p-1"
+              className="inline-flex gap-1 rounded-full border bg-muted/40 p-1 in-[.medications-page]:rounded-lg"
             >
               <IconButton
                 type="button"

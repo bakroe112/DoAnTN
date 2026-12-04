@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { RefreshIcon } from "@hugeicons/core-free-icons"
 import { IconButton } from "@/src/components/ui/icon-button"
 import type { useDashboardRange } from "@/lib/hooks/use-dashboard-range"
@@ -9,18 +10,20 @@ import { Input } from "@/src/components/ui/input"
 import { NativeSelect } from "@/src/components/ui/native-select"
 
 export function DashboardFilters({
+  groupSelector,
   filter,
   today,
   refreshing,
   refresh,
 }: {
+  groupSelector: ReactNode
   filter: ReturnType<typeof useDashboardRange>
   today: string
   refreshing: boolean
   refresh: () => void
 }) {
   return (
-    <Card className="space-y-3 p-4 sm:p-5">
+    <Card className="space-y-3 p-4">
       <form
         className="flex flex-wrap items-end gap-3"
         onSubmit={(event) => {
@@ -28,6 +31,7 @@ export function DashboardFilters({
           filter.apply()
         }}
       >
+        {groupSelector && <div className="min-w-0 basis-full sm:basis-52">{groupSelector}</div>}
         <FormField label="Khoảng báo cáo" htmlFor="dashboard-preset">
           <NativeSelect
             id="dashboard-preset"
@@ -82,7 +86,7 @@ export function DashboardFilters({
           {filter.error}
         </p>
       )}
-      <p className="text-xs text-muted-foreground">
+      <p className="text-meta text-muted-foreground tabular-nums">
         {formatReportDate(filter.range.from)} -{" "}
         {formatReportDate(addDays(filter.range.until, -1))}
       </p>

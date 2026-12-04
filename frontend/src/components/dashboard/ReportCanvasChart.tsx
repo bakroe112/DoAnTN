@@ -25,6 +25,12 @@ ChartJS.register(
   Legend
 )
 
+const fallbackPalette = {
+  text: "#5c626b",
+  grid: "#dedbd4",
+  colors: ["#876321", "#6366f1", "#f59e0b", "#16a34a"],
+}
+
 export default function ReportCanvasChart({
   title,
   kind,
@@ -34,21 +40,17 @@ export default function ReportCanvasChart({
   money,
 }: ReportChartProps) {
   const { resolvedTheme } = useTheme()
-  const [palette, setPalette] = useState({
-    text: "#57534e",
-    grid: "#e7e5e4",
-    colors: ["#0d9488", "#6366f1", "#f59e0b", "#f43f5e"],
-  })
+  const [palette, setPalette] = useState(fallbackPalette)
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       const styles = getComputedStyle(document.documentElement)
       setPalette({
-        text: styles.getPropertyValue("--muted-foreground").trim() || "#57534e",
-        grid: styles.getPropertyValue("--border").trim() || "#e7e5e4",
+        text: styles.getPropertyValue("--muted-foreground").trim() || fallbackPalette.text,
+        grid: styles.getPropertyValue("--border").trim() || fallbackPalette.grid,
         colors: [1, 2, 3, 4].map(
           (value, index) =>
             styles.getPropertyValue(`--chart-${value}`).trim() ||
-            ["#0d9488", "#6366f1", "#f59e0b", "#f43f5e"][index]
+            fallbackPalette.colors[index]
         ),
       })
     })

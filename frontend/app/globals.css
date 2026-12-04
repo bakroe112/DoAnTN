@@ -56,6 +56,8 @@
     --color-action-secondary: var(--action-secondary);
     --color-control-border: var(--control-border);
     --color-surface-secondary: var(--surface-secondary);
+    --color-navigation-accent: var(--navigation-accent);
+    --color-navigation-accent-foreground: var(--navigation-accent-foreground);
     --color-success-ink: var(--success-ink);
     --color-success-soft: var(--success-soft);
     --color-warning-ink: var(--warning-ink);
@@ -94,25 +96,29 @@
 
 /* ─────────────────────────────────────────────────────────────
    LIGHT MODE
-   Primary brand: Teal 600 · Secondary: Indigo 500
-   Background: Stone 50 · Text: Stone 700
+   Champagne gold with Indigo for secondary information
+   Warm neutral surfaces with charcoal text
    ───────────────────────────────────────────────────────────── */
 :root {
     /* ── Brand ─────────────────────────────────────────────── */
-    --primary: #0d9488;           /* Teal 600 */
-    --primary-dark: #0f766e;      /* Teal 700 */
-    --primary-light: #ccfbf1;     /* Teal 100 */
+    --primary: #876321;
+    --primary-dark: #76551d;
+    --primary-light: #f5ebd7;
     --primary-foreground: #ffffff;
 
     --secondary: #6366f1;         /* Indigo 500 */
     --secondary-foreground: #ffffff;
 
-    --brand-ink: var(--primary-dark);
-    --brand-soft: #edf9f6;
+    --brand-ink: var(--primary);
+    --brand-soft: var(--primary-light);
     --action-secondary: #4f46e5;
-    --control-border: #8a827d;
-    --surface-secondary: #f7f6f3;
-    --supporting-ink: #706964;
+    --control-border: #78766e;
+    --surface-secondary: #efeee9;
+    --supporting-ink: var(--muted-foreground);
+    --navigation-accent: var(--brand-soft);
+    --navigation-accent-foreground: var(--brand-ink);
+    --auth-gradient-start: #f7f6f3;
+    --auth-gradient-end: #eae3d7;
     --success-ink: #166534;
     --success-soft: #edf8ef;
     --warning-ink: #854d0e;
@@ -121,18 +127,18 @@
     --danger-soft: #fff1f4;
 
     /* ── Surface / background ──────────────────────────────── */
-    --background: #fafaf9;        /* Stone 50 */
-    --foreground: #44403c;        /* Stone 700 */
+    --background: #f7f6f3;
+    --foreground: #252a32;
 
     --card: #ffffff;
-    --card-foreground: #44403c;
+    --card-foreground: var(--foreground);
 
     --popover: #ffffff;
-    --popover-foreground: #44403c;
+    --popover-foreground: var(--foreground);
 
     /* ── Muted / subtle ────────────────────────────────────── */
-    --muted: #f5f5f4;             /* Stone 100 */
-    --muted-foreground: #78716c;  /* Stone 500 */
+    --muted: #f0efe9;
+    --muted-foreground: #5c626b;
 
     /* ── Accent (maps to secondary for buttons/highlights) ─── */
     --accent: #eef2ff;            /* Indigo 50 */
@@ -142,9 +148,9 @@
     --destructive: #e11d48;       /* matches risk-critical */
 
     /* ── Chrome ─────────────────────────────────────────────── */
-    --border: #e7e5e4;            /* Stone 200 */
-    --input: #e7e5e4;
-    --ring: #0d9488;              /* Teal 600 — focus ring matches brand */
+    --border: #dedbd4;
+    --input: #e4e1da;
+    --ring: var(--brand-ink);
 
     /* ── Risk levels ────────────────────────────────────────── */
     --risk-low: #16a34a;          /* Green 600 */
@@ -153,48 +159,49 @@
     --risk-critical: #e11d48;     /* Rose 600 */
 
     /* ── Chart ──────────────────────────────────────────────── */
-    --chart-1: #0d9488;
+    --chart-1: var(--primary);
     --chart-2: #6366f1;
     --chart-3: #f59e0b;
-    --chart-4: #10b981;
+    --chart-4: var(--risk-low);
     --chart-5: #8b5cf6;
 
     /* ── Radius ─────────────────────────────────────────────── */
     --radius: 0.625rem;
 
     /* ── Sidebar ────────────────────────────────────────────── */
-    --sidebar: #f5f5f4;           /* Stone 100 */
-    --sidebar-foreground: #44403c;
-    --sidebar-primary: #0d9488;
+    --sidebar: #f7f4ed;
+    --sidebar-background-end: #f2eee4;
+    --sidebar-track: #a89d8d;
+    --sidebar-foreground: #252a32;
+    --sidebar-primary: #876321;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #ccfbf1;    /* Teal 100 */
-    --sidebar-accent-foreground: #0f766e;
-    --sidebar-border: #e7e5e4;
-    --sidebar-ring: #0d9488;
+    --sidebar-accent: #f5ebd7;
+    --sidebar-accent-foreground: var(--sidebar-primary);
+    --sidebar-border: #ded6c8;
+    --sidebar-ring: var(--sidebar-primary);
 }
 
 /* ─────────────────────────────────────────────────────────────
    DARK MODE
-   Preserves teal/indigo identity on dark surfaces.
-   Does NOT simply invert — uses dark stone backgrounds with
-   appropriately lightened/softened brand colors.
+   Charcoal surfaces with warm navigation accents
    ───────────────────────────────────────────────────────────── */
 .dark {
     /* ── Brand ─────────────────────────────────────────────── */
-    --primary: #2dd4bf;           /* Teal 400 — lightened for dark bg */
-    --primary-dark: #0d9488;      /* Teal 600 */
-    --primary-light: #0f4c46;     /* Deep teal tint */
-    --primary-foreground: #0d1f1e;
+    --primary: #d9ba7c;
+    --primary-dark: #a88143;
+    --primary-light: #352d22;
+    --primary-foreground: #271e14;
 
     --secondary: #818cf8;         /* Indigo 400 */
     --secondary-foreground: #1e1b4b;
 
     --brand-ink: var(--primary);
-    --brand-soft: #15342f;
+    --brand-soft: var(--primary-light);
     --action-secondary: var(--secondary);
-    --control-border: #8a817b;
-    --surface-secondary: #211e1c;
-    --supporting-ink: var(--muted-foreground);
+    --control-border: #777e89;
+    --surface-secondary: #292d35;
+    --auth-gradient-start: #14171c;
+    --auth-gradient-end: #302921;
     --success-ink: #86efac;
     --success-soft: #163425;
     --warning-ink: #fcd678;
@@ -203,18 +210,18 @@
     --danger-soft: #42242b;
 
     /* ── Surface / background ──────────────────────────────── */
-    --background: #1c1917;        /* Stone 900 */
-    --foreground: #f5f5f4;        /* Stone 100 */
+    --background: #1c2027;
+    --foreground: #f1f0ed;
 
-    --card: #292524;              /* Stone 800 */
-    --card-foreground: #f5f5f4;
+    --card: #242830;
+    --card-foreground: var(--foreground);
 
-    --popover: #292524;
-    --popover-foreground: #f5f5f4;
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
 
     /* ── Muted / subtle ────────────────────────────────────── */
-    --muted: #292524;             /* Stone 800 */
-    --muted-foreground: #a8a29e;  /* Stone 400 */
+    --muted: #2c3038;
+    --muted-foreground: #b9bec6;
 
     /* ── Accent ─────────────────────────────────────────────── */
     --accent: #1e1b4b;            /* Deep indigo */
@@ -224,9 +231,9 @@
     --destructive: #fb7185;       /* Rose 400 — softer on dark */
 
     /* ── Chrome ─────────────────────────────────────────────── */
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: #2dd4bf;              /* Teal 400 */
+    --border: #393e47;
+    --input: #3b414b;
+    --ring: var(--brand-ink);
 
     /* ── Risk levels (slightly lightened for dark bg readability) */
     --risk-low: #4ade80;          /* Green 400 */
@@ -235,21 +242,12 @@
     --risk-critical: #fb7185;     /* Rose 400 */
 
     /* ── Chart ──────────────────────────────────────────────── */
-    --chart-1: #2dd4bf;
+    --chart-1: var(--primary);
     --chart-2: #818cf8;
     --chart-3: #fbbf24;
-    --chart-4: #34d399;
+    --chart-4: var(--risk-low);
     --chart-5: #a78bfa;
 
-    /* ── Sidebar ────────────────────────────────────────────── */
-    --sidebar: #292524;
-    --sidebar-foreground: #f5f5f4;
-    --sidebar-primary: #2dd4bf;
-    --sidebar-primary-foreground: #0d1f1e;
-    --sidebar-accent: #0f4c46;
-    --sidebar-accent-foreground: #2dd4bf;
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: #2dd4bf;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -349,6 +347,163 @@
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
+}
+
+@layer components {
+    .workspace-menu-panel {
+        background-image:
+            radial-gradient(circle, color-mix(in srgb, var(--sidebar-primary) 3%, transparent) 0.65px, transparent 0.9px),
+            linear-gradient(160deg, var(--sidebar) 15%, var(--sidebar-background-end));
+        background-size: 6px 6px, 100% 100%;
+    }
+
+    .workspace-menu-list {
+        min-block-size: 26rem;
+        margin: 0 0.75rem 1rem 1.5rem;
+        border-inline-start: 1px solid var(--sidebar-track);
+        padding: 1.75rem 0 1rem 0.75rem;
+    }
+
+    .workspace-menu-link {
+        position: relative;
+        display: flex;
+        min-block-size: 3rem;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.375rem 0.25rem;
+        font-size: 0.875rem;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        transition: color 160ms ease;
+    }
+
+    .workspace-menu-link:hover,
+    .workspace-menu-link[aria-current] {
+        color: var(--sidebar-accent-foreground);
+    }
+
+    .workspace-menu-link:focus-visible {
+        outline: 2px solid var(--sidebar-ring);
+        outline-offset: 1px;
+    }
+
+    .workspace-menu-link[aria-current] {
+        font-weight: 700;
+    }
+
+    .workspace-menu-marker {
+        position: absolute;
+        inset-inline-start: calc(-0.75rem - 2px);
+        inset-block-start: 50%;
+        width: 3px;
+        height: 1.125rem;
+        transform: translateY(-50%);
+        background: var(--sidebar-accent-foreground);
+    }
+
+    .workspace-menu-link > span:last-child {
+        position: relative;
+        transform-origin: left center;
+        transition: transform 420ms ease;
+    }
+
+    .workspace-menu-link[aria-current] > span:last-child {
+        transform: translateX(2px) scale(1.04);
+    }
+
+    .workspace-menu-link > span:last-child::after {
+        position: absolute;
+        inset: auto 0 -0.25rem;
+        height: 2px;
+        transform: scaleX(0);
+        transform-origin: left;
+        background: currentColor;
+        content: "";
+        transition: transform 420ms ease;
+    }
+
+    .workspace-menu-link[aria-current] > span:last-child::after {
+        transform: scaleX(1);
+    }
+
+    .workspace-menu-group {
+        justify-content: space-between;
+        list-style: none;
+    }
+
+    .workspace-menu-group::-webkit-details-marker {
+        display: none;
+    }
+
+    .workspace-menu-sublink {
+        min-block-size: 2.5rem;
+        padding-inline-start: 0.875rem;
+        font-size: 0.8125rem;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-workspace-transition] {
+        --workspace-slide: var(--workspace-slide-distance);
+        --workspace-slide-motion: 500ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
+        view-transition-name: none;
+    }
+
+    html[data-workspace-transition="backward"] {
+        --workspace-slide: calc(-1 * var(--workspace-slide-distance));
+    }
+
+    html[data-workspace-transition] .workspace-page {
+        view-transition-name: workspace-page;
+        background: var(--background);
+    }
+
+    html[data-workspace-transition]::view-transition {
+        clip-path: inset(var(--workspace-slide-inset));
+        pointer-events: none;
+    }
+
+    html[data-workspace-transition]::view-transition-group(workspace-page) {
+        animation: none;
+    }
+
+    html[data-workspace-transition]::view-transition-old(workspace-page),
+    html[data-workspace-transition]::view-transition-new(workspace-page) {
+        clip-path: inset(0 0 max(0px, 100% - var(--workspace-slide-distance)));
+        mix-blend-mode: normal;
+    }
+
+    html[data-workspace-transition]::view-transition-old(workspace-page) {
+        animation: workspace-page-leave var(--workspace-slide-motion) paused;
+    }
+
+    html[data-workspace-transition]::view-transition-new(workspace-page) {
+        animation: workspace-page-enter var(--workspace-slide-motion) paused;
+    }
+
+    html[data-workspace-sliding]::view-transition-old(workspace-page),
+    html[data-workspace-sliding]::view-transition-new(workspace-page) {
+        animation-play-state: running;
+    }
+}
+
+@keyframes workspace-page-leave {
+    to {
+        translate: 0 calc(-1 * var(--workspace-slide));
+    }
+}
+
+@keyframes workspace-page-enter {
+    from {
+        translate: 0 var(--workspace-slide);
+    }
+}
+
+.medications-page .medication-browser-tabs [aria-selected="true"] {
+    border-color: transparent;
+    background-color: var(--navigation-accent);
+    color: var(--navigation-accent-foreground);
+    box-shadow: inset 0 -2px var(--navigation-accent-foreground);
 }
 
 .health-print-root { display: none; }

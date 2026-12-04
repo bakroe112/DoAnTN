@@ -9,7 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary-dark text-white hover:bg-primary-dark/90 dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/85",
+          "bg-primary text-primary-foreground hover:bg-[color-mix(in_srgb,var(--primary)_94%,var(--primary-foreground))]",
         "primary-outline":
           "border-primary/35 bg-brand-soft text-brand-ink hover:border-brand-ink hover:bg-primary/10 dark:hover:bg-primary/20",
         "secondary-outline":

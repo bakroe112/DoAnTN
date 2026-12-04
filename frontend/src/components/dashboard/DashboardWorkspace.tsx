@@ -1,5 +1,6 @@
 "use client"
 
+import type { ReactNode } from "react"
 import { reportDate } from "@/lib/dashboard/dates"
 import { useDashboardClock } from "@/lib/hooks/use-dashboard-clock"
 import { useDashboardRange } from "@/lib/hooks/use-dashboard-range"
@@ -15,9 +16,11 @@ import { TasksReport } from "./TasksReport"
 export function DashboardWorkspace({
   userId,
   groupId,
+  groupSelector,
 }: {
   userId: string
   groupId: string | null
+  groupSelector: ReactNode
 }) {
   const now = useDashboardClock()
   const today = reportDate(now)
@@ -62,6 +65,7 @@ export function DashboardWorkspace({
   return (
     <div className="min-w-0 space-y-8">
       <DashboardFilters
+        groupSelector={groupSelector}
         filter={filter}
         today={today}
         refreshing={refreshing}

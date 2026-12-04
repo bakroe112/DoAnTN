@@ -24,10 +24,17 @@ function useResolvedAccount() {
       window.removeEventListener("focus", refreshIdentity)
     }
   }, [refreshIdentity])
-  const role = applicationRole(identity.data?.is_admin === true, account.profile?.account_role)
+  const previousIdentity = identity.lastResolved
+  const previousUserId = previousIdentity
+    ? (JSON.parse(previousIdentity.key) as [string, string])[0]
+    : null
+  const displayIdentity = identity.data ??
+    (identity.loading && account.user?.id === previousUserId ? previousIdentity?.data : null)
+  const role = applicationRole(displayIdentity?.is_admin === true, account.profile?.account_role)
   return {
     ...account,
     identity: identity.data,
+    hasDisplayIdentity: Boolean(displayIdentity),
     role,
     isAdmin: role === "admin",
     homeHref: role === "admin" ? "/admin" : "/",
