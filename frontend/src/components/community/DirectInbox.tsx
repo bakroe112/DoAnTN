@@ -1,59 +1,85 @@
 "use client"
 
-import Link from "next/link"
-import { useCommunity, useCommunityRealtime } from "@/lib/hooks/use-community"
+import { useCommunityRealtime } from "@/lib/hooks/use-community"
 import { useResource } from "@/lib/hooks/use-resource"
 import { listConversations } from "@/lib/services/community/direct"
 import { displayTime } from "@/lib/community/constants"
-import { PageHeader } from "@/src/components/ui/page-header"
-import { EmptyState, LoadError, LoadingState } from "@/src/components/ui/resource-state"
-import { CommunityGate } from "./CommunityShared"
-import { MessageNavigation } from "./MessageNavigation"
+import { Badge } from "@/src/components/ui/badge"
+import { ButtonLink } from "@/src/components/ui/button-link"
+import { LoadError, LoadingState } from "@/src/components/ui/resource-state"
+import { ConversationAvatar } from "@/src/components/messages/ConversationAvatar"
+import styles from "@/src/components/messages/conversation-layout.module.css"
 
-export function DirectInbox() {
-  const account = useCommunity()
+export function useDirectInbox(userId: string) {
   const resource = useResource(
-    account.identity?.active ? (account.user?.id ?? null) : null,
+    userId,
     listConversations,
     "Không thể tải cuộc trò chuyện"
   )
   useCommunityRealtime("direct_conversations", undefined, resource.refresh)
+  return resource
+}
+
+export function DirectInbox({
+  userId,
+  selectedId,
+  resource,
+}: {
+  userId: string
+  selectedId?: string
+  resource: ReturnType<typeof useDirectInbox>
+}) {
   return (
-    <CommunityGate account={account}>
-      <div className="workspace max-w-4xl space-y-5">
-        <PageHeader title="Chat riêng" description="Trao đổi nhu cầu trước khi tham gia nhóm chăm sóc." />
-        <MessageNavigation direct />
-        {resource.loading ? (
-          <LoadingState />
-        ) : resource.error ? (
-          <LoadError message={resource.error} retry={resource.refresh} />
-        ) : resource.data?.length ? (
-          <ul className="divide-y rounded-xl border bg-card">
-            {resource.data.map((c) => (
-              <li key={c.id}>
-                <Link
-                  className="flex min-h-20 items-center justify-between gap-3 rounded-xl p-4 hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-ring"
-                  href={`/messages/direct/${c.id}`}
+    <section aria-label="Tin nhắn riêng" className="min-w-0">
+      <h2 className="text-meta px-1 pb-2 font-semibold text-muted-foreground">
+        Tin nhắn riêng
+      </h2>
+      {resource.loading ? (
+        <LoadingState className="px-1" />
+      ) : resource.error ? (
+        <LoadError message={resource.error} retry={resource.refresh} />
+      ) : resource.data?.length ? (
+        <ul className={styles.groups}>
+          {resource.data.map((conversation) => {
+            const name =
+              conversation.owner_id === userId
+                ? conversation.caregiver_name
+                : conversation.owner_name
+            return (
+              <li key={conversation.id}>
+                <ButtonLink
+                  href={`/messages/direct/${conversation.id}`}
+                  aria-current={
+                    selectedId === conversation.id ? "page" : undefined
+                  }
+                  variant="outline"
+                  className={`${styles.group} py-2`}
                 >
-                  <div className="min-w-0">
-                    <p className="font-semibold wrap-anywhere">
-                      {c.owner_id === account.user?.id ? c.caregiver_name : c.owner_name}
-                    </p>
-                    <p className="text-sm text-muted-foreground">{displayTime(c.updated_at)}</p>
-                  </div>
-                  {c.unread_count > 0 && (
-                    <span className="rounded-full bg-brand-soft px-3 py-1 text-sm text-brand-ink">
-                      {c.unread_count} chưa đọc
+                  <ConversationAvatar name={name} />
+                  <span className="min-w-0 flex-1 wrap-anywhere">
+                    <span className="block">{name}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {displayTime(conversation.updated_at)}
                     </span>
-                  )}
-                </Link>
+                    {conversation.unread_count > 0 && (
+                      <Badge variant="secondary" className="mt-1">
+                        {conversation.unread_count} chưa đọc
+                      </Badge>
+                    )}
+                  </span>
+                </ButtonLink>
               </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyState description="Chưa có cuộc trò chuyện. Mở bài nhu cầu hoặc hồ sơ người chăm sóc rồi chọn Nhắn tin trao đổi." />
-        )}
-      </div>
-    </CommunityGate>
+            )
+          })}
+        </ul>
+      ) : (
+        <p className="px-1 text-sm text-muted-foreground">
+          Chưa có cuộc trò chuyện.
+        </p>
+      )}
+      {resource.refreshError && (
+        <LoadError message={resource.refreshError} retry={resource.refresh} />
+      )}
+    </section>
   )
 }

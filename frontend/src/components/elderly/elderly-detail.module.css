@@ -1,48 +1,8 @@
 .stage {
+  composes: stage from "../shared/workspace-stage.module.css";
   --line: color-mix(in srgb, var(--brand-ink) 32%, var(--border));
   --glow: color-mix(in srgb, var(--primary) 28%, transparent);
-  --wash: color-mix(in srgb, var(--brand-soft) 72%, transparent);
-  display: grid;
-  container-type: inline-size;
-  flex: 1;
-  min-block-size: 100dvh;
-  min-inline-size: 0;
-  padding-inline: clamp(0.5rem, 1.3vw, 1.25rem);
-  background:
-    radial-gradient(ellipse at 88% 9%, var(--wash), transparent 58%),
-    radial-gradient(
-      ellipse at 9% 93%,
-      color-mix(in srgb, var(--secondary) 11%, transparent),
-      transparent 65%
-    ),
-    linear-gradient(148deg, var(--card) 0%, var(--background) 66%, var(--card));
-  grid-template-rows: auto 1fr;
   scroll-margin-top: 0.5rem;
-}
-
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  min-block-size: 3.625rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.125rem 1rem;
-  padding-block: 0.375rem;
-  padding-inline: clamp(0.75rem, 2.5cqi, 1.75rem);
-  border-block-end: 1px solid var(--border);
-}
-
-.topTitle {
-  color: var(--brand-ink);
-  font-size: 0.875rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-@media (width < 768px) {
-  .top {
-    padding-inline-start: 3.25rem;
-  }
 }
 
 .layout {

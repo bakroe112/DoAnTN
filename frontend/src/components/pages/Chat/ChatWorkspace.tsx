@@ -2,19 +2,23 @@ import { useLayoutEffect, useRef, useState } from "react"
 import { CHAT_ERROR, CHAT_QUESTION_LIMIT } from "@/lib/chat"
 import { ChatRequestError, requestChat } from "@/lib/chat-client"
 import { errorMessage } from "@/lib/utils/error-message"
-import { Card } from "@/src/components/ui/card"
+import { ConversationHeader } from "@/src/components/messages/ConversationHeader"
 import { ChatComposer } from "./ChatComposer"
 import { ChatMessages, type DisplayTurn } from "./ChatMessages"
+import { ChatAvatar } from "./ChatAvatar"
+import styles from "@/src/components/messages/conversation-layout.module.css"
 
 export type ChatConversation = { turns: DisplayTurn[]; historyToken?: string }
 
 export function ChatWorkspace({
   groupId,
+  groupName,
   conversation,
   onConversationChange,
   onAccessChanged,
 }: {
   groupId: string
+  groupName: string
   conversation: ChatConversation
   onConversationChange: (conversation: ChatConversation) => void
   onAccessChanged: () => void
@@ -45,17 +49,27 @@ export function ChatWorkspace({
     setPending(turn)
     setError(null)
 
+    let answeredAt: string | undefined
     try {
       const result = await requestChat(
         { groupId, question, historyToken: conversation.historyToken },
         signal,
         (answer) => {
-          if (!signal.aborted) setPending({ ...turn, answer })
+          if (signal.aborted) return
+          if (answer) answeredAt ??= new Date().toISOString()
+          setPending({ ...turn, answer, answeredAt })
         }
       )
       signal.throwIfAborted()
       onConversationChange({
-        turns: [...conversation.turns, { ...turn, answer: result.answer }],
+        turns: [
+          ...conversation.turns,
+          {
+            ...turn,
+            answer: result.answer,
+            answeredAt: answeredAt ?? new Date().toISOString(),
+          },
+        ],
         historyToken: result.historyToken,
       })
       setInput("")
@@ -76,7 +90,12 @@ export function ChatWorkspace({
   }
 
   return (
-    <Card className="min-w-0 gap-0 overflow-hidden py-0">
+    <section className={styles.thread} aria-label="Hội thoại với Unity">
+      <ConversationHeader
+        title="Unity"
+        description={groupName}
+        leading={<ChatAvatar className="size-12" />}
+      />
       <ChatMessages turns={conversation.turns} pending={pending} />
       <ChatComposer
         input={input}
@@ -85,6 +104,6 @@ export function ChatWorkspace({
         onInputChange={setInput}
         onSend={() => void send()}
       />
-    </Card>
+    </section>
   )
 }

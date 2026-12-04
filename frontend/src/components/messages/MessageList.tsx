@@ -1,13 +1,16 @@
 "use client"
 
+import { Fragment } from "react"
 import type { GroupMessage } from "@/lib/types/group-message"
 import { ConversationLog, ConversationMessage } from "./Conversation"
+import { ConversationAvatar } from "./ConversationAvatar"
+import { ConversationTimeMarker } from "./ConversationTimeMarker"
+import { startsConversationTimeGroup } from "./conversation-time"
 import { MessageAttachment } from "./MessageAttachment"
 
 function sameMessageRun(first?: GroupMessage, second?: GroupMessage) {
   if (!first?.sender_id || first.sender_id !== second?.sender_id) return false
-  const gap = Date.parse(second.created_at) - Date.parse(first.created_at)
-  return gap >= 0 && gap < 5 * 60 * 1000
+  return !startsConversationTimeGroup(second.created_at, first.created_at)
 }
 
 export function MessageList({
@@ -17,6 +20,7 @@ export function MessageList({
   messages: GroupMessage[]
   userId: string
 }) {
+  const now = new Date()
   return (
     <ConversationLog
       label="Tin nhắn nhóm"
@@ -28,34 +32,27 @@ export function MessageList({
       }
     >
       {messages.map((message, index) => {
-        const initials = message.sender_name
-          .trim()
-          .split(/\s+/)
-          .slice(-2)
-          .map((part) => Array.from(part)[0])
-          .join("")
-          .toLocaleUpperCase("vi-VN")
-
+        const previous = messages[index - 1]
         return (
-          <ConversationMessage
-            key={message.id}
-            mine={message.sender_id === userId}
-            dateTime={message.created_at}
-            author={message.sender_name}
-            followsPrevious={sameMessageRun(messages[index - 1], message)}
-            continuesNext={sameMessageRun(message, messages[index + 1])}
-            avatar={
-              <span
-                aria-hidden="true"
-                className="flex size-7 items-center justify-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-600 dark:bg-zinc-700 dark:text-zinc-200"
-              >
-                {initials || "TV"}
-              </span>
-            }
-          >
-            {message.content && <p>{message.content}</p>}
-            {message.file_path && <MessageAttachment message={message} />}
-          </ConversationMessage>
+          <Fragment key={message.id}>
+            {startsConversationTimeGroup(
+              message.created_at,
+              previous?.created_at
+            ) && (
+              <ConversationTimeMarker dateTime={message.created_at} now={now} />
+            )}
+            <ConversationMessage
+              mine={message.sender_id === userId}
+              dateTime={message.created_at}
+              author={message.sender_name}
+              followsPrevious={sameMessageRun(previous, message)}
+              continuesNext={sameMessageRun(message, messages[index + 1])}
+              avatar={<ConversationAvatar name={message.sender_name} />}
+            >
+              {message.content && <p>{message.content}</p>}
+              {message.file_path && <MessageAttachment message={message} />}
+            </ConversationMessage>
+          </Fragment>
         )
       })}
     </ConversationLog>

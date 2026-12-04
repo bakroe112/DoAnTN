@@ -19,6 +19,7 @@ import {
   type ElderlySection,
 } from "./ElderlyDetailNavigation"
 import styles from "./elderly-detail.module.css"
+import stageStyles from "../shared/workspace-stage.module.css"
 
 export function ElderlyDetailPage({
   id,
@@ -83,8 +84,8 @@ export function ElderlyDetailPage({
 
   return (
     <div ref={start} className={styles.stage}>
-      <header className={styles.top}>
-        <p className={styles.topTitle}>Danh sách người cao tuổi</p>
+      <header className={stageStyles.top}>
+        <p className={stageStyles.topTitle}>Danh sách người cao tuổi</p>
         {header}
       </header>
       <div className={styles.layout}>

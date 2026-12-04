@@ -1,28 +1,43 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
-import { useCommunity, useCommunityAction, useCommunityRealtime } from "@/lib/hooks/use-community"
+import { SentIcon } from "@hugeicons/core-free-icons"
+import {
+  useCommunityAction,
+  useCommunityRealtime,
+} from "@/lib/hooks/use-community"
 import { useResource } from "@/lib/hooks/use-resource"
-import { getConversation, listDirectMessages } from "@/lib/services/community/direct"
+import {
+  getConversation,
+  listDirectMessages,
+} from "@/lib/services/community/direct"
 import { communityWrite } from "@/lib/services/community/entries"
-import { displayTime } from "@/lib/community/constants"
-import { PageHeader } from "@/src/components/ui/page-header"
+import { ConversationAvatar } from "@/src/components/messages/ConversationAvatar"
+import { ConversationHeader } from "@/src/components/messages/ConversationHeader"
+import styles from "@/src/components/messages/conversation-layout.module.css"
 import { Button } from "@/src/components/ui/button"
 import { FormField } from "@/src/components/ui/form-field"
+import { IconButton } from "@/src/components/ui/icon-button"
 import { Textarea } from "@/src/components/ui/textarea"
 import { LoadError, LoadingState } from "@/src/components/ui/resource-state"
-import { CommunityGate, ActionError, Pagination } from "./CommunityShared"
+import { ActionError, Pagination } from "./CommunityShared"
 import { ChatInvitation } from "./ChatInvitation"
-import { MessageNavigation } from "./MessageNavigation"
+import { DirectMessageList } from "./DirectMessageList"
 
-export function DirectChat({ id }: { id: string }) {
-  const account = useCommunity()
+export function DirectChat({
+  id,
+  userId,
+  onInboxRefresh,
+}: {
+  id: string
+  userId: string
+  onInboxRefresh: () => void
+}) {
   const [page, setPage] = useState(0)
   const [body, setBody] = useState("")
   const action = useCommunityAction()
   const conversation = useResource(
-    account.identity?.active ? id : null,
+    id,
     getConversation,
     "Không tìm thấy cuộc trò chuyện"
   )
@@ -31,115 +46,147 @@ export function DirectChat({ id }: { id: string }) {
     listDirectMessages,
     "Không thể tải tin nhắn"
   )
-  const connected = useCommunityRealtime("direct_messages", `conversation_id=eq.${id}`, messages.refresh)
+  const connected = useCommunityRealtime(
+    "direct_messages",
+    `conversation_id=eq.${id}`,
+    messages.refresh
+  )
   const lastMessage = messages.data?.at(-1)?.id
+  const ready = Boolean(conversation.data)
   useEffect(() => {
-    if (!conversation.data || page !== 0) return
+    if (!ready || page !== 0 || messages.loading) return
     const read = () => {
-      if (document.visibilityState === "visible") void communityWrite("read_chat", { id }).catch(() => {})
+      if (document.visibilityState === "visible")
+        void communityWrite("read_chat", { id })
+          .then(onInboxRefresh)
+          .catch(() => {})
     }
     read()
     document.addEventListener("visibilitychange", read)
     return () => document.removeEventListener("visibilitychange", read)
-  }, [id, lastMessage, page, conversation.data])
-  const c = conversation.data
-  const own = c?.owner_id === account.user?.id
+  }, [id, lastMessage, page, ready, messages.loading, onInboxRefresh])
+
+  if (conversation.loading) return <LoadingState className="p-4" />
+  if (conversation.error)
+    return (
+      <LoadError message={conversation.error} retry={conversation.refresh} />
+    )
+  if (!conversation.data) return null
+
+  const own = conversation.data.owner_id === userId
+  const peer = own
+    ? conversation.data.caregiver_name
+    : conversation.data.owner_name
+
+  function showLatestMessages() {
+    setPage(0)
+    messages.refresh()
+    onInboxRefresh()
+  }
+
   return (
-    <CommunityGate account={account}>
-      <div className="workspace max-w-4xl space-y-4">
-        <MessageNavigation direct />
-        {conversation.loading ? (
-          <LoadingState />
-        ) : conversation.error ? (
-          <LoadError message={conversation.error} retry={conversation.refresh} />
-        ) : (
-          c && (
-            <>
-              <PageHeader
-                title={own ? c.caregiver_name : c.owner_name}
-                description="Chat riêng giữa người nhà và người chăm sóc."
-              />
-              {own && account.user && (
-                <ChatInvitation
-                  conversationId={id}
-                  userId={account.user.id}
-                  onSent={() => {
-                    setPage(0)
-                    messages.refresh()
-                  }}
-                />
-              )}
-              <section className="space-y-4 rounded-xl border bg-card p-4" aria-label="Tin nhắn riêng">
-                {!connected && (
-                  <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                    <span>Đang kết nối cập nhật trực tiếp...</span>
-                    <Button variant="ghost" size="sm" onClick={messages.refresh}>
-                      Tải lại
-                    </Button>
-                  </div>
-                )}
-                <Pagination page={page} hasNext={messages.data?.length === 30} onChange={setPage} />
-                {messages.loading ? (
-                  <LoadingState />
-                ) : messages.error ? (
-                  <LoadError message={messages.error} retry={messages.refresh} />
-                ) : (
-                  <ol className="space-y-3" aria-live="polite">
-                    {messages.data?.map((m) => (
-                      <li
-                        key={m.id}
-                        className={`max-w-[90%] space-y-1 rounded-xl p-3 ${m.sender_id === account.user?.id ? "ml-auto bg-brand-soft" : "bg-surface-secondary"}`}
-                      >
-                        <p className="text-sm wrap-anywhere whitespace-pre-wrap">{m.body}</p>
-                        {m.entry_id && (
-                          <Link className="text-sm text-brand-ink underline" href={`/community/${m.entry_id}`}>
-                            Xem bài / hồ sơ đang trao đổi
-                          </Link>
-                        )}
-                        {m.invitation_token && (
-                          <Link
-                            className="block text-sm text-brand-ink underline"
-                            href={`/invitation/${m.invitation_token}`}
-                          >
-                            Xem và chấp nhận lời mời
-                          </Link>
-                        )}
-                        <p className="text-xs text-muted-foreground">{displayTime(m.created_at)}</p>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-                {messages.refreshError && <LoadError message={messages.refreshError} retry={messages.refresh} />}
-                <form
-                  className="space-y-2 border-t pt-4"
-                  onSubmit={async (e) => {
-                    e.preventDefault()
-                    if (await action.run(() => communityWrite("send_message", { id, body }))) {
-                      setBody("")
-                      setPage(0)
-                      messages.refresh()
-                    }
-                  }}
-                >
-                  <FormField label="Tin nhắn của bạn">
-                    <Textarea
-                      required
-                      maxLength={2000}
-                      rows={3}
-                      value={body}
-                      onChange={(e) => setBody(e.target.value)}
-                    />
-                  </FormField>
-                  <ActionError error={action.error} />
-                  <Button type="submit" disabled={action.busy || !body.trim()}>
-                    Gửi tin nhắn
-                  </Button>
-                </form>
-              </section>
-            </>
-          )
-        )}
-      </div>
-    </CommunityGate>
+    <section className={styles.thread} aria-label={`Hội thoại với ${peer}`}>
+      <ConversationHeader
+        title={peer}
+        description="Tin nhắn riêng"
+        leading={<ConversationAvatar name={peer} className="size-12 text-sm" />}
+      />
+      {own && (
+        <div className="mt-2">
+          <ChatInvitation
+            conversationId={id}
+            userId={userId}
+            onSent={showLatestMessages}
+          />
+        </div>
+      )}
+      {!connected && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm text-muted-foreground">
+          <p role="status">Đang kết nối cập nhật trực tiếp...</p>
+          <Button variant="ghost" size="sm" onClick={messages.refresh}>
+            Tải lại
+          </Button>
+        </div>
+      )}
+      {(page > 0 || messages.data?.length === 30) && (
+        <div className="mt-2">
+          <Pagination
+            page={page}
+            hasNext={messages.data?.length === 30}
+            onChange={setPage}
+          />
+        </div>
+      )}
+      {messages.loading ? (
+        <LoadingState className="flex-1 p-4" />
+      ) : messages.error ? (
+        <LoadError
+          className="m-4 mb-auto"
+          message={messages.error}
+          retry={messages.refresh}
+        />
+      ) : (
+        <DirectMessageList
+          messages={messages.data ?? []}
+          userId={userId}
+          peer={peer}
+          page={page}
+        />
+      )}
+      {messages.refreshError && (
+        <LoadError
+          className="m-4"
+          message={messages.refreshError}
+          retry={messages.refresh}
+        />
+      )}
+      <form
+        className="space-y-2 rounded-xl border bg-card/80 p-3 sm:px-4"
+        onSubmit={async (event) => {
+          event.preventDefault()
+          if (!body.trim() || action.busy) return
+          if (
+            await action.run(() => communityWrite("send_message", { id, body }))
+          ) {
+            setBody("")
+            showLatestMessages()
+          }
+        }}
+      >
+        <FormField label="Tin nhắn của bạn">
+          <Textarea
+            required
+            maxLength={2000}
+            rows={2}
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+            onKeyDown={(event) => {
+              if (
+                event.key !== "Enter" ||
+                event.shiftKey ||
+                event.nativeEvent.isComposing ||
+                event.nativeEvent.keyCode === 229
+              )
+                return
+              event.preventDefault()
+              if (!event.repeat && body.trim() && !action.busy)
+                event.currentTarget.form?.requestSubmit()
+            }}
+            placeholder="Nhập tin nhắn riêng..."
+            className="max-h-32 min-h-14 resize-y bg-card"
+          />
+        </FormField>
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs text-muted-foreground">{body.length}/2000</p>
+          <IconButton
+            type="submit"
+            disabled={action.busy || !body.trim()}
+            icon={SentIcon}
+            label="Gửi tin nhắn"
+          />
+        </div>
+        <ActionError error={action.error} />
+      </form>
+    </section>
   )
 }

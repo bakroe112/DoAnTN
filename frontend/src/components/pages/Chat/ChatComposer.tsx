@@ -29,7 +29,7 @@ export function ChatComposer({
         event.preventDefault()
         if (canSend) onSend()
       }}
-      className="space-y-3 border-t bg-card p-4 sm:px-6"
+      className="space-y-2 rounded-xl border bg-card/80 p-3 sm:px-4"
     >
       <label htmlFor={id} className="text-sm font-medium">
         Câu hỏi
@@ -51,11 +51,11 @@ export function ChatComposer({
             event.currentTarget.form?.requestSubmit()
         }}
         placeholder="Nhập câu hỏi cho Unity..."
-        rows={3}
+        rows={2}
         disabled={busy}
         aria-invalid={tooLong}
         aria-describedby={`${id}-status`}
-        className="mt-2 max-h-40 min-h-20 resize-y"
+        className="max-h-32 min-h-14 resize-y bg-card"
       />
       <div className="flex items-center justify-between gap-3">
         <p id={`${id}-status`} className="text-xs text-muted-foreground">

@@ -16,7 +16,6 @@ export const USER_NAVIGATION: readonly NavigationItem[] = [
     items: [
       { label: "Bảng tin", href: "/community" },
       { label: "Tìm người chăm sóc", href: "/caregivers" },
-      { label: "Chat riêng", href: "/messages/direct" },
     ],
   },
   {

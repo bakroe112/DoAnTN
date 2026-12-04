@@ -1,4 +1,4 @@
-import { DirectInbox } from "@/src/components/community/DirectInbox"
+import MessagesPage from "@/src/components/messages/MessagesPage"
 export default function Page() {
-  return <DirectInbox />
+  return <MessagesPage direct />
 }

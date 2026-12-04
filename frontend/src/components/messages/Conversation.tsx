@@ -3,22 +3,27 @@
 import { useEffect, useRef, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import { EmptyState } from "@/src/components/ui/resource-state"
+import { CONVERSATION_TIME_ZONE } from "./conversation-time"
 
 export function ConversationLog({
   label,
   scrollKey,
   empty,
+  scrollPosition = "end",
   children,
 }: {
   label: string
   scrollKey?: string
   empty?: string
+  scrollPosition?: "start" | "end"
   children: ReactNode
 }) {
   const list = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (list.current) list.current.scrollTop = list.current.scrollHeight
-  }, [scrollKey])
+    if (list.current)
+      list.current.scrollTop =
+        scrollPosition === "end" ? list.current.scrollHeight : 0
+  }, [scrollKey, scrollPosition])
 
   return (
     <div
@@ -27,7 +32,7 @@ export function ConversationLog({
       aria-label={label}
       aria-live="polite"
       tabIndex={0}
-      className="h-[45dvh] min-h-52 overflow-y-auto overscroll-contain scroll-auto bg-surface-secondary/50 px-3 py-4 sm:h-[52dvh] sm:px-6"
+      className="my-2 min-h-52 flex-[1_1_0] overflow-y-auto overscroll-contain scroll-auto px-3 py-4 sm:px-4"
     >
       {empty && <EmptyState description={empty} />}
       {children}
@@ -53,7 +58,14 @@ export function ConversationMessage({
   children: ReactNode
 }) {
   const sentAt = dateTime ? new Date(dateTime) : null
-  const fullTime = sentAt?.toLocaleString("vi-VN")
+  const fullTime = sentAt?.toLocaleString("vi-VN", {
+    timeZone: CONVERSATION_TIME_ZONE,
+  })
+  const clock = sentAt?.toLocaleTimeString("vi-VN", {
+    timeZone: CONVERSATION_TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+  })
 
   return (
     <article
@@ -63,11 +75,19 @@ export function ConversationMessage({
         mine ? "justify-end" : "justify-start"
       )}
     >
-      {!mine &&
-        (continuesNext ? (
-          <span aria-hidden="true" className="w-7 shrink-0" />
+      {avatar &&
+        (followsPrevious ? (
+          <span
+            aria-hidden="true"
+            className={cn("w-8 shrink-0", mine && "order-last")}
+          />
         ) : (
-          <span className={cn("flex size-7 shrink-0", sentAt && "mb-5")}>
+          <span
+            className={cn(
+              "flex size-8 shrink-0 self-start",
+              mine && "order-last"
+            )}
+          >
             {avatar}
           </span>
         ))}
@@ -79,7 +99,7 @@ export function ConversationMessage({
       >
         {mine && <span className="sr-only">Bạn</span>}
         {!mine && !followsPrevious && author && (
-          <p className="px-3 pb-1 text-meta font-medium wrap-anywhere text-muted-foreground">
+          <p className="text-meta px-3 pb-1 font-medium wrap-anywhere text-muted-foreground">
             {author}
           </p>
         )}
@@ -88,31 +108,25 @@ export function ConversationMessage({
           className={cn(
             "max-w-full space-y-2 rounded-[20px] px-3 py-2 text-[15px] leading-5 [overflow-wrap:anywhere] whitespace-pre-wrap",
             mine
-              ? "bg-brand-ink text-card"
+              ? "bg-foreground text-background"
               : "border bg-card text-card-foreground",
-            followsPrevious && (mine ? "rounded-tr-md" : "rounded-tl-md"),
+            mine ? "rounded-tr-md" : "rounded-tl-md",
             continuesNext && (mine ? "rounded-br-md" : "rounded-bl-md")
           )}
         >
           {children}
+          {sentAt && (
+            <time
+              dateTime={dateTime}
+              className={cn(
+                "block text-xs tabular-nums",
+                mine ? "text-background/80" : "text-muted-foreground"
+              )}
+            >
+              {clock}
+            </time>
+          )}
         </div>
-        {sentAt && !continuesNext && (
-          <time
-            dateTime={dateTime}
-            title={fullTime}
-            className="mt-1 px-3 text-meta text-muted-foreground tabular-nums"
-          >
-            {sentAt.toLocaleDateString("vi-VN", {
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-            })}{" "}
-            {sentAt.toLocaleTimeString("vi-VN", {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </time>
-        )}
       </div>
     </article>
   )

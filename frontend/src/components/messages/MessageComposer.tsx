@@ -71,7 +71,10 @@ export function MessageComposer({
     })
   }
   return (
-    <form onSubmit={submit} className="space-y-3 border-t bg-card p-4 sm:px-6">
+    <form
+      onSubmit={submit}
+      className="space-y-2 rounded-xl border bg-card/80 p-3 sm:px-4"
+    >
       <label htmlFor={id} className="text-sm font-medium">
         Tin nhắn
       </label>
@@ -98,11 +101,11 @@ export function MessageComposer({
             event.currentTarget.form?.requestSubmit()
         }}
         placeholder="Nhập tin nhắn cho nhóm..."
-        rows={3}
+        rows={2}
         disabled={busy}
         aria-invalid={length > MESSAGE_MAX_LENGTH || Boolean(error)}
         aria-describedby={`${id}-status`}
-        className="mt-2 max-h-40 min-h-20 resize-y"
+        className="max-h-32 min-h-14 resize-y bg-card"
       />
       {file && (
         <MessageDraftFile

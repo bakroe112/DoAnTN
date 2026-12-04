@@ -140,7 +140,11 @@ export default function AppSidebar({
 
   const toggleClass = "size-10 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-sidebar-ring"
   if (isMobile) {
-    const triggerPosition = pathname === "/elderly" ? "absolute top-2 left-4" : "fixed bottom-4 left-4"
+    const triggerPosition =
+      pathname === "/elderly" || pathname === "/chat" ||
+      pathname === "/messages" || pathname.startsWith("/messages/")
+        ? "absolute top-2 left-4"
+        : "fixed bottom-4 left-4"
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile}>
         <SheetTrigger
