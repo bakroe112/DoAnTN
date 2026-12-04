@@ -3,7 +3,7 @@ from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
 from fastapi import HTTPException
 
-from .models import SourceInput
+from ..api.models import SourceInput
 
 
 def source_url(source: SourceInput, allowed_networks: str) -> str:

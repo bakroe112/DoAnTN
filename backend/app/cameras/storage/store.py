@@ -3,8 +3,8 @@ from uuid import UUID
 import httpx
 from fastapi import HTTPException, Request
 
-from .settings import CameraSettings
-from .video_store import CameraVideoStore
+from ..config.settings import CameraSettings
+from ..video.video_store import CameraVideoStore
 
 
 CAMERA_COLUMNS = "id,group_id,name,source_type,enabled,created_at,updated_at"

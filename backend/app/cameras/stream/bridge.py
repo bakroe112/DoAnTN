@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 import httpx
 from fastapi import HTTPException
 
-from .settings import CameraSettings
+from ..config.settings import CameraSettings
 
 
 logger = logging.getLogger(__name__)

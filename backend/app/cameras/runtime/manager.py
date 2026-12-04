@@ -4,9 +4,9 @@ from queue import Empty, Queue
 
 from fastapi import HTTPException
 
-from .sources import source_cipher
+from ..stream.sources import source_cipher
+from ..video.video_service import CameraVideoService
 from .worker import CameraWorker
-from .video_service import CameraVideoService
 
 
 class CameraManager:

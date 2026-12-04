@@ -4,9 +4,9 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 
+from ..storage.store import camera_identity
+from ..stream.sources import source_cipher, source_url
 from .models import CreateCamera, TestCamera, UpdateCamera
-from .sources import source_cipher, source_url
-from .store import camera_identity
 
 
 router = APIRouter(prefix="/api", tags=["Cameras"])

@@ -20,7 +20,7 @@ class CameraSettings:
 
     @classmethod
     def load(cls):
-        train = Path(__file__).resolve().parents[2] / "vision" / "train"
+        train = Path(__file__).resolve().parents[3] / "vision" / "train"
         return cls(
             os.getenv("SUPABASE_URL", "").rstrip("/"),
             os.getenv("SUPABASE_PUBLISHABLE_KEY") or os.getenv("SUPABASE_ANON_KEY", ""),

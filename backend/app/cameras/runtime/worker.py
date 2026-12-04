@@ -8,8 +8,8 @@ import time
 import uuid
 import logging
 
+from ..video.video_buffer import CameraVideoBuffer
 from .diagnostics import detection_payload
-from .video_buffer import CameraVideoBuffer
 
 logger = logging.getLogger(__name__)
 

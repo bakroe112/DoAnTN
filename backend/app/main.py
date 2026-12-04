@@ -3,11 +3,11 @@ from contextlib import asynccontextmanager
 from dotenv import load_dotenv
 from fastapi import FastAPI
 
-from app.cameras.bridge import CameraBridge
-from app.cameras.manager import CameraManager
-from app.cameras.router import router as camera_router
-from app.cameras.settings import CameraSettings
-from app.cameras.store import CameraStore
+from app.cameras.api.router import router as camera_router
+from app.cameras.config.settings import CameraSettings
+from app.cameras.runtime.manager import CameraManager
+from app.cameras.storage.store import CameraStore
+from app.cameras.stream.bridge import CameraBridge
 
 
 @asynccontextmanager

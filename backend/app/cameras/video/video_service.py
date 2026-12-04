@@ -14,7 +14,7 @@ from .video_store import video_path
 
 
 logger = logging.getLogger(__name__)
-RUNTIME = Path(__file__).resolve().parents[2] / ".camera-runtime" / "videos"
+RUNTIME = Path(__file__).resolve().parents[3] / ".camera-runtime" / "videos"
 
 
 def clean_temporary(runtime=RUNTIME, cutoff=None):
