@@ -77,7 +77,6 @@ export default function PdfPreview({
       </div>
       <div
         className="relative max-h-[65dvh] w-full min-w-0 overflow-auto rounded-xl bg-muted p-2 [contain:inline-size]"
-        style={{ scrollbarGutter: "stable" }}
         ref={observeContainer}
       >
         <Document

@@ -2,6 +2,11 @@
 
 import { UserFacingError } from "@/lib/utils/error-message"
 import { useState } from "react"
+import {
+  Call02Icon,
+  Note01Icon,
+  UserSquareIcon,
+} from "@hugeicons/core-free-icons"
 import type {
   ElderlyProfile,
   UpdateElderlyPayload,
@@ -9,10 +14,11 @@ import type {
 import { updateElderly } from "@/lib/services/care-group"
 import { Button } from "@/src/components/ui/button"
 import { DetailsList } from "@/src/components/ui/details-list"
-import { Card } from "@/src/components/ui/card"
-import { PageHeader } from "@/src/components/ui/page-header"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { ElderlyFormDialog } from "./ElderlyFormDialog"
+import { personalDetails } from "./elderly-profile-details"
+import { ProfilePanel, ProfileSectionHeader } from "./ProfilePanel"
+import styles from "./profile-panel.module.css"
 
 export function ElderlyInfo({
   profile,
@@ -35,27 +41,9 @@ export function ElderlyInfo({
     setSaved(true)
   }
 
-  const genders: Record<string, string> = {
-    male: "Nam",
-    female: "Nữ",
-    other: "Khác",
-  }
-  const rows = [
-    ["Họ tên", profile.full_name],
-    ["Ngày sinh", profile.date_of_birth?.split("-").reverse().join("/"), true],
-    ["Giới tính", genders[profile.gender] || profile.gender],
-    ["Điện thoại", profile.phone, true],
-    ["Địa chỉ", profile.address],
-  ] as const
-  const careRows = [
-    ["Liên lạc khẩn cấp", profile.emergency_contact, true],
-    ["Thói quen hàng ngày", profile.daily_habits],
-    ["Ghi chú", profile.notes],
-  ] as const
   return (
-    <section className="space-y-5">
-      <PageHeader
-        as="h2"
+    <section className={`${styles.workspace} space-y-5`}>
+      <ProfileSectionHeader
         title="Thông tin chung"
         actions={
           canEdit && (
@@ -73,28 +61,35 @@ export function ElderlyInfo({
       <FeedbackMessage variant="success">
         {saved && "Đã cập nhật thông tin người cao tuổi."}
       </FeedbackMessage>
-      <div className="health-grid grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Card className="space-y-4 p-4 sm:p-5">
-          <PageHeader as="h3" title="Thông tin cá nhân" />
-          <DetailsList
-            items={rows.map(([label, value, numeric]) => ({
-              label,
-              value,
-              numeric,
-            }))}
-          />
-        </Card>
-        <Card className="space-y-4 p-4 sm:p-5">
-          <PageHeader as="h3" title="Liên hệ khẩn cấp và chăm sóc" />
+      <div className={styles.columns}>
+        <ProfilePanel title="Thông tin cá nhân" icon={UserSquareIcon}>
           <DetailsList
             layout="list"
-            items={careRows.map(([label, value, numeric]) => ({
-              label,
-              value,
-              numeric,
-            }))}
+            className={styles.fields}
+            items={[
+              { label: "Họ tên", value: profile.full_name },
+              ...personalDetails(profile),
+            ]}
           />
-        </Card>
+        </ProfilePanel>
+        <div className="min-w-0 space-y-4">
+          <ProfilePanel title="Liên hệ khẩn cấp" icon={Call02Icon}>
+            <p className="text-body font-medium wrap-anywhere whitespace-pre-wrap tabular-nums">
+              {profile.emergency_contact?.trim() ||
+                "Chưa cập nhật liên hệ khẩn cấp."}
+            </p>
+          </ProfilePanel>
+          <ProfilePanel title="Sinh hoạt và ghi chú" icon={Note01Icon}>
+            <DetailsList
+              layout="list"
+              className={styles.fields}
+              items={[
+                { label: "Thói quen hàng ngày", value: profile.daily_habits },
+                { label: "Ghi chú", value: profile.notes },
+              ]}
+            />
+          </ProfilePanel>
+        </div>
       </div>
       <ElderlyFormDialog
         open={editing}

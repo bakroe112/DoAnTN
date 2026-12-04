@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/src/layout/theme-provider"
 import { cn } from "@/lib/utils"
 import AppShell from "@/src/layout/AppShell"
 import { ServiceWorkerRegistration } from "@/src/layout/ServiceWorkerRegistration"
+import { SmoothWheelScroll } from "@/src/layout/SmoothWheelScroll"
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin", "vietnamese"],
@@ -31,6 +32,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={cn(
         plusJakartaSans.variable,
@@ -40,6 +42,7 @@ export default function RootLayout({
     >
       <body>
         <ServiceWorkerRegistration />
+        <SmoothWheelScroll />
         <ThemeProvider>
           <AppShell>{children}</AppShell>
         </ThemeProvider>

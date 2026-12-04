@@ -71,7 +71,7 @@ export function TodayMedicationDoses({ doses, now, onRecord }: Props) {
   const pending = doses.filter((dose) => dose.status === "PENDING")
   const recorded = doses.filter((dose) => dose.status !== "PENDING")
   return (
-    <Card className="space-y-3 p-4 sm:p-5 in-[.medications-page]:border-s-2 in-[.medications-page]:border-s-brand-ink">
+    <Card className="space-y-3 p-4 sm:p-5">
       <PageHeader
         as="h3"
         title="Lịch uống hôm nay"

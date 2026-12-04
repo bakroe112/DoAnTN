@@ -25,7 +25,7 @@ interface Props {
   profiles: ElderlyProfile[]
   canManage: boolean
   onSelect: (id: string) => void
-  embedded?: boolean
+  section?: "medications" | "schedule"
 }
 
 export function MedicationWorkspace({
@@ -33,7 +33,7 @@ export function MedicationWorkspace({
   profiles,
   canManage,
   onSelect,
-  embedded = false,
+  section,
 }: Props) {
   const { medications, logs, doses, now, loading, error, reload } =
     useElderlyMedications(elderlyId)
@@ -81,9 +81,16 @@ export function MedicationWorkspace({
     <div className="min-w-0 flex-1 space-y-5">
       <PageHeader
         as="h2"
-        title={embedded ? "Quản lý thuốc" : selectedName}
+        title={
+          section === "schedule"
+            ? "Lịch uống thuốc"
+            : section === "medications"
+              ? "Quản lý thuốc"
+              : selectedName
+        }
         actions={
-          canManage && (
+          canManage &&
+          section !== "schedule" && (
             <Button
               disabled={loading || !!error}
               onClick={() => {
@@ -106,6 +113,7 @@ export function MedicationWorkspace({
       )}
       <MedicationBrowser
         key={elderlyId}
+        section={section}
         logs={logs}
         loading={loading}
         error={error}

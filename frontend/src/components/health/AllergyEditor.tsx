@@ -1,10 +1,11 @@
 import { Cancel01Icon } from "@hugeicons/core-free-icons"
 import { IconButton } from "@/src/components/ui/icon-button"
-import type { HealthProfile } from "@/lib/types/health"
+import type { Allergy, HealthProfile } from "@/lib/types/health"
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
 import { NativeSelect } from "@/src/components/ui/native-select"
 import { FormField } from "@/src/components/ui/form-field"
+import { AllergySeverityPicker } from "./AllergySeverity"
 
 export const allergyLabels = {
   unknown: "Chưa cập nhật",
@@ -19,6 +20,15 @@ export function AllergyEditor({
   profile: HealthProfile
   onChange: (value: HealthProfile) => void
 }) {
+  function updateAllergy(index: number, changes: Partial<Allergy>) {
+    onChange({
+      ...profile,
+      allergies: profile.allergies.map((allergy, i) =>
+        i === index ? { ...allergy, ...changes } : allergy
+      ),
+    })
+  }
+
   return (
     <section className="space-y-3">
       <h3 className="font-semibold">Dị ứng và phản ứng thuốc</h3>
@@ -52,12 +62,7 @@ export function AllergyEditor({
                   required
                   value={item.name}
                   onChange={(e) =>
-                    onChange({
-                      ...profile,
-                      allergies: profile.allergies.map((a, i) =>
-                        i === index ? { ...a, name: e.target.value } : a
-                      ),
-                    })
+                    updateAllergy(index, { name: e.target.value })
                   }
                 />
               </FormField>
@@ -65,27 +70,30 @@ export function AllergyEditor({
                 <Input
                   value={item.reaction}
                   onChange={(e) =>
-                    onChange({
-                      ...profile,
-                      allergies: profile.allergies.map((a, i) =>
-                        i === index ? { ...a, reaction: e.target.value } : a
-                      ),
-                    })
+                    updateAllergy(index, { reaction: e.target.value })
                   }
                 />
               </FormField>
-              <IconButton
-                type="button"
-                variant="destructive-outline"
-                onClick={() =>
-                  onChange({
-                    ...profile,
-                    allergies: profile.allergies.filter((_, i) => i !== index),
-                  })
-                }
-                icon={Cancel01Icon}
-                label={`Bỏ mục dị ứng ${index + 1}`}
-              />
+              <div className="flex flex-wrap items-end justify-between gap-2 sm:col-span-2">
+                <AllergySeverityPicker
+                  value={item.severity}
+                  onChange={(severity) => updateAllergy(index, { severity })}
+                />
+                <IconButton
+                  type="button"
+                  variant="destructive-outline"
+                  onClick={() =>
+                    onChange({
+                      ...profile,
+                      allergies: profile.allergies.filter(
+                        (_, i) => i !== index
+                      ),
+                    })
+                  }
+                  icon={Cancel01Icon}
+                  label={`Bỏ mục dị ứng ${index + 1}`}
+                />
+              </div>
             </div>
           ))}
           <Button

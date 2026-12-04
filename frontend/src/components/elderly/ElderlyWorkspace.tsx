@@ -12,7 +12,7 @@ import {
   updateElderly,
   deleteElderly,
 } from "@/lib/services/care-group"
-import { useElderlyByGroup } from "@/lib/hooks/use-elderly"
+import type { useElderlyByGroup } from "@/lib/hooks/use-elderly"
 import { errorMessage, UserFacingError } from "@/lib/utils/error-message"
 import { Button } from "@/src/components/ui/button"
 import { ElderlyCards } from "./ElderlyCards"
@@ -21,14 +21,17 @@ import { PageLoading, LoadError } from "@/src/components/ui/resource-state"
 
 export function ElderlyWorkspace({
   groupId,
+  resource,
   canManage,
   onChanged,
+  onNavigate,
 }: {
   groupId: string
+  resource: ReturnType<typeof useElderlyByGroup>
   canManage: boolean
-  onChanged: () => void
+  onChanged: (deletedId?: string) => void
+  onNavigate: () => void
 }) {
-  const resource = useElderlyByGroup(groupId)
   const [editing, setEditing] = useState<ElderlyProfile | null>(null)
   const [open, setOpen] = useState(false)
   const [deleting, setDeleting] = useState<string | null>(null)
@@ -37,7 +40,8 @@ export function ElderlyWorkspace({
 
   async function submit(payload: CreateElderlyPayload | UpdateElderlyPayload) {
     //  Let the form retain its values and show the error if the write fails.
-    if (!canManage) throw new UserFacingError("Chỉ chủ nhóm được thay đổi hồ sơ")
+    if (!canManage)
+      throw new UserFacingError("Chỉ chủ nhóm được thay đổi hồ sơ")
     if (editing) await updateElderly(editing.id, payload)
     else await createElderly(payload as CreateElderlyPayload)
     resource.refresh()
@@ -52,7 +56,7 @@ export function ElderlyWorkspace({
       await deleteElderly(id)
       setRemoving(null)
       resource.refresh()
-      onChanged()
+      onChanged(id)
     } catch (reason) {
       setError(errorMessage(reason, "Không thể xóa hồ sơ"))
     } finally {
@@ -79,6 +83,7 @@ export function ElderlyWorkspace({
       ) : (
         <ElderlyCards
           profiles={resource.profiles}
+          onNavigate={onNavigate}
           deleting={deleting}
           onEdit={
             canManage

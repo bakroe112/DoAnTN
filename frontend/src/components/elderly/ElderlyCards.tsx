@@ -16,11 +16,13 @@ export function ElderlyCards({
   profiles,
   onEdit,
   onDelete,
+  onNavigate,
   deleting,
 }: {
   profiles: ElderlyProfile[]
   onEdit?: (profile: ElderlyProfile) => void
   onDelete?: (id: string) => void
+  onNavigate?: () => void
   deleting?: string | null
 }) {
   if (profiles.length === 0)
@@ -40,6 +42,7 @@ export function ElderlyCards({
         >
           <Link
             href={`/elderly?id=${profile.id}`}
+            onNavigate={onNavigate}
             className="flex items-center gap-3 rounded-md outline-offset-4 hover:text-brand-ink"
           >
             <ProfileAvatar

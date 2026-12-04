@@ -1,156 +1,184 @@
 "use client"
 
-import Link from "next/link"
-import { useState } from "react"
-import { ArrowLeft01Icon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
-import { TabNavigation } from "@/src/components/ui/tab-navigation"
-import { useElderlyDetail } from "@/lib/hooks/use-elderly"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import type {
+  useElderlyByGroup,
+  useElderlyDetail,
+} from "@/lib/hooks/use-elderly"
 import { useCarePermissions } from "@/lib/hooks/use-care-permissions"
-import { ProfileAvatar } from "@/src/components/account/ProfileAvatar"
 import { HealthWorkspace } from "@/src/components/health/HealthWorkspace"
 import { HealthSummary } from "@/src/components/health/HealthSummary"
 import { MedicationWorkspace } from "@/src/components/medications/MedicationWorkspace"
-import { useElderlyMedications } from "@/src/components/medications/use-elderly-medications"
-import { MedicationLogView } from "@/src/components/medications/MedicationLogView"
-import { ElderlyInfo } from "./ElderlyInfo"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { LoadingState, LoadError } from "@/src/components/ui/resource-state"
-import { PageHeader } from "@/src/components/ui/page-header"
-
-const tabs = {
-  info: "Thông tin chung",
-  health: "Hồ sơ sức khỏe",
-  medications: "Thuốc",
-  history: "Lịch sử dùng thuốc",
-  summary: "Tổng hợp sức khỏe",
-}
-
-function MedicationHistory({ elderlyId }: { elderlyId: string }) {
-  const resource = useElderlyMedications(elderlyId)
-  if (resource.loading) return <LoadingState>Đang tải lịch sử...</LoadingState>
-  if (resource.error)
-    return (
-      <LoadError
-        message={resource.error}
-        retry={() => void resource.reload()}
-      />
-    )
-  return <MedicationLogView logs={resource.logs} />
-}
+import { ElderlyInfo } from "./ElderlyInfo"
+import { ElderlyProfileHeader } from "./ElderlyProfileHeader"
+import {
+  ElderlyProfileNavigation,
+  ElderlySectionNavigation,
+  type ElderlySection,
+} from "./ElderlyDetailNavigation"
+import styles from "./elderly-detail.module.css"
 
 export function ElderlyDetailPage({
   id,
+  detail,
+  groupId,
+  roster,
   canManage,
+  onAdd,
+  onDeleted,
+  header,
+  emptyContent,
 }: {
-  id: string
+  id: string | null
+  detail: ReturnType<typeof useElderlyDetail>
+  groupId: string | null
+  roster: ReturnType<typeof useElderlyByGroup>
   canManage: boolean
+  onAdd?: () => void
+  onDeleted: () => void
+  header: ReactNode
+  emptyContent: ReactNode
 }) {
-  const detail = useElderlyDetail(id)
-  const permissions = useCarePermissions(detail.data?.care_group_id ?? null)
-  const [tab, setTab] = useState<keyof typeof tabs>("health")
-  const [visitedTabs, setVisitedTabs] = useState<Set<keyof typeof tabs>>(
-    () => new Set(["health"])
-  )
+  const profile = detail.data
+  const permissions = useCarePermissions(groupId)
+  const [section, setSection] = useState<ElderlySection>("health")
+  const [visits, setVisits] = useState({ id, sections: [] as ElderlySection[] })
+  const start = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
+  const isReady = !!profile
+  const visited = visits.id === id ? visits.sections : []
+  const seen = (item: ElderlySection) =>
+    section === item || visited.includes(item)
+  const showingMedication = section === "medications" || section === "schedule"
 
-  function selectTab(next: keyof typeof tabs) {
-    setTab(next)
-    setVisitedTabs((visited) =>
-      visited.has(next) ? visited : new Set([...visited, next])
+  useEffect(() => {
+    if (
+      !isReady ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
     )
+      return
+    const animation = content.current?.animate(
+      [
+        { opacity: 0.55, transform: "translateX(10px)" },
+        { opacity: 1, transform: "translateX(0)" },
+      ],
+      { duration: 260, easing: "cubic-bezier(.2,.7,.3,1)" }
+    )
+    return () => animation?.cancel()
+  }, [id, isReady, section])
+
+  function returnToStart() {
+    if (start.current && start.current.getBoundingClientRect().top < 0)
+      start.current.scrollIntoView({ behavior: "instant" })
   }
+
+  function selectSection(next: ElderlySection) {
+    if (next === section) return
+    setVisits({ id, sections: [...new Set([...visited, section, next])] })
+    setSection(next)
+    returnToStart()
+  }
+
   return (
-    <div className="workspace space-y-5">
-      <Link
-        href="/elderly"
-        className="inline-flex min-h-9 items-center gap-2 rounded-md text-sm font-medium text-brand-ink underline-offset-4 hover:underline"
-      >
-        <HugeiconsIcon
-          icon={ArrowLeft01Icon}
-          aria-hidden="true"
-          className="size-4"
+    <div ref={start} className={styles.stage}>
+      <header className={styles.top}>
+        <p className={styles.topTitle}>Danh sách người cao tuổi</p>
+        {header}
+      </header>
+      <div className={styles.layout}>
+        {id && (
+          <ElderlySectionNavigation
+            section={section}
+            onSelect={selectSection}
+          />
+        )}
+        <ElderlyProfileNavigation
+          id={id}
+          profile={profile}
+          resource={roster}
+          onNavigate={returnToStart}
+          onAdd={onAdd}
         />
-        Danh sách người cao tuổi
-      </Link>
-      {detail.loading ? (
-        <LoadingState>Đang tải hồ sơ...</LoadingState>
-      ) : detail.error ? (
-        <LoadError message={detail.error} retry={detail.refresh} />
-      ) : !detail.data ? (
-        <FeedbackMessage>
-          Không tìm thấy hồ sơ hoặc bạn không có quyền truy cập.
-        </FeedbackMessage>
-      ) : (
-        <>
-          <PageHeader
-            title={detail.data.full_name}
-            description={
-              detail.data.date_of_birth
-                ? `Ngày sinh ${detail.data.date_of_birth.split("-").reverse().join("/")}`
-                : "Hồ sơ người cao tuổi"
-            }
-            leading={
-              <ProfileAvatar
-                name={detail.data.full_name}
-                src={detail.data.avatar_url}
-                className="size-14 sm:size-16"
-              />
-            }
-            className="rounded-2xl border bg-card p-4 sm:p-6"
-            descriptionClassName="tabular-nums"
-          />
-          {permissions.error && (
-            <LoadError
-              message={permissions.error}
-              retry={permissions.refresh}
-            />
-          )}
-          <TabNavigation
-            items={tabs}
-            value={tab}
-            onValueChange={selectTab}
-            label="Hồ sơ người cao tuổi"
-            idPrefix="elderly"
-            className="flex-wrap"
-          />
+        {id ? (
           <div
+            id="elderly-section-content"
             role="tabpanel"
-            id={`elderly-panel-${tab}`}
-            aria-labelledby={`elderly-tab-${tab}`}
-            className="min-w-0"
+            tabIndex={0}
+            aria-labelledby={`elderly-section-${section}`}
+            aria-busy={detail.loading}
+            className={styles.center}
           >
-            {visitedTabs.has("info") && (
-              <div hidden={tab !== "info"}>
-                <ElderlyInfo
-                  profile={detail.data}
-                  canEdit={canManage}
-                  onSaved={detail.replace}
+            {detail.loading ? (
+              <LoadingState>Đang tải hồ sơ...</LoadingState>
+            ) : detail.error ? (
+              <LoadError message={detail.error} retry={detail.refresh} />
+            ) : !profile ? (
+              <FeedbackMessage>
+                Không tìm thấy hồ sơ hoặc bạn không có quyền truy cập.
+              </FeedbackMessage>
+            ) : (
+              <div key={id} className="min-w-0 space-y-5">
+                <ElderlyProfileHeader
+                  profile={profile}
+                  onDeleted={canManage ? onDeleted : undefined}
                 />
+                {permissions.error && (
+                  <LoadError
+                    message={permissions.error}
+                    retry={permissions.refresh}
+                  />
+                )}
+                {detail.refreshError && (
+                  <LoadError
+                    message={detail.refreshError}
+                    retry={detail.refresh}
+                  />
+                )}
+                <div ref={content} className="min-w-0">
+                  {seen("info") && (
+                    <div hidden={section !== "info"}>
+                      <ElderlyInfo
+                        profile={profile}
+                        canEdit={canManage}
+                        onSaved={() => {
+                          detail.refresh()
+                          roster.refresh()
+                        }}
+                      />
+                    </div>
+                  )}
+                  {seen("health") && (
+                    <div hidden={section !== "health"}>
+                      <HealthWorkspace
+                        elderlyId={id}
+                        canEdit={permissions.canEditHealth}
+                      />
+                    </div>
+                  )}
+                  {(seen("medications") || seen("schedule")) && (
+                    <div hidden={!showingMedication}>
+                      <MedicationWorkspace
+                        section={
+                          section === "schedule" ? "schedule" : "medications"
+                        }
+                        elderlyId={id}
+                        profiles={[profile]}
+                        canManage={permissions.canManageMedications}
+                        onSelect={() => {}}
+                      />
+                    </div>
+                  )}
+                  {section === "summary" && <HealthSummary profile={profile} />}
+                </div>
               </div>
             )}
-            <div hidden={tab !== "health"}>
-              <HealthWorkspace
-                key={id}
-                elderlyId={id}
-                canEdit={permissions.canEditHealth}
-              />
-            </div>
-            {visitedTabs.has("medications") && (
-              <div hidden={tab !== "medications"}>
-                <MedicationWorkspace
-                  embedded
-                  elderlyId={id}
-                  profiles={[detail.data]}
-                  canManage={permissions.canManageMedications}
-                  onSelect={() => {}}
-                />
-              </div>
-            )}
-            {tab === "history" && <MedicationHistory elderlyId={id} />}
-            {tab === "summary" && <HealthSummary profile={detail.data} />}
           </div>
-        </>
-      )}
+        ) : (
+          <div className={styles.center}>{emptyContent}</div>
+        )}
+      </div>
     </div>
   )
 }

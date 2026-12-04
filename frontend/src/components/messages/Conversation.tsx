@@ -27,7 +27,7 @@ export function ConversationLog({
       aria-label={label}
       aria-live="polite"
       tabIndex={0}
-      className="h-[45dvh] min-h-52 overflow-y-auto overscroll-contain bg-surface-secondary/50 px-3 py-4 sm:h-[52dvh] sm:px-6"
+      className="h-[45dvh] min-h-52 overflow-y-auto overscroll-contain scroll-auto bg-surface-secondary/50 px-3 py-4 sm:h-[52dvh] sm:px-6"
     >
       {empty && <EmptyState description={empty} />}
       {children}

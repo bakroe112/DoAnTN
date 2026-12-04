@@ -4,9 +4,10 @@ import { useState } from "react"
 import { getHealthRecord } from "@/lib/services/health"
 import { useResource } from "@/lib/hooks/use-resource"
 import { Button } from "@/src/components/ui/button"
+import { ProfileSectionHeader } from "@/src/components/elderly/ProfilePanel"
+import styles from "@/src/components/elderly/profile-panel.module.css"
 import { HealthRecordForm } from "./HealthRecordForm"
 import { HealthRecordView } from "./HealthRecordView"
-import { PageHeader } from "@/src/components/ui/page-header"
 import { LoadingState, LoadError } from "@/src/components/ui/resource-state"
 
 export function HealthWorkspace({
@@ -28,9 +29,8 @@ export function HealthWorkspace({
     return <LoadError message={resource.error} retry={resource.refresh} />
   if (!resource.data) return null
   return (
-    <section className="space-y-5">
-      <PageHeader
-        as="h2"
+    <section className={`${styles.workspace} space-y-5`}>
+      <ProfileSectionHeader
         title="Hồ sơ sức khỏe"
         actions={
           canEdit &&

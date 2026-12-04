@@ -31,7 +31,7 @@ export default function DashboardContainerPage() {
   return (
     <div className="workspace space-y-5">
       <PageHeader
-        className="rounded-2xl border border-s-2 border-s-navigation-accent-foreground bg-linear-to-br from-card to-navigation-accent/55 px-4 py-5 sm:px-6"
+        className="rounded-2xl border border-border bg-linear-to-br from-card to-navigation-accent/55 px-4 py-5 sm:px-6"
         title="Tổng quan"
         description="Theo dõi công việc, hồ sơ chăm sóc, thuốc và thanh toán."
         actions={

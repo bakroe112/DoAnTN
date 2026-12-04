@@ -1,0 +1,285 @@
+.report {
+  --report-line: color-mix(in srgb, var(--foreground) 24%, var(--border));
+  --report-muted: var(--supporting-ink);
+  --report-tint: var(--surface-secondary);
+  container: health-report / inline-size;
+  padding: clamp(0.875rem, 3.5vw, 2rem);
+  border: 1px solid var(--report-line);
+  border-radius: 0.375rem;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.reportHeader {
+  padding-block: 0.875rem 1rem;
+  border-block-end: 1px solid var(--report-line);
+}
+
+.title {
+  font-size: clamp(1.25rem, 4cqi, 1.875rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.timestamp,
+.meta,
+.source {
+  color: var(--report-muted);
+  font-size: 0.8125rem;
+}
+
+.timestamp {
+  margin-block-start: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.patient {
+  margin-block: 0.875rem 0.375rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.demographics,
+.details,
+.careNotes {
+  display: grid;
+  gap: 0.375rem 1.25rem;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.demographics > div,
+.details > div {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: minmax(5rem, 37%) minmax(0, 1fr);
+  gap: 0.25rem 0.625rem;
+  margin: 0;
+}
+
+.demographics dt,
+.details dt,
+.careNotes dt {
+  color: var(--report-muted);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.demographics dd,
+.details dd,
+.careNotes dd {
+  margin: 0;
+  font-weight: 400;
+}
+
+.careNotes {
+  margin-block-start: 0.5rem;
+}
+
+.careNotes dt {
+  margin-block-end: 0.125rem;
+  font-weight: 700;
+}
+
+.section {
+  margin-block-start: 1.25rem;
+}
+
+.section > :is(h2, h4) {
+  margin-block-end: 0.5rem;
+  padding-block-end: 0.25rem;
+  border-block-end: 1px solid var(--report-line);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.table {
+  inline-size: 100%;
+  margin-block-start: 0.5rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: inherit;
+  text-align: start;
+}
+
+.table :is(th, td) {
+  padding: 0.375rem 0.5rem;
+  border-block-end: 1px solid var(--report-line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table th {
+  font-weight: 650;
+}
+
+.table thead th {
+  background: var(--report-tint);
+}
+
+.allergen {
+  inline-size: 32%;
+}
+.allergySeverity {
+  inline-size: 26%;
+}
+.conditionStatus {
+  inline-size: 24%;
+}
+.conditionDate {
+  inline-size: 27%;
+}
+.doseTime {
+  inline-size: 16%;
+}
+.doseDays {
+  inline-size: 24%;
+}
+
+.cellNote {
+  margin-block-start: 0.125rem;
+  font-weight: 400;
+  white-space: pre-wrap;
+}
+
+.medication + .medication {
+  margin-block-start: 0.875rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--report-line);
+}
+
+.medicationTitle,
+.phase > :is(h4, h6) {
+  font-weight: 700;
+}
+
+.medicationTitle span,
+.phase > :is(h4, h6) span {
+  font-weight: 400;
+}
+
+.treatment {
+  margin-block: 0.125rem 0.5rem;
+}
+
+.phase {
+  margin-block-start: 0.625rem;
+}
+
+.phase > :is(h4, h6) {
+  margin-block-end: 0.25rem;
+}
+
+.source {
+  margin-block-start: 0.625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@container health-report (min-width: 32rem) {
+  .demographics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .demographics > div:nth-child(n + 4) {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(7rem, 17%) minmax(0, 1fr);
+  }
+
+  .details > div {
+    grid-template-columns: minmax(8rem, 25%) minmax(0, 1fr);
+  }
+}
+
+@page health-report {
+  size: A4;
+  margin: 14mm;
+
+  @bottom-left {
+    content: "ElderCare AI";
+    font:
+      8pt Arial,
+      sans-serif;
+    color: #444;
+  }
+
+  @bottom-right {
+    content: "Trang " counter(page) " / " counter(pages);
+    font:
+      8pt Arial,
+      sans-serif;
+    color: #444;
+  }
+}
+
+@media print {
+  .report {
+    --report-line: #a3a3a3;
+    --report-muted: #3f3f3f;
+    --report-tint: #f0f0f0;
+    --foreground: #111;
+    --supporting-ink: #3f3f3f;
+    page: health-report;
+    container-type: normal;
+    padding: 0;
+    border: 0;
+    background: #fff;
+    font-family: Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.4;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .reportHeader {
+    padding-block: 3mm;
+  }
+  .title {
+    font-size: 19pt;
+  }
+  .patient {
+    font-size: 13pt;
+  }
+  .section {
+    margin-block-start: 4mm;
+  }
+  .section > h2 {
+    font-size: 11.5pt;
+  }
+  .timestamp,
+  .meta,
+  .source {
+    font-size: 9pt;
+  }
+  .demographics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .demographics > div:nth-child(n + 4) {
+    grid-column: 1 / -1;
+    grid-template-columns: 17% minmax(0, 1fr);
+  }
+
+  .details > div {
+    grid-template-columns: 24% minmax(0, 1fr);
+  }
+
+  .report :is(h1, h2, h3, h4),
+  .treatment,
+  .careNotes dt {
+    break-after: avoid;
+  }
+
+  .report :is(thead, tr),
+  .demographics > div,
+  .details > div {
+    break-inside: avoid;
+  }
+
+  .table thead {
+    display: table-header-group;
+  }
+}

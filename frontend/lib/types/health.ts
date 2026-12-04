@@ -1,4 +1,6 @@
 export type AllergyStatus = "unknown" | "none" | "known"
+export const allergySeverityLevels = [1, 2, 3, 4, 5] as const
+export type AllergySeverity = (typeof allergySeverityLevels)[number]
 export type ConditionStatus = "active" | "controlled" | "resolved"
 
 export interface HealthCondition {
@@ -15,6 +17,7 @@ export interface HealthCondition {
 export interface Allergy {
   name: string
   reaction: string
+  severity?: AllergySeverity
 }
 
 export interface HealthProfile {

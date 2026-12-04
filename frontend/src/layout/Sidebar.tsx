@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useCallback, useLayoutEffect, useRef, type RefObject } from "react"
+import { useCallback, useLayoutEffect, useRef } from "react"
 import { ArrowDown01Icon, Menu01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { useCommunity } from "@/lib/hooks/use-community"
@@ -14,8 +14,10 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
+  SheetTrigger,
 } from "@/src/components/ui/sheet"
 import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from "@/src/components/ui/sidebar"
+import { SidebarActions } from "./SidebarActions"
 import {
   activeNavigationHref,
   ADMIN_NAVIGATION,
@@ -24,10 +26,8 @@ import {
 } from "./navigation"
 
 export default function AppSidebar({
-  mobileMenuTrigger,
   transitionTo,
 }: {
-  mobileMenuTrigger: RefObject<HTMLButtonElement | null>
   transitionTo: (href: string) => boolean
 }) {
   const pathname = usePathname()
@@ -140,12 +140,22 @@ export default function AppSidebar({
 
   const toggleClass = "size-10 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-sidebar-ring"
   if (isMobile) {
+    const triggerPosition = pathname === "/elderly" ? "absolute top-2 left-4" : "fixed bottom-4 left-4"
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile}>
+        <SheetTrigger
+          render={
+            <Button
+              variant="outline"
+              className={`${triggerPosition} z-40 size-10 rounded-full bg-card shadow-sm`}
+            />
+          }
+          aria-label="Mở menu điều hướng"
+        >
+          <HugeiconsIcon icon={Menu01Icon} aria-hidden="true" className="size-6" />
+        </SheetTrigger>
         <SheetContent
-          id={`${WORKSPACE_NAVIGATION_ID}-dialog`}
           side="left"
-          finalFocus={mobileMenuTrigger}
           showCloseButton={false}
           className="workspace-menu-panel max-w-[calc(100%-2rem)] border-sidebar-border bg-sidebar p-0 text-sidebar-foreground data-[side=left]:w-52"
         >
@@ -159,6 +169,7 @@ export default function AppSidebar({
             </SheetClose>
           </SidebarHeader>
           {menu}
+          <SidebarActions onNavigate={() => setOpenMobile(false)} />
         </SheetContent>
       </Sheet>
     )
@@ -180,6 +191,7 @@ export default function AppSidebar({
           </Button>
         </SidebarHeader>
         {menu}
+        <SidebarActions />
       </div>
     </Sidebar>
   )

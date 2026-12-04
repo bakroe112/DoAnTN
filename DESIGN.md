@@ -55,7 +55,9 @@ Sidebar dùng nền sáng `#f7f4ed` chuyển nhẹ sang `#f2eee4` trong cả hai
 
 Dùng spacing mặc định 4 px của Tailwind. Ghép icon và nhãn bằng 8–12 px, chia nội dung trong panel bằng 12–16 px, cách nhóm lớn bằng 20–24 px. `workspace` có lề 16/24/32 px và giới hạn rộng 96 rem. Các trang hội thoại thu hẹp theo chiều rộng đọc. Lưới ưu tiên một cột trên điện thoại và mở thêm cột khi nội dung đủ chỗ.
 
-Radius gốc 10 px. Control thông thường dùng `rounded-lg`, panel dùng `rounded-xl` hoặc `rounded-2xl`, badge dùng `rounded-full`. Bề mặt thường dùng viền và nền. Dành shadow rõ hơn cho menu, sheet và dialog nổi.
+Radius gốc 10 px. Control thông thường dùng `rounded-lg`, panel dùng `rounded-xl` hoặc `rounded-2xl`, badge dùng `rounded-full`. Dành shadow rõ hơn cho menu, sheet và dialog nổi.
+
+Không dùng viền nhấn, dải màu hoặc bóng đổ mô phỏng viền ở bất kỳ cạnh nào của card, panel, banner hoặc khối cảnh báo, kể cả cạnh trên và dưới. Khi cần viền bao, dùng token `border` với cùng độ dày và màu ở cả bốn cạnh. Dùng nền, tiêu đề, biểu tượng hoặc nhãn trạng thái để tạo điểm nhấn.
 
 ## Tương tác và khả năng tiếp cận
 

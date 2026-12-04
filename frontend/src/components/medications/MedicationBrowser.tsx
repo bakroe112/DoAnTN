@@ -1,10 +1,6 @@
 "use client"
 
-import {
-  Calendar03Icon,
-  FilterHorizontalIcon,
-  ListViewIcon,
-} from "@hugeicons/core-free-icons"
+import { FilterHorizontalIcon } from "@hugeicons/core-free-icons"
 import { IconButton } from "@/src/components/ui/icon-button"
 import { useId, useState, type ComponentProps } from "react"
 import type { MedicationLog, ScheduledDose } from "@/lib/types/medication"
@@ -16,6 +12,7 @@ import { TabNavigation } from "@/src/components/ui/tab-navigation"
 import { LoadError } from "@/src/components/ui/resource-state"
 import { SkeletonList } from "@/src/components/ui/skeleton"
 import { MedicationBrowserFilters } from "./MedicationBrowserFilters"
+import { MedicationViewToggle } from "./MedicationViewToggle"
 import { MedicationCalendarLoader } from "./MedicationCalendarLoader"
 import { MedicationList } from "./MedicationList"
 import { MedicationLogView } from "./MedicationLogView"
@@ -30,6 +27,7 @@ type Props = Omit<
   onRecord: (dose: ScheduledDose) => void
   loading: boolean
   error: string | null
+  section?: "medications" | "schedule"
 }
 
 export function MedicationBrowser({
@@ -38,9 +36,10 @@ export function MedicationBrowser({
   onRecord,
   loading,
   error,
+  section,
   ...listProps
 }: Props) {
-  const [tab, setTab] = useState<"list" | "logs">("list")
+  const [selectedTab, setSelectedTab] = useState<"list" | "logs">("list")
   const [mode, setMode] = useState<"list" | "calendar">("list")
   const [position, setPosition] = useState<MedicationCalendarPosition | null>(
     null
@@ -51,7 +50,11 @@ export function MedicationBrowser({
   const [logFilters, setLogFilters] = useState(emptyLogFilters)
   const [grouping, setGrouping] = useState<MedicationGrouping>("status")
   const id = useId()
-  const calendar = tab === "list" && mode === "calendar"
+  const tab = section === "medications" ? "list" : selectedTab
+  const hasTabs = section !== "medications"
+  const calendar =
+    tab === "list" &&
+    (section === "schedule" || (!section && mode === "calendar"))
   const filters = tab === "list" ? listFilters : logFilters
   const filterCount = Object.entries(filters).filter(
     ([key, value]) => key !== "search" && value !== "" && value !== "all"
@@ -68,18 +71,23 @@ export function MedicationBrowser({
       : "Tìm kiếm lịch sử uống thuốc"
   return (
     <div className="space-y-4">
-      <TabNavigation
-        items={{ list: "Danh sách thuốc", logs: "Lịch sử uống thuốc" }}
-        value={tab}
-        onValueChange={setTab}
-        label="Quản lý thuốc"
-        idPrefix={id}
-        className="medication-browser-tabs w-fit"
-      />
+      {hasTabs && (
+        <TabNavigation
+          items={{
+            list: section === "schedule" ? "Lịch" : "Danh sách thuốc",
+            logs: "Lịch sử uống thuốc",
+          }}
+          value={tab}
+          onValueChange={setSelectedTab}
+          label={section === "schedule" ? "Lịch uống thuốc" : "Quản lý thuốc"}
+          idPrefix={id}
+          className="medication-browser-tabs w-fit"
+        />
+      )}
       <div
-        role="tabpanel"
-        id={`${id}-panel-${tab}`}
-        aria-labelledby={`${id}-tab-${tab}`}
+        role={hasTabs ? "tabpanel" : undefined}
+        id={hasTabs ? `${id}-panel-${tab}` : undefined}
+        aria-labelledby={hasTabs ? `${id}-tab-${tab}` : undefined}
         className="space-y-4"
       >
         {tab === "list" && !calendar && !error && !loading && (
@@ -90,29 +98,8 @@ export function MedicationBrowser({
           />
         )}
         <div className="flex flex-wrap items-center gap-2 in-[.medications-page]:rounded-xl in-[.medications-page]:border in-[.medications-page]:bg-card in-[.medications-page]:p-3">
-          {tab === "list" && (
-            <div
-              role="group"
-              aria-label="Chế độ hiển thị thuốc"
-              className="inline-flex gap-1 rounded-full border bg-muted/40 p-1 in-[.medications-page]:rounded-lg"
-            >
-              <IconButton
-                type="button"
-                aria-pressed={mode === "list"}
-                variant={mode === "list" ? "default" : "ghost"}
-                onClick={() => setMode("list")}
-                icon={ListViewIcon}
-                label="Xem danh sách thuốc"
-              />
-              <IconButton
-                type="button"
-                aria-pressed={mode === "calendar"}
-                variant={mode === "calendar" ? "default" : "ghost"}
-                onClick={() => setMode("calendar")}
-                icon={Calendar03Icon}
-                label="Xem lịch uống thuốc"
-              />
-            </div>
+          {!section && tab === "list" && (
+            <MedicationViewToggle mode={mode} onModeChange={setMode} />
           )}
           <Input
             type="search"

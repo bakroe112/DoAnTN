@@ -1,4 +1,5 @@
 import { healthTextFields } from "@/lib/services/health"
+import type { HealthProfile } from "@/lib/types/health"
 
 type HealthField = (typeof healthTextFields)[number][0]
 
@@ -16,4 +17,8 @@ export const healthFieldGroups = {
 
 export function fieldsFor(keys: HealthField[]) {
   return healthTextFields.filter(([key]) => keys.includes(key))
+}
+
+export function healthDetails(profile: HealthProfile, keys: HealthField[]) {
+  return fieldsFor(keys).map(([key, label]) => ({ label, value: profile[key] }))
 }

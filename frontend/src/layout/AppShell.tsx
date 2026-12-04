@@ -1,11 +1,10 @@
 "use client"
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react"
+import { useEffect, type CSSProperties, type ReactNode } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { AccountAccessProvider } from "@/lib/hooks/use-account-access"
 import { useCommunity } from "@/lib/hooks/use-community"
 import { workspaceRedirect } from "@/lib/auth/application-access"
-import Header from "@/src/layout/Header"
 import Footer from "@/src/layout/Footer"
 import AppSidebar from "@/src/layout/Sidebar"
 import { SidebarInset, SidebarProvider } from "@/src/components/ui/sidebar"
@@ -15,7 +14,7 @@ import { ErrorToastProvider } from "@/src/components/notifications/error-toasts"
 import { PageLoading, LoadError } from "@/src/components/ui/resource-state"
 import { useWorkspaceTransition } from "./use-workspace-transition"
 
-//  Routes that should render without the sidebar/header shell.
+//  Routes that should render without the sidebar.
 const AUTH_PATH_PREFIX = "/auth"
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -28,7 +27,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <AccountAccessProvider>
-      <SidebarProvider style={{ "--sidebar-width": "13rem", "--sidebar-width-icon": "3.75rem" } as CSSProperties}>
+      <SidebarProvider className="relative" style={{ "--sidebar-width": "13rem", "--sidebar-width-icon": "3.75rem" } as CSSProperties}>
         <WorkspaceShell>{children}</WorkspaceShell>
       </SidebarProvider>
     </AccountAccessProvider>
@@ -39,7 +38,6 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
   const account = useCommunity()
   const pathname = usePathname()
   const router = useRouter()
-  const mobileMenuTrigger = useRef<HTMLButtonElement>(null)
   const { pageRef, transitionTo } = useWorkspaceTransition(pathname, account.loading, account.isAdmin)
   const destination =
     !account.user && !account.loading
@@ -67,9 +65,8 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
   return (
     <ErrorToastProvider>
       {!account.isAdmin && <NotificationHistory />}
-      <AppSidebar mobileMenuTrigger={mobileMenuTrigger} transitionTo={transitionTo} />
+      <AppSidebar transitionTo={transitionTo} />
       <SidebarInset className="min-w-0">
-        <Header mobileMenuTrigger={mobileMenuTrigger} />
         {!account.isAdmin && <AppNotifications />}
         <div ref={pageRef} className="workspace-page flex min-w-0 flex-1 flex-col">
           {account.loading ? <PageLoading /> : children}
