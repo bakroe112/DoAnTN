@@ -9,8 +9,16 @@ const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 
 type WorkspaceTransition = {
   href: string
-  play: () => void
+  commit: (page: HTMLDivElement) => void
   cancel: () => void
+}
+
+function markTransitionTitle(page: HTMLDivElement) {
+  const title = page.querySelector("h1:not(.sr-only)")
+  if (!title?.getClientRects().length) return
+
+  title.setAttribute("data-workspace-morph-title", "")
+  return title
 }
 
 export function useWorkspaceTransition(pathname: string, loading: boolean, isAdmin: boolean) {
@@ -29,24 +37,21 @@ export function useWorkspaceTransition(pathname: string, loading: boolean, isAdm
     }
 
     const previousPath = lastReadyPath.current
-    if (pathname === previousPath) return
-
-    const transition = pending.current
-    if (transition?.href === pathname) {
-      //  The incoming page can show its loading state during the slide.
-      lastReadyPath.current = pathname
-      transition.play()
-      return
-    }
-    if (loading) return
+    if (pathname === previousPath || loading) return
 
     lastReadyPath.current = pathname
+    const transition = pending.current
+    if (transition?.href === pathname) {
+      transition.commit(page)
+      return
+    }
+
     transition?.cancel()
     if (window.matchMedia(REDUCED_MOTION).matches) return
 
-    const offset = navigationDirection(previousPath, pathname, navigation) === "backward" ? -32 : 32
+    const offset = navigationDirection(previousPath, pathname, navigation) === "backward" ? -12 : 12
     const animation = page.animate(
-      [{ transform: `translateY(${offset}px)`, opacity: 0.65 }, { transform: "translateY(0)", opacity: 1 }],
+      [{ transform: `translateY(${offset}px)`, opacity: 0.7 }, { transform: "translateY(0)", opacity: 1 }],
       { duration: 240, easing: "ease-out" }
     )
     return () => animation.cancel()
@@ -87,28 +92,34 @@ export function useWorkspaceTransition(pathname: string, loading: boolean, isAdm
 
     const root = document.documentElement
     const bounds = page.getBoundingClientRect()
-    const height = Math.min(bounds.bottom, window.innerHeight) - bounds.top
-    if (height <= 0) return false
+    if (Math.min(bounds.bottom, window.innerHeight) <= bounds.top) return false
+
+    const oldTitle = markTransitionTitle(page)
+    let newTitle: Element | undefined
+    let releaseSnapshot!: () => void
+    const pageCommitted = new Promise<void>((resolve) => {
+      releaseSnapshot = resolve
+    })
 
     root.dataset.workspaceTransition = navigationDirection(pathname, href, navigation)
-    root.style.setProperty("--workspace-slide-distance", `${height}px`)
     root.style.setProperty(
-      "--workspace-slide-inset",
-      `${bounds.top}px ${Math.max(0, window.innerWidth - bounds.right)}px ${Math.max(0, window.innerHeight - bounds.bottom)}px ${bounds.left}px`
+      "--workspace-morph-inset",
+      `${Math.max(0, bounds.top)}px ${Math.max(0, window.innerWidth - bounds.right)}px 0px ${Math.max(0, bounds.left)}px`
     )
 
     function resetStyles() {
+      oldTitle?.removeAttribute("data-workspace-morph-title")
+      newTitle?.removeAttribute("data-workspace-morph-title")
       delete root.dataset.workspaceTransition
-      delete root.dataset.workspaceSliding
-      root.style.removeProperty("--workspace-slide-distance")
-      root.style.removeProperty("--workspace-slide-inset")
+      root.style.removeProperty("--workspace-morph-inset")
     }
 
     let view: ViewTransition
     try {
-      //  Resume painting immediately while the route and access check load.
       view = document.startViewTransition(() => {
-        if (navigationId.current === id) router.push(href)
+        if (navigationId.current !== id) return
+        router.push(href)
+        return pageCommitted
       })
     } catch {
       resetStyles()
@@ -118,9 +129,10 @@ export function useWorkspaceTransition(pathname: string, loading: boolean, isAdm
     const timeout = window.setTimeout(() => request.cancel(), SNAPSHOT_TIMEOUT)
     const request: WorkspaceTransition = {
       href,
-      play() {
+      commit(page) {
         window.clearTimeout(timeout)
-        root.dataset.workspaceSliding = ""
+        newTitle = markTransitionTitle(page)
+        releaseSnapshot()
       },
       cancel() {
         view.skipTransition()
@@ -131,12 +143,14 @@ export function useWorkspaceTransition(pathname: string, loading: boolean, isAdm
 
     function cleanup() {
       window.clearTimeout(timeout)
+      releaseSnapshot()
       if (pending.current !== request) return
       pending.current = null
       resetStyles()
     }
 
     void view.ready.catch(cleanup)
+    void view.updateCallbackDone.catch(cleanup)
     void view.finished.then(cleanup, cleanup)
     return true
   }

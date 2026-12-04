@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useLayoutEffect, useRef, type RefObject } from "react"
+import { useCallback, useLayoutEffect, useRef, type RefObject } from "react"
 import { ArrowDown01Icon, Menu01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { useCommunity } from "@/lib/hooks/use-community"
@@ -35,8 +35,37 @@ export default function AppSidebar({
   const navigation = isAdmin ? ADMIN_NAVIGATION : USER_NAVIGATION
   const currentHref = activeNavigationHref(pathname, navigation)
   const { isMobile, open, openMobile, setOpenMobile, toggleSidebar } = useSidebar()
+  const menuRef = useRef<HTMLElement>(null)
   const marker = useRef<HTMLSpanElement>(null)
   const previousMarker = useRef<number>(null)
+
+  const updateMenuOffsets = useCallback(() => {
+    const menu = menuRef.current
+    if (!menu) return
+
+    const activeLink = menu.querySelector("[aria-current]")
+    const activeRow = activeLink?.closest("details:not([open])")?.querySelector("summary") ?? activeLink
+    const rows = Array.from(menu.querySelectorAll<HTMLElement>(".workspace-menu-link")).filter(
+      (row) => row.matches("summary") || !row.closest("details:not([open])")
+    )
+    const activeIndex = rows.findIndex((row) => row === activeRow)
+
+    rows.forEach((row, index) => {
+      const distance = Math.abs(index - activeIndex)
+      const offset = activeIndex >= 0 && distance > 0 ? `${Math.max(2, 10 / distance)}px` : ""
+      row.style.setProperty("--workspace-menu-offset", offset)
+    })
+  }, [])
+
+  const attachMenu = useCallback(
+    (menu: HTMLElement | null) => {
+      menuRef.current = menu
+      updateMenuOffsets()
+    },
+    [updateMenuOffsets]
+  )
+
+  useLayoutEffect(updateMenuOffsets, [currentHref, navigation, updateMenuOffsets])
 
   useLayoutEffect(() => {
     const from = previousMarker.current
@@ -78,14 +107,19 @@ export default function AppSidebar({
 
   const menu = (
     <SidebarContent className="group-data-[collapsible=icon]:hidden">
-      <nav id={WORKSPACE_NAVIGATION_ID} aria-label="Điều hướng ElderCare AI">
+      <nav ref={attachMenu} id={WORKSPACE_NAVIGATION_ID} aria-label="Điều hướng ElderCare AI">
         <ul className="workspace-menu-list">
           {navigation.map((item) => {
             if ("href" in item) return renderLink(item)
             const activeHref = item.items.find(({ href }) => href === currentHref)?.href
             return (
               <li key={item.label}>
-                <details key={activeHref ? "active" : "inactive"} open={Boolean(activeHref)} className="group/nav">
+                <details
+                  key={activeHref ? "active" : "inactive"}
+                  open={Boolean(activeHref)}
+                  onToggle={updateMenuOffsets}
+                  className="group/nav"
+                >
                   <summary className="workspace-menu-link workspace-menu-group">
                     <span>{item.label}</span>
                     <HugeiconsIcon

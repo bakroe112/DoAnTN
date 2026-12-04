@@ -1,6 +1,12 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+
+@source "../app";
+@source "../components";
+@source "../hooks";
+@source "../lib";
+@source "../src";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -365,16 +371,22 @@
     }
 
     .workspace-menu-link {
+        --workspace-menu-indent: 0.25rem;
+        --workspace-menu-font-size: 0.875rem;
         position: relative;
         display: flex;
         min-block-size: 3rem;
         align-items: center;
         gap: 0.375rem;
         padding: 0.375rem 0.25rem;
-        font-size: 0.875rem;
+        padding-inline-start: calc(var(--workspace-menu-indent) + var(--workspace-menu-offset, 0px));
+        font-size: calc(var(--workspace-menu-font-size) + var(--workspace-menu-growth, 0px));
         line-height: 1.4;
         overflow-wrap: anywhere;
-        transition: color 160ms ease;
+        transition:
+            color 160ms ease,
+            padding-inline-start 400ms cubic-bezier(0.2, 0.75, 0.25, 1),
+            font-size 400ms cubic-bezier(0.2, 0.75, 0.25, 1);
     }
 
     .workspace-menu-link:hover,
@@ -387,7 +399,13 @@
         outline-offset: 1px;
     }
 
+    .workspace-menu-link[aria-current],
+    .workspace-menu-list details:not([open]):has([aria-current]) > .workspace-menu-group {
+        --workspace-menu-offset: 1.75rem;
+    }
+
     .workspace-menu-link[aria-current] {
+        --workspace-menu-growth: 0.0625rem;
         font-weight: 700;
     }
 
@@ -403,12 +421,6 @@
 
     .workspace-menu-link > span:last-child {
         position: relative;
-        transform-origin: left center;
-        transition: transform 420ms ease;
-    }
-
-    .workspace-menu-link[aria-current] > span:last-child {
-        transform: translateX(2px) scale(1.04);
     }
 
     .workspace-menu-link > span:last-child::after {
@@ -436,21 +448,22 @@
     }
 
     .workspace-menu-sublink {
+        --workspace-menu-indent: 0.875rem;
+        --workspace-menu-font-size: 0.8125rem;
         min-block-size: 2.5rem;
-        padding-inline-start: 0.875rem;
-        font-size: 0.8125rem;
     }
 }
 
 @media (prefers-reduced-motion: no-preference) {
     html[data-workspace-transition] {
-        --workspace-slide: var(--workspace-slide-distance);
-        --workspace-slide-motion: 500ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
+        --workspace-morph-shift: 12px;
+        --workspace-morph-duration: 360ms;
+        --workspace-morph-ease: cubic-bezier(0.22, 1, 0.36, 1);
         view-transition-name: none;
     }
 
     html[data-workspace-transition="backward"] {
-        --workspace-slide: calc(-1 * var(--workspace-slide-distance));
+        --workspace-morph-shift: -12px;
     }
 
     html[data-workspace-transition] .workspace-page {
@@ -458,44 +471,46 @@
         background: var(--background);
     }
 
+    html[data-workspace-transition] [data-workspace-morph-title] {
+        view-transition-name: workspace-title;
+    }
+
     html[data-workspace-transition]::view-transition {
-        clip-path: inset(var(--workspace-slide-inset));
+        clip-path: inset(var(--workspace-morph-inset));
         pointer-events: none;
     }
 
-    html[data-workspace-transition]::view-transition-group(workspace-page) {
-        animation: none;
+    html[data-workspace-transition]::view-transition-group(workspace-page),
+    html[data-workspace-transition]::view-transition-group(workspace-title) {
+        animation-duration: var(--workspace-morph-duration);
+        animation-timing-function: var(--workspace-morph-ease);
     }
 
     html[data-workspace-transition]::view-transition-old(workspace-page),
     html[data-workspace-transition]::view-transition-new(workspace-page) {
-        clip-path: inset(0 0 max(0px, 100% - var(--workspace-slide-distance)));
-        mix-blend-mode: normal;
+        transform-origin: center top;
     }
 
     html[data-workspace-transition]::view-transition-old(workspace-page) {
-        animation: workspace-page-leave var(--workspace-slide-motion) paused;
+        animation: workspace-page-leave var(--workspace-morph-duration) var(--workspace-morph-ease) both;
     }
 
     html[data-workspace-transition]::view-transition-new(workspace-page) {
-        animation: workspace-page-enter var(--workspace-slide-motion) paused;
-    }
-
-    html[data-workspace-sliding]::view-transition-old(workspace-page),
-    html[data-workspace-sliding]::view-transition-new(workspace-page) {
-        animation-play-state: running;
+        animation: workspace-page-enter var(--workspace-morph-duration) var(--workspace-morph-ease) both;
     }
 }
 
 @keyframes workspace-page-leave {
     to {
-        translate: 0 calc(-1 * var(--workspace-slide));
+        opacity: 0;
+        transform: translateY(calc(-0.5 * var(--workspace-morph-shift))) scale(0.985);
     }
 }
 
 @keyframes workspace-page-enter {
     from {
-        translate: 0 var(--workspace-slide);
+        opacity: 0;
+        transform: translateY(var(--workspace-morph-shift)) scale(0.985);
     }
 }
 
