@@ -7,6 +7,7 @@ import type {
   UpdateElderlyPayload,
 } from "@/lib/types/care-group"
 import { getServiceClient } from "../client"
+import { removeProfileAvatar, uploadProfileAvatar } from "./avatars"
 
 //  Lay danh sach elderly profiles theo group
 export async function getElderlyByGroup(
@@ -88,6 +89,52 @@ export async function updateElderly(
   return data
 }
 
+export async function updateElderlyAvatar(
+  id: string,
+  file: File
+): Promise<void> {
+  const supabase = getServiceClient()
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser()
+  if (authError) throw authError
+  if (!user) throw new UserFacingError("Bạn chưa đăng nhập")
+
+  const { data: profile, error: readError } = await supabase
+    .from("elderly_profiles")
+    .select("id, avatar_url")
+    .eq("id", id)
+    .maybeSingle()
+  if (readError) throw readError
+  if (!profile)
+    throw new UserFacingError("Không tìm thấy hồ sơ người cao tuổi.")
+
+  const folder = `${user.id}/elderly/${profile.id}`
+  const uploaded = await uploadProfileAvatar(supabase, folder, file)
+  const { data, error, status } = await supabase
+    .from("elderly_profiles")
+    .update({ avatar_url: uploaded.url })
+    .eq("id", profile.id)
+    .eq("avatar_url", profile.avatar_url)
+    .select("id")
+    .maybeSingle()
+
+  //  A lost response may follow a committed update, so only clean up a confirmed rejection.
+  if (!data && (!error || (status >= 400 && status < 500))) {
+    await removeProfileAvatar(supabase, folder, uploaded.url)
+  }
+  if (error) throw error
+  if (!data) {
+    throw new UserFacingError(
+      "Hồ sơ đã thay đổi hoặc bạn không có quyền cập nhật ảnh."
+    )
+  }
+  if (profile.avatar_url) {
+    await removeProfileAvatar(supabase, folder, profile.avatar_url)
+  }
+}
+
 //  Xoa elderly profile (chi owner)
 export async function deleteElderly(id: string): Promise<boolean> {
   const supabase = getServiceClient()
@@ -101,6 +148,8 @@ export async function deleteElderly(id: string): Promise<boolean> {
 
   if (error) throw error
   if (!data)
-    throw new UserFacingError("Hồ sơ không còn khả dụng hoặc bạn không có quyền xóa")
+    throw new UserFacingError(
+      "Hồ sơ không còn khả dụng hoặc bạn không có quyền xóa"
+    )
   return true
 }

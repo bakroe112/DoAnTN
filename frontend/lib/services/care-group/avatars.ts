@@ -5,7 +5,7 @@ const BUCKET = "profile-avatars"
 
 export async function uploadProfileAvatar(
   supabase: SupabaseClient,
-  userId: string,
+  folder: string,
   file: File
 ) {
   validateAvatar(file)
@@ -14,7 +14,7 @@ export async function uploadProfileAvatar(
     "image/png": "png",
     "image/webp": "webp",
   }[file.type]
-  const path = `${userId}/${crypto.randomUUID()}.${extension}`
+  const path = `${folder}/${crypto.randomUUID()}.${extension}`
   const storage = supabase.storage.from(BUCKET)
   const { error } = await storage.upload(path, file, {
     contentType: file.type,
@@ -27,17 +27,17 @@ export async function uploadProfileAvatar(
 
 export async function removeProfileAvatar(
   supabase: SupabaseClient,
-  userId: string,
+  folder: string,
   url: string
 ) {
   const storage = supabase.storage.from(BUCKET)
-  const prefix = storage.getPublicUrl(`${userId}/`).data.publicUrl
+  const prefix = storage.getPublicUrl(`${folder}/`).data.publicUrl
   if (!url.startsWith(prefix)) return
   const filename = url.slice(prefix.length)
   if (!/^[\da-f-]+\.(jpg|png|webp)$/.test(filename)) return
   //  Cleanup must not turn a successfully saved profile into a failed save.
   try {
-    await storage.remove([`${userId}/${filename}`])
+    await storage.remove([`${folder}/${filename}`])
   } catch {
     //  The saved profile remains usable if storage cleanup is unavailable.
   }

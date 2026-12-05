@@ -124,6 +124,14 @@ export function ElderlyDetailPage({
                 <ElderlyProfileHeader
                   profile={profile}
                   onDeleted={canManage ? onDeleted : undefined}
+                  onAvatarSaved={
+                    canManage
+                      ? () => {
+                          detail.refresh()
+                          roster.refresh()
+                        }
+                      : undefined
+                  }
                 />
                 {permissions.error && (
                   <LoadError

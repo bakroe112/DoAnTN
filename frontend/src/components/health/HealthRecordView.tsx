@@ -95,35 +95,32 @@ export function HealthRecordView({ record }: { record: HealthRecord }) {
             </p>
           )}
         </ProfilePanel>
-        <div className="min-w-0 space-y-4">
-          <ProfilePanel
-            title={healthFieldGroups.history.label}
-            icon={BookOpen01Icon}
-          >
-            <DetailsList
-              layout="list"
-              className={styles.fields}
-              items={healthDetails(profile, healthFieldGroups.history.keys)}
-            />
-          </ProfilePanel>
-          <ProfilePanel
-            title={healthFieldGroups.lifestyle.label}
-            icon={Activity01Icon}
-          >
-            <DetailsList
-              layout="list"
-              className={styles.fields}
-              items={healthDetails(profile, healthFieldGroups.lifestyle.keys)}
-            />
-          </ProfilePanel>
-        </div>
+        <ProfilePanel
+          title={healthFieldGroups.history.label}
+          icon={BookOpen01Icon}
+        >
+          <DetailsList
+            layout="list"
+            className={styles.fields}
+            items={healthDetails(profile, healthFieldGroups.history.keys)}
+          />
+        </ProfilePanel>
+        <ProfilePanel
+          title={healthFieldGroups.lifestyle.label}
+          icon={Activity01Icon}
+        >
+          <DetailsList
+            layout="list"
+            className={styles.fields}
+            items={healthDetails(profile, healthFieldGroups.lifestyle.keys)}
+          />
+        </ProfilePanel>
+        <ProfilePanel title={healthFieldGroups.care.label} icon={Note01Icon}>
+          <p className="text-body wrap-anywhere whitespace-pre-wrap">
+            {profile.care_notes?.trim() || "Chưa cập nhật ghi chú chăm sóc."}
+          </p>
+        </ProfilePanel>
       </div>
-
-      <ProfilePanel title={healthFieldGroups.care.label} icon={Note01Icon}>
-        <p className="text-body wrap-anywhere whitespace-pre-wrap">
-          {profile.care_notes?.trim() || "Chưa cập nhật ghi chú chăm sóc."}
-        </p>
-      </ProfilePanel>
 
       <p className="text-meta wrap-anywhere text-muted-foreground tabular-nums">
         {profile.updated_at
