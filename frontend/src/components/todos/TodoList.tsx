@@ -2,7 +2,9 @@ import { RefreshIcon } from "@hugeicons/core-free-icons"
 import { IconButton } from "@/src/components/ui/icon-button"
 import type { Todo, TodoFilter } from "@/lib/types/todo"
 import { EmptyState } from "@/src/components/ui/resource-state"
+import { PageHeader } from "@/src/components/ui/page-header"
 import { TodoItem } from "./TodoItem"
+import styles from "./todo-workspace.module.css"
 
 export function TodoList({
   rows,
@@ -31,22 +33,24 @@ export function TodoList({
       aria-busy={refreshing}
       className="space-y-3"
     >
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-semibold">
-          {filter === "overdue" ? "Công việc quá hạn" : "Công việc trong ngày"}{" "}
-          ({rows.length})
-        </h2>
-        <IconButton
-          variant="ghost"
-          disabled={disabled}
-          onClick={onRefresh}
-          busyLabel={refreshing ? "Đang tải công việc..." : undefined}
-          icon={RefreshIcon}
-          label="Làm mới công việc"
-        />
-      </div>
+      <PageHeader
+        as="h2"
+        className="border-b pb-3"
+        title={`${filter === "overdue" ? "Công việc quá hạn" : "Công việc trong ngày"} (${rows.length})`}
+        titleClassName="text-brand-ink"
+        actions={
+          <IconButton
+            variant="outline"
+            disabled={disabled}
+            onClick={onRefresh}
+            busyLabel={refreshing ? "Đang tải công việc..." : undefined}
+            icon={RefreshIcon}
+            label="Làm mới công việc"
+          />
+        }
+      />
       {rows.length ? (
-        <ul className="space-y-3">
+        <ul className={styles.taskGrid}>
           {rows.map((todo) => (
             <TodoItem
               key={todo.id}
@@ -61,7 +65,7 @@ export function TodoList({
         </ul>
       ) : (
         <EmptyState
-          className="rounded-xl border border-dashed border-border p-6"
+          className="border border-border bg-card p-6"
           description={
             filter === "overdue"
               ? "Không có công việc quá hạn."

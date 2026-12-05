@@ -9,6 +9,7 @@ import type {
 import type { ElderlyProfile } from "@/lib/types/care-group"
 import { treatmentStatus } from "@/lib/medication-plan"
 import { medicationService } from "@/lib/services/medication"
+import { ElderlyProfileHeader } from "@/src/components/elderly/ElderlyProfileHeader"
 import { Button } from "@/src/components/ui/button"
 import { PageHeader } from "@/src/components/ui/page-header"
 import { Callout } from "@/src/components/shared/callout"
@@ -44,7 +45,7 @@ export function MedicationWorkspace({
   const [prnMedication, setPrnMedication] = useState<Medication | null>(null)
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
-  const selectedName = profiles.find((p) => p.id === elderlyId)?.full_name
+  const profile = profiles.find((p) => p.id === elderlyId)
   const currentPrn =
     prnMedication &&
     medications.find((medication) => medication.id === prnMedication.id)
@@ -77,32 +78,29 @@ export function MedicationWorkspace({
     }
   }
 
+  const addAction = canManage && section !== "schedule" && (
+    <Button
+      disabled={loading || !!error}
+      onClick={() => {
+        setEditing(null)
+        setFormOpen(true)
+      }}
+    >
+      Thêm thuốc
+    </Button>
+  )
+
   return (
     <div className="min-w-0 flex-1 space-y-5">
-      <PageHeader
-        as="h2"
-        title={
-          section === "schedule"
-            ? "Lịch uống thuốc"
-            : section === "medications"
-              ? "Quản lý thuốc"
-              : selectedName
-        }
-        actions={
-          canManage &&
-          section !== "schedule" && (
-            <Button
-              disabled={loading || !!error}
-              onClick={() => {
-                setEditing(null)
-                setFormOpen(true)
-              }}
-            >
-              Thêm thuốc
-            </Button>
-          )
-        }
-      />
+      {!section && profile ? (
+        <ElderlyProfileHeader profile={profile} as="h2" actions={addAction} />
+      ) : (
+        <PageHeader
+          as="h2"
+          title={section === "schedule" ? "Lịch uống thuốc" : "Quản lý thuốc"}
+          actions={addAction}
+        />
+      )}
       {!canManage && (
         <Callout>
           <p>

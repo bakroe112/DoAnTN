@@ -99,7 +99,8 @@ export function buildScheduledDoses(
   medications: Medication[],
   logs: MedicationLog[],
   now: Date,
-  elderlyId?: string
+  elderlyId?: string,
+  { includeRecordedOutsidePlan = true } = {}
 ): ScheduledDose[] {
   const dateKey = medicationDateKey(now)
   const weekday = DAY_NAMES[new Date(`${dateKey}T00:00:00Z`).getUTCDay()]
@@ -149,7 +150,7 @@ export function buildScheduledDoses(
     }
   }
   //  An early recorded dose retains its original identity even after a plan edit.
-  for (const log of logs) {
+  for (const log of includeRecordedOutsidePlan ? logs : []) {
     if (
       !log.scheduled_time_verified ||
       !log.scheduled_time ||
@@ -184,4 +185,25 @@ export function buildScheduledDoses(
       a.scheduled_time.localeCompare(b.scheduled_time) ||
       a.medication_name.localeCompare(b.medication_name)
   )
+}
+
+export function buildMedicationWeek(
+  medications: Medication[],
+  logs: MedicationLog[],
+  now: Date
+) {
+  const { start } = medicationDayBounds(now)
+  const todayStart = Date.parse(start)
+  return Array.from({ length: 7 }, (_, index) => {
+    const day = new Date(todayStart + (index - 6) * DAY_MS)
+    const doses = buildScheduledDoses(medications, logs, day, undefined, {
+      includeRecordedOutsidePlan: false,
+    })
+    return {
+      day,
+      date: medicationDateKey(day),
+      scheduled: doses.length,
+      taken: doses.filter((dose) => dose.status === "TAKEN").length,
+    }
+  })
 }

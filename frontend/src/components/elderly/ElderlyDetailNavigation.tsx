@@ -61,7 +61,6 @@ export function ElderlySectionNavigation({
       .querySelectorAll<HTMLElement>('[role="tab"]')
       [next]?.focus()
   }
-
   return (
     <div
       className={styles.sections}
@@ -97,12 +96,16 @@ export function ElderlyProfileNavigation({
   resource,
   onNavigate,
   onAdd,
+  profileHref = (id) => `/elderly?id=${encodeURIComponent(id)}`,
+  replace = false,
 }: {
   id: string | null
   profile: ElderlyProfile | null
   resource: ReturnType<typeof useElderlyByGroup>
-  onNavigate: () => void
+  onNavigate?: () => void
   onAdd?: () => void
+  profileHref?: (id: string) => string
+  replace?: boolean
 }) {
   const roster = useRef<HTMLOListElement>(null)
   const { profiles } = resource
@@ -112,12 +115,10 @@ export function ElderlyProfileNavigation({
     profile && !profiles.some((item) => item.id === profile.id)
       ? [...profiles, profile]
       : profiles
-
   useEffect(() => {
     const list = roster.current
     const active = list?.querySelector('[aria-current="page"]')
     if (!list || !active) return
-
     const listBounds = list.getBoundingClientRect()
     const currentBounds = active.getBoundingClientRect()
     const left =
@@ -128,7 +129,6 @@ export function ElderlyProfileNavigation({
       Math.max(currentBounds.bottom - listBounds.bottom, 0)
     if (left || top) list.scrollBy({ left, top, behavior: "instant" })
   }, [id, items.length])
-
   if (!items.length && !loading && !error && !onAdd) return null
 
   return (
@@ -158,7 +158,8 @@ export function ElderlyProfileNavigation({
           return (
             <li key={person.id} className={styles.rosterItem}>
               <Link
-                href={`/elderly?id=${encodeURIComponent(person.id)}`}
+                href={profileHref(person.id)}
+                replace={replace}
                 scroll={false}
                 prefetch={false}
                 aria-current={person.id === id ? "page" : undefined}

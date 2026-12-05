@@ -1,13 +1,15 @@
+import { BankIcon, QrCodeIcon } from "@hugeicons/core-free-icons"
 import { useEffect } from "react"
 import { useCurrentProfile } from "@/lib/hooks/use-current-profile"
 import { useResource } from "@/lib/hooks/use-resource"
 import { getSavedBankAccounts } from "@/lib/services/billing-bank-accounts"
 import { getGroupTransferSettings } from "@/lib/services/billing-transfers"
-import { cn } from "@/lib/utils"
-import { Card } from "@/src/components/ui/card"
+import { PageHeader } from "@/src/components/ui/page-header"
+import { ProfilePanel } from "@/src/components/elderly/ProfilePanel"
 import { LoadError, LoadingState } from "@/src/components/ui/resource-state"
 import { GroupTransferForm } from "./GroupTransferForm"
 import { SavedBankAccounts } from "./SavedBankAccounts"
+import styles from "./billing-workspace.module.css"
 
 export function CaregiverBillingTransfers({
   groupId,
@@ -54,10 +56,19 @@ function TransferSettings({
   const libraryError = library.error || library.refreshError
   const settingsError = settings.error || settings.refreshError
   return (
-    <Card className="space-y-4 p-4 sm:p-5">
-      <h2 className="font-semibold">Nhận chuyển khoản</h2>
-      <div className={cn("grid gap-4", groupId && "lg:grid-cols-2 lg:gap-5")}>
-        <div className="min-w-0 space-y-3">
+    <section aria-label="Nhận chuyển khoản" className="space-y-4">
+      <PageHeader
+        as="h2"
+        title="Nhận chuyển khoản"
+        className="border-b pb-3"
+        titleClassName="text-brand-ink"
+      />
+      <div className={groupId ? styles.transfers : undefined}>
+        <ProfilePanel
+          title="Tài khoản ngân hàng đã lưu"
+          icon={BankIcon}
+          bodyClassName="space-y-3"
+        >
           {library.loading && (
             <LoadingState>Đang tải tài khoản ngân hàng...</LoadingState>
           )}
@@ -73,10 +84,13 @@ function TransferSettings({
               }}
             />
           )}
-        </div>
+        </ProfilePanel>
         {groupId && (
-          <div className="min-w-0 space-y-3 border-t pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
-            <h3 className="text-sm font-medium">Thông tin của nhóm này</h3>
+          <ProfilePanel
+            title="Thông tin nhận tiền của nhóm"
+            icon={QrCodeIcon}
+            bodyClassName="space-y-3"
+          >
             {settings.loading && (
               <LoadingState>
                 Đang tải thông tin nhận chuyển khoản...
@@ -101,9 +115,9 @@ function TransferSettings({
                 onReload={refreshSettings}
               />
             )}
-          </div>
+          </ProfilePanel>
         )}
       </div>
-    </Card>
+    </section>
   )
 }

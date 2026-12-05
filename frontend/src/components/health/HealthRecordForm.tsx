@@ -7,6 +7,11 @@ import { errorMessage } from "@/lib/utils/error-message"
 import { Textarea } from "@/src/components/ui/textarea"
 import { ConditionEditor } from "./ConditionEditor"
 import { AllergyEditor } from "./AllergyEditor"
+import {
+  HealthMeasurementFields,
+  readHealthMeasurements,
+  type MeasurementError,
+} from "./HealthMeasurementFields"
 import { FormField } from "@/src/components/ui/form-field"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { FormActions } from "@/src/components/ui/form-actions"
@@ -27,10 +32,18 @@ export function HealthRecordForm({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [allergyError, setAllergyError] = useState<string | null>(null)
-  async function save() {
+  const [measurementError, setMeasurementError] = useState<MeasurementError | null>(null)
+  async function save(form: HTMLFormElement) {
     if (busy || !canEdit) return
     setError(null)
     setAllergyError(null)
+    const { measurements, error: invalidMeasurement } = readHealthMeasurements(new FormData(form))
+    setMeasurementError(invalidMeasurement ?? null)
+    if (invalidMeasurement) {
+      const input = form.elements.namedItem(invalidMeasurement.field)
+      if (input instanceof HTMLInputElement) input.focus()
+      return
+    }
     if (
       value.profile.allergy_status === "known" &&
       !value.profile.allergies.length
@@ -42,7 +55,10 @@ export function HealthRecordForm({
     }
     setBusy(true)
     try {
-      await saveHealthRecord(value.profile.elderly_id, value)
+      await saveHealthRecord(value.profile.elderly_id, {
+        ...value,
+        profile: { ...value.profile, ...measurements },
+      })
       onSaved()
     } catch (cause) {
       setError(errorMessage(cause, "Không thể lưu hồ sơ sức khỏe"))
@@ -55,7 +71,7 @@ export function HealthRecordForm({
       className="space-y-6"
       onSubmit={(e) => {
         e.preventDefault()
-        void save()
+        void save(e.currentTarget)
       }}
     >
       {!canEdit && (
@@ -65,6 +81,11 @@ export function HealthRecordForm({
         </FeedbackMessage>
       )}
       <fieldset disabled={busy || !canEdit} className="space-y-6">
+        <HealthMeasurementFields
+          measurements={record.profile}
+          error={measurementError}
+          onChange={() => setMeasurementError(null)}
+        />
         <div className="space-y-2 rounded-2xl border bg-card p-4 sm:p-5">
           <AllergyEditor
             profile={value.profile}

@@ -31,9 +31,10 @@ export function EldersReport({
   return (
     <ReportSection
       id="elders-report"
-      title="Elders / Người cao tuổi"
+      title="Người cao tuổi"
       resource={resource}
-      empty={!data?.total}    >
+      empty={!data?.total}
+    >
       {data && (
         <>
           <MetricGrid

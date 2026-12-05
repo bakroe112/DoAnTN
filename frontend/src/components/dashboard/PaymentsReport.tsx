@@ -25,7 +25,7 @@ export function PaymentsReport({
   return (
     <ReportSection
       id="payments-report"
-      title="Payments / Thanh toán"
+      title="Thanh toán"
       description={
         isOwner
           ? "Các khoản đã ghi nhận thanh toán trong nhóm, theo ngày thanh toán. Không bao gồm lương phải trả, hóa đơn hoặc công nợ."

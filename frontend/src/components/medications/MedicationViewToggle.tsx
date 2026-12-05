@@ -12,7 +12,7 @@ export function MedicationViewToggle({
     <div
       role="group"
       aria-label="Chế độ hiển thị thuốc"
-      className="inline-flex gap-1 rounded-full border bg-muted/40 p-1 in-[.medications-page]:rounded-lg"
+      className="inline-flex gap-1"
     >
       <IconButton
         type="button"

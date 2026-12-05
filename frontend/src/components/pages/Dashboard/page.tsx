@@ -5,6 +5,11 @@ import { useCurrentUser } from "@/lib/hooks/use-current-user"
 import { CreateGroupCard } from "@/src/components/care-group/CreateGroupCard"
 import { GroupSelector } from "@/src/components/care-group/GroupState"
 import { DashboardWorkspace } from "@/src/components/dashboard/DashboardWorkspace"
+import styles from "@/src/components/dashboard/dashboard.module.css"
+import { AnalyticsUpIcon, ArrowRight01Icon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { IconTile } from "@/src/components/shared/icon-tile"
+import { cn } from "@/lib/utils"
 import { PageLoading, LoadError } from "@/src/components/ui/resource-state"
 import { ButtonLink } from "@/src/components/ui/button-link"
 import { PageHeader } from "@/src/components/ui/page-header"
@@ -29,9 +34,15 @@ export default function DashboardContainerPage() {
 
   if (auth.loading || group.loading) return <PageLoading />
   return (
-    <div className="workspace space-y-5">
+    <div className={cn("workspace space-y-5", styles.workspace)}>
       <PageHeader
-        className="rounded-2xl border border-border bg-linear-to-br from-card to-navigation-accent/55 px-4 py-5 sm:px-6"
+        className={cn("px-4 py-5 sm:px-6", styles.identity)}
+        leading={
+          <IconTile
+            icon={AnalyticsUpIcon}
+            className="size-11 sm:size-14 [&>svg]:size-6"
+          />
+        }
         title="Tổng quan"
         description="Theo dõi công việc, hồ sơ chăm sóc, thuốc và thanh toán."
         actions={
@@ -40,6 +51,7 @@ export default function DashboardContainerPage() {
           !group.refreshError && (
             <ButtonLink href="/elderly" variant="outline">
               Quản lý người cao tuổi
+              <HugeiconsIcon icon={ArrowRight01Icon} aria-hidden="true" />
             </ButtonLink>
           )
         }

@@ -1,7 +1,18 @@
-import type { SupabaseClient } from "../client"
+import { getServiceClient, type SupabaseClient } from "../client"
 import { validateAvatar } from "@/lib/utils/profile-avatar"
 
 const BUCKET = "profile-avatars"
+
+export async function resolveProfileAvatar(url: string): Promise<string> {
+  if (!/^https?:\/\//i.test(url)) return url
+  const storage = getServiceClient().storage.from(BUCKET)
+  const prefix = storage.getPublicUrl("/").data.publicUrl
+  if (!url.startsWith(prefix)) return url
+  const path = decodeURIComponent(url.slice(prefix.length))
+  const { data, error } = await storage.createSignedUrl(path, 60)
+  if (error) throw error
+  return data.signedUrl
+}
 
 export async function uploadProfileAvatar(
   supabase: SupabaseClient,

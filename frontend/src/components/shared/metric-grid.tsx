@@ -19,6 +19,7 @@ export function MetricGrid({
 }) {
   return (
     <dl
+      data-slot="metric-grid"
       aria-label={label}
       className={cn(
         "grid grid-cols-1 gap-3",
@@ -31,6 +32,7 @@ export function MetricGrid({
       {items.map((item) => (
         <Card
           key={item.label}
+          data-slot="metric-card"
           className={cn(
             "space-y-2 p-4 sm:p-5",
             item.tone === "brand" && "bg-brand-soft"

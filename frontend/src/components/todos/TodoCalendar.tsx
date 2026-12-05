@@ -1,6 +1,6 @@
 "use client"
 
-import { RefreshIcon } from "@hugeicons/core-free-icons"
+import { Calendar03Icon, RefreshIcon } from "@hugeicons/core-free-icons"
 import { IconButton } from "@/src/components/ui/icon-button"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import FullCalendar, {
@@ -17,6 +17,7 @@ import type {
   TodoFilter,
 } from "@/lib/types/todo"
 import { Badge } from "@/src/components/ui/badge"
+import { ProfilePanel } from "@/src/components/elderly/ProfilePanel"
 import { TodoCalendarDetail } from "./TodoCalendarDetail"
 import {
   todoCalendarColors,
@@ -101,66 +102,74 @@ export default function TodoCalendar({
   )
 
   return (
-    <section
-      aria-label="Lịch công việc"
-      aria-busy={loading}
-      className="medication-calendar min-w-0 space-y-3"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div
-          className="flex flex-wrap gap-2"
-          aria-label="Chú thích lịch công việc"
-        >
-          <Badge
-            variant="outline"
-            className="border-transparent bg-primary/15 text-primary"
+    <div aria-busy={loading}>
+      <ProfilePanel
+        title="Lịch công việc"
+        aria-label="Lịch công việc"
+        icon={Calendar03Icon}
+        heading="h2"
+        className="medication-calendar"
+        bodyClassName="space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div
+            className="flex flex-wrap gap-2"
+            aria-label="Chú thích lịch công việc"
           >
-            Chưa xong
-          </Badge>
-          <Badge variant="success">Đã xong</Badge>
-          <Badge variant="destructive">Quá hạn</Badge>
-          <Badge variant="destructive">Trễ hạn</Badge>
+            <Badge
+              variant="outline"
+              className="border-transparent bg-primary/15 text-primary"
+            >
+              Chưa xong
+            </Badge>
+            <Badge variant="success">Đã xong</Badge>
+            <Badge variant="destructive">Quá hạn</Badge>
+            <Badge variant="destructive">Trễ hạn</Badge>
+          </div>
+          <IconButton
+            type="button"
+            variant="ghost"
+            disabled={disabled}
+            onClick={onRefresh}
+            busyLabel={loading ? "Đang tải lịch công việc..." : undefined}
+            icon={RefreshIcon}
+            label="Làm mới lịch công việc"
+          />
         </div>
-        <IconButton
-          type="button"
-          variant="ghost"
-          disabled={disabled}
-          onClick={onRefresh}
-          busyLabel={loading ? "Đang tải lịch công việc..." : undefined}
-          icon={RefreshIcon}
-          label="Làm mới lịch công việc"
-        />
-      </div>
-      <p className="text-xs text-muted-foreground">
-        Giờ Việt Nam (UTC+7). Bấm ô lịch để thêm việc, bấm công việc để xem chi
-        tiết. Bộ lọc áp dụng trong khoảng lịch đang xem.
-      </p>
-      {!loading && !events.length && (
-        <p role="status" className="rounded-xl border bg-muted/30 p-3 text-sm">
-          Không có công việc phù hợp trong khoảng lịch đang xem.
+        <p className="text-xs text-muted-foreground">
+          Giờ Việt Nam (UTC+7). Bấm ô lịch để thêm việc, bấm công việc để xem
+          chi tiết. Bộ lọc áp dụng trong khoảng lịch đang xem.
         </p>
-      )}
-      <div className="overflow-hidden rounded-2xl border bg-card">
-        <FullCalendar
-          ref={ref}
-          {...todoCalendarOptions}
-          initialDate={initial.date}
-          initialView={initial.view}
-          events={events}
-          datesSet={datesSet}
-          now={new Date(now)}
-          dateClick={(info) => {
-            if (!disabled)
-              onCreate(
-                info.dateStr.slice(0, 10),
-                info.allDay ? null : info.dateStr.slice(11, 16)
-              )
-          }}
-          eventClick={({ event }) => {
-            if (!disabled) setSelectedId(event.id)
-          }}
-        />
-      </div>
+        {!loading && !events.length && (
+          <p
+            role="status"
+            className="rounded-xl border bg-muted/30 p-3 text-sm"
+          >
+            Không có công việc phù hợp trong khoảng lịch đang xem.
+          </p>
+        )}
+        <div className="overflow-hidden rounded-2xl border bg-card">
+          <FullCalendar
+            ref={ref}
+            {...todoCalendarOptions}
+            initialDate={initial.date}
+            initialView={initial.view}
+            events={events}
+            datesSet={datesSet}
+            now={new Date(now)}
+            dateClick={(info) => {
+              if (!disabled)
+                onCreate(
+                  info.dateStr.slice(0, 10),
+                  info.allDay ? null : info.dateStr.slice(11, 16)
+                )
+            }}
+            eventClick={({ event }) => {
+              if (!disabled) setSelectedId(event.id)
+            }}
+          />
+        </div>
+      </ProfilePanel>
       {selected && (
         <TodoCalendarDetail
           key={selected.id}
@@ -179,6 +188,6 @@ export default function TodoCalendar({
           }}
         />
       )}
-    </section>
+    </div>
   )
 }

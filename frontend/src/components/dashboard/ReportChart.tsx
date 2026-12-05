@@ -1,8 +1,11 @@
 "use client"
 
 import dynamic from "next/dynamic"
+import { AnalyticsUpIcon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
 import { Card } from "@/src/components/ui/card"
 import { Skeleton } from "@/src/components/ui/skeleton"
+import styles from "./dashboard.module.css"
 
 export interface ReportChartProps {
   title: string
@@ -20,10 +23,15 @@ const CanvasChart = dynamic(() => import("./ReportCanvasChart"), {
 })
 export function ReportChart(props: ReportChartProps) {
   return (
-    <Card className="min-w-0 space-y-4 overflow-hidden p-5">
-      <h3 className="font-medium">{props.title}</h3>
-      <div className="relative h-72 min-w-0">
-        <CanvasChart {...props} />
+    <Card className={styles.card}>
+      <h3 className={styles.cardTitle}>
+        <HugeiconsIcon icon={AnalyticsUpIcon} aria-hidden="true" />
+        {props.title}
+      </h3>
+      <div className={styles.cardBody}>
+        <div className="relative h-72 min-w-0">
+          <CanvasChart {...props} />
+        </div>
       </div>
     </Card>
   )

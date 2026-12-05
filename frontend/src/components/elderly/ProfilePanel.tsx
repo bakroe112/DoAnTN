@@ -27,19 +27,25 @@ export function ProfilePanel({
   icon,
   children,
   className,
+  bodyClassName,
+  heading: Heading = "h3",
+  "aria-label": label,
 }: {
-  title: string
+  title: ReactNode
   icon: ComponentProps<typeof HugeiconsIcon>["icon"]
   children: ReactNode
   className?: string
+  bodyClassName?: string
+  heading?: "h2" | "h3" | "h4"
+  "aria-label"?: string
 }) {
   return (
-    <section className={cn(styles.panel, className)}>
-      <h3 className={styles.panelTitle}>
+    <section aria-label={label} className={cn(styles.panel, className)}>
+      <Heading className={styles.panelTitle}>
         <HugeiconsIcon icon={icon} aria-hidden="true" />
         <span>{title}</span>
-      </h3>
-      <div className={styles.panelBody}>{children}</div>
+      </Heading>
+      <div className={cn(styles.panelBody, bodyClassName)}>{children}</div>
     </section>
   )
 }

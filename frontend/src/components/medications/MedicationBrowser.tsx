@@ -16,7 +16,9 @@ import { MedicationViewToggle } from "./MedicationViewToggle"
 import { MedicationCalendarLoader } from "./MedicationCalendarLoader"
 import { MedicationList } from "./MedicationList"
 import { MedicationLogView } from "./MedicationLogView"
+import { MedicationWeek } from "./MedicationWeek"
 import { TodayMedicationDoses } from "./TodayMedicationDoses"
+import styles from "./medication-card.module.css"
 
 type Props = Omit<
   ComponentProps<typeof MedicationList>,
@@ -81,7 +83,6 @@ export function MedicationBrowser({
           onValueChange={setSelectedTab}
           label={section === "schedule" ? "Lịch uống thuốc" : "Quản lý thuốc"}
           idPrefix={id}
-          className="medication-browser-tabs w-fit"
         />
       )}
       <div
@@ -90,6 +91,13 @@ export function MedicationBrowser({
         aria-labelledby={hasTabs ? `${id}-tab-${tab}` : undefined}
         className="space-y-4"
       >
+        {tab === "list" && !error && !loading && (
+          <MedicationWeek
+            medications={listProps.medications}
+            logs={logs}
+            now={listProps.now}
+          />
+        )}
         {tab === "list" && !calendar && !error && !loading && (
           <TodayMedicationDoses
             doses={doses}
@@ -97,7 +105,7 @@ export function MedicationBrowser({
             onRecord={onRecord}
           />
         )}
-        <div className="flex flex-wrap items-center gap-2 in-[.medications-page]:rounded-xl in-[.medications-page]:border in-[.medications-page]:bg-card in-[.medications-page]:p-3">
+        <div className="flex flex-wrap items-center gap-2">
           {!section && tab === "list" && (
             <MedicationViewToggle mode={mode} onModeChange={setMode} />
           )}
@@ -156,8 +164,12 @@ export function MedicationBrowser({
           <LoadError message={error} retry={() => void listProps.onChanged()} />
         ) : loading ? (
           <SkeletonList
-            className="grid gap-4 lg:grid-cols-2"
-            itemClassName="h-64 rounded-2xl"
+            className={
+              tab === "list" && !calendar ? styles.grid : "grid gap-4 lg:grid-cols-2"
+            }
+            itemClassName={
+              tab === "list" && !calendar ? styles.skeleton : "h-64 rounded-2xl"
+            }
           />
         ) : tab === "logs" ? (
           <MedicationLogView logs={logs} filters={logFilters} onReset={reset} />

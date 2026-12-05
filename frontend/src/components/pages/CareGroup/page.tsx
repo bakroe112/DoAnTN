@@ -1,18 +1,16 @@
 "use client"
 
 import { useCareGroup } from "@/lib/hooks/use-care-group"
-import { useCareGroupDetails } from "@/lib/hooks/use-care-group-details"
 import { useCurrentUser } from "@/lib/hooks/use-current-user"
-import { MemberList } from "@/src/components/care-group/MemberList"
-import { InviteSection } from "@/src/components/care-group/InviteSection"
+import { CareGroupMembers } from "@/src/components/care-group/CareGroupMembers"
 import { DeleteGroupDialog } from "@/src/components/care-group/DeleteGroupDialog"
 import { GroupSelector, NoGroups } from "@/src/components/care-group/GroupState"
-import { Card } from "@/src/components/ui/card"
-import { Skeleton } from "@/src/components/ui/skeleton"
 import { PageLoading, LoadError } from "@/src/components/ui/resource-state"
 import { PageHeader } from "@/src/components/ui/page-header"
 import { UserGroupIcon } from "@hugeicons/core-free-icons"
 import { IconTile } from "@/src/components/shared/icon-tile"
+import { cn } from "@/lib/utils"
+import styles from "@/src/components/care-group/care-group.module.css"
 
 export default function CareGroupContainerPage() {
   const group = useCareGroup()
@@ -20,7 +18,6 @@ export default function CareGroupContainerPage() {
   const isOwner = Boolean(
     auth.user && auth.user.id === group.currentGroup?.owner_id
   )
-  const details = useCareGroupDetails(group.currentGroupId, isOwner)
 
   if (group.loading) return <PageLoading />
   if (group.error)
@@ -37,22 +34,37 @@ export default function CareGroupContainerPage() {
     )
 
   return (
-    <div className="workspace space-y-6">
-      <PageHeader title="Quản lý nhóm chăm sóc" />
-      {auth.error && <LoadError message={auth.error} retry={auth.refresh} />}
-      <GroupSelector
-        groups={group.groups}
-        value={group.currentGroupId}
-        onChange={group.switchGroup}
-      />
-      <Card className="bg-brand-soft p-4 sm:p-5">
-        <PageHeader
-          as="h2"
-          title={group.currentGroup.name}
-          leading={<IconTile icon={UserGroupIcon} />}
-          description={`Tạo ngày ${new Date(group.currentGroup.created_at).toLocaleDateString("vi-VN")}`}
-          actions={
-            isOwner && (
+    <div className={cn("workspace space-y-5", styles.workspace)}>
+      <PageHeader
+        title="Quản lý nhóm chăm sóc"
+        className={cn("px-4 py-5 sm:px-6", styles.identity)}
+        leading={
+          <IconTile
+            icon={UserGroupIcon}
+            className="size-11 sm:size-14 [&>svg]:size-6"
+          />
+        }
+        description={
+          <>
+            <span className="font-semibold text-foreground">
+              {group.currentGroup.name}
+            </span>
+            {" · "}
+            Tạo ngày{" "}
+            {new Date(group.currentGroup.created_at).toLocaleDateString(
+              "vi-VN"
+            )}
+          </>
+        }
+        actions={
+          <div className="flex max-w-full min-w-0 flex-wrap items-end gap-3">
+            <GroupSelector
+              groups={group.groups}
+              value={group.currentGroupId}
+              onChange={group.switchGroup}
+              className="grid max-w-full grid-cols-[minmax(0,1fr)] gap-1.5 sm:max-w-64 [&>select]:w-full"
+            />
+            {isOwner && (
               <DeleteGroupDialog
                 key={group.currentGroup.id}
                 group={group.currentGroup}
@@ -64,48 +76,16 @@ export default function CareGroupContainerPage() {
                   group.refresh()
                 }}
               />
-            )
-          }
-        />
-      </Card>
-      <div
-        className={
-          isOwner
-            ? "grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
-            : ""
+            )}
+          </div>
         }
-      >
-        <section className="min-w-0 space-y-3">
-          <PageHeader as="h2" title="Thành viên" />
-          {details.loading ? (
-            <Skeleton className="h-20" />
-          ) : details.membersError ? (
-            <LoadError message={details.membersError} retry={details.refresh} />
-          ) : (
-            <MemberList
-              key={group.currentGroup.id}
-              members={details.members}
-              isOwner={isOwner}
-              onRefresh={details.refresh}
-            />
-          )}
-        </section>
-        {isOwner && (
-          <section className="min-w-0 space-y-3">
-            <PageHeader as="h2" title="Mời thành viên" />
-            <Card className="p-4">
-              <InviteSection
-                key={group.currentGroup.id}
-                groupId={group.currentGroup.id}
-                invitations={details.invitations}
-                loading={details.loading}
-                loadError={details.invitationsError}
-                onRefresh={details.refresh}
-              />
-            </Card>
-          </section>
-        )}
-      </div>
+      />
+      {auth.error && <LoadError message={auth.error} retry={auth.refresh} />}
+      <CareGroupMembers
+        key={group.currentGroup.id}
+        groupId={group.currentGroup.id}
+        isOwner={isOwner}
+      />
     </div>
   )
 }

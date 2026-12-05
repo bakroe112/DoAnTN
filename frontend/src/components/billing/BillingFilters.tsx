@@ -1,10 +1,16 @@
-import { RefreshIcon } from "@hugeicons/core-free-icons"
+import {
+  Add01Icon,
+  FilterHorizontalIcon,
+  RefreshIcon,
+} from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
 import { IconButton } from "@/src/components/ui/icon-button"
 import type { BillingFilter } from "@/lib/types/billing"
 import { Button } from "@/src/components/ui/button"
 import { FormField } from "@/src/components/ui/form-field"
 import { Input } from "@/src/components/ui/input"
 import { NativeSelect } from "@/src/components/ui/native-select"
+import { ProfilePanel } from "@/src/components/elderly/ProfilePanel"
 
 export function BillingFilters({
   filter,
@@ -28,7 +34,12 @@ export function BillingFilters({
   onCreate: () => void
 }) {
   return (
-    <div className="space-y-3 rounded-2xl border bg-card p-4 sm:p-5">
+    <ProfilePanel
+      title="Bộ lọc thanh toán"
+      icon={FilterHorizontalIcon}
+      heading="h2"
+      bodyClassName="space-y-3"
+    >
       <div className="flex flex-wrap items-end gap-3">
         <FormField label="Tháng thanh toán" className="w-full sm:w-auto">
           <Input
@@ -40,7 +51,7 @@ export function BillingFilters({
             onChange={(event) => onChange({ month: event.target.value })}
           />
         </FormField>
-        <FormField label="Tháng caregiver làm" className="w-full sm:w-auto">
+        <FormField label="Tháng làm việc" className="w-full sm:w-auto">
           <Input
             type="month"
             min="0001-01"
@@ -51,7 +62,7 @@ export function BillingFilters({
           />
         </FormField>
         {canManage && (
-          <FormField label="Caregiver" className="w-full sm:w-56">
+          <FormField label="Người chăm sóc" className="w-full sm:w-56">
             <NativeSelect
               value={filter.caregiverId}
               disabled={busy}
@@ -59,7 +70,7 @@ export function BillingFilters({
                 onChange({ caregiverId: event.target.value })
               }
             >
-              <option value="">Tất cả caregiver</option>
+              <option value="">Tất cả người chăm sóc</option>
               {caregivers.map(([id, name]) => (
                 <option key={id} value={id}>
                   {name}
@@ -91,6 +102,7 @@ export function BillingFilters({
             disabled={busy || !canRecord}
             onClick={onCreate}
           >
+            <HugeiconsIcon icon={Add01Icon} aria-hidden="true" />
             Ghi nhận thanh toán
           </Button>
         )}
@@ -101,6 +113,6 @@ export function BillingFilters({
           kỳ. Số tiền giữ nguyên theo từng khoản thanh toán.
         </p>
       )}
-    </div>
+    </ProfilePanel>
   )
 }

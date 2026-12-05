@@ -1,5 +1,6 @@
 import { Calendar03Icon, ListViewIcon } from "@hugeicons/core-free-icons"
-import { IconButton } from "@/src/components/ui/icon-button"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { Button } from "@/src/components/ui/button"
 
 export function TodoViewMode({
   value,
@@ -14,19 +15,24 @@ export function TodoViewMode({
     <div
       role="group"
       aria-label="Chế độ hiển thị công việc"
-      className="inline-flex gap-1 rounded-full border bg-muted/40 p-1"
+      className="grid grid-cols-2 gap-1 rounded-xl border bg-card p-1 sm:inline-grid"
     >
       {(["list", "calendar"] as const).map((mode) => (
-        <IconButton
+        <Button
           key={mode}
           type="button"
           disabled={disabled}
           aria-pressed={value === mode}
-          variant={value === mode ? "default" : "ghost"}
+          variant="ghost"
+          className="min-h-10 text-muted-foreground aria-pressed:bg-brand-soft aria-pressed:text-brand-ink"
           onClick={() => onChange(mode)}
-          icon={mode === "list" ? ListViewIcon : Calendar03Icon}
-          label={mode === "list" ? "Xem danh sách công việc" : "Xem lịch công việc"}
-        />
+        >
+          <HugeiconsIcon
+            icon={mode === "list" ? ListViewIcon : Calendar03Icon}
+            aria-hidden="true"
+          />
+          {mode === "list" ? "Danh sách" : "Lịch"}
+        </Button>
       ))}
     </div>
   )

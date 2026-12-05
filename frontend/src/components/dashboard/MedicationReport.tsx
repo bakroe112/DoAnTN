@@ -21,7 +21,7 @@ export function MedicationReport({
   return (
     <ReportSection
       id="medication-report"
-      title="Medication / Dùng thuốc"
+      title="Dùng thuốc"
       resource={resource}
       empty={!data?.recordCount}
     >

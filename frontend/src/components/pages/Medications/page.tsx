@@ -1,81 +1,99 @@
 "use client"
 
-import { GroupSelector } from "@/src/components/care-group/GroupState"
-import { EmptyState, LoadError } from "@/src/components/ui/resource-state"
+import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { reminderUrl } from "@/lib/notifications/reminder-window"
+import { useAccountAccess } from "@/lib/hooks/use-account-access"
 import { useCareGroup } from "@/lib/hooks/use-care-group"
-import { useCurrentUser } from "@/lib/hooks/use-current-user"
-import { Skeleton } from "@/src/components/ui/skeleton"
+import { reminderUrl } from "@/lib/notifications/reminder-window"
+import { cn } from "@/lib/utils"
+import { GroupSelector } from "@/src/components/care-group/GroupState"
 import { MedicationGroup } from "@/src/components/medications/MedicationGroup"
-import { useCarePermissions } from "@/lib/hooks/use-care-permissions"
-import { PageHeader } from "@/src/components/ui/page-header"
-import { Card } from "@/src/components/ui/card"
+import { buttonVariants } from "@/src/components/ui/button"
+import {
+  EmptyState,
+  LoadError,
+  PageLoading,
+} from "@/src/components/ui/resource-state"
+import styles from "@/src/components/elderly/elderly-detail.module.css"
+import stageStyles from "@/src/components/shared/workspace-stage.module.css"
 
 export default function MedicationsPage() {
-  const router = useRouter()
   const search = useSearchParams()
-  const {
-    groups,
-    currentGroup,
-    currentGroupId,
-    switchGroup,
-    loading,
-    error,
-    refresh,
-  } = useCareGroup(search.get("groupId"))
-  const permissions = useCarePermissions(currentGroupId)
-  const { user } = useCurrentUser()
-  const groupSelector = groups.length > 0 && (
-    <GroupSelector
-      groups={groups}
-      value={currentGroupId}
-      showSingle
-      className="grid gap-2 [&>select]:w-full"
-      onChange={(id) => {
-        switchGroup(id)
-        router.replace(reminderUrl(id))
-      }}
-    />
-  )
+  const router = useRouter()
+  const { role } = useAccountAccess()
+  const group = useCareGroup(search.get("groupId"))
 
   return (
-    <div className="medications-page workspace space-y-5">
-      <PageHeader
-        className="border-b pb-4"
-        title="Quản lý thuốc"
-        description="Theo dõi thuốc và lịch sử uống thuốc theo từng người cao tuổi"
-      />
-      {(loading || error || !currentGroup) && groupSelector && (
-        <Card className="p-4 sm:max-w-md">{groupSelector}</Card>
-      )}
-      {permissions.error && (
-        <LoadError message={permissions.error} retry={permissions.refresh} />
-      )}
-      {loading ? (
-        <Skeleton className="h-48" />
-      ) : error ? (
-        <LoadError
-          message="Không thể tải nhóm chăm sóc."
-          retry={refresh}
-        />
-      ) : currentGroup ? (
-        <MedicationGroup
-          key={currentGroup.id}
-          groupId={currentGroup.id}
-          groupSelector={groupSelector}
-          preferredElderlyId={search.get("elderlyId")}
-          onSelectElderly={(id) =>
-            router.replace(reminderUrl(currentGroup.id, id))
-          }
-          canManage={!!user && permissions.canManageMedications}
-        />
-      ) : (
-        <EmptyState
-          className="p-6"
-          description="Bạn chưa có nhóm chăm sóc. Hãy tạo hoặc tham gia nhóm để quản lý thuốc."
-        />
-      )}
+    <div className={cn("medications-page", styles.stage)}>
+      <header className={stageStyles.top}>
+        <h1 className={stageStyles.topTitle}>Quản lý thuốc</h1>
+      </header>
+      <div className={group.groups.length ? styles.groupLayout : undefined}>
+        {group.groups.length > 0 && (
+          <nav
+            className={styles.groupNavigation}
+            aria-labelledby="medication-groups"
+          >
+            <h2 id="medication-groups" className={styles.rosterTitle}>
+              Nhóm chăm sóc
+            </h2>
+            <ul className={styles.groupList}>
+              {group.groups.map(({ id, name }) => (
+                <li key={id}>
+                  <Link
+                    href={reminderUrl(id)}
+                    aria-current={
+                      id === group.currentGroupId ? "page" : undefined
+                    }
+                    className={cn(
+                      buttonVariants({ variant: "ghost" }),
+                      styles.section,
+                      "w-full wrap-anywhere"
+                    )}
+                    prefetch={false}
+                    replace
+                    scroll={false}
+                    onNavigate={() => group.switchGroup(id)}
+                  >
+                    {name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        {group.loading ? (
+          <PageLoading />
+        ) : group.error ? (
+          <div className={styles.contentPadding}>
+            <LoadError message={group.error} retry={group.refresh} />
+          </div>
+        ) : group.currentGroupId ? (
+          <MedicationGroup
+            key={group.currentGroupId}
+            groupId={group.currentGroupId}
+            preferredElderlyId={search.get("elderlyId")}
+            emptyGroupSelector={
+              role === "caregiver" && (
+                <GroupSelector
+                  groups={group.groups}
+                  value={group.currentGroupId}
+                  onChange={(id) => {
+                    group.switchGroup(id)
+                    router.replace(reminderUrl(id), { scroll: false })
+                  }}
+                  showSingle
+                  variant="cards"
+                />
+              )
+            }
+          />
+        ) : (
+          <div className={styles.contentPadding}>
+            <EmptyState description="Bạn chưa có nhóm chăm sóc. Hãy tạo hoặc tham gia nhóm để quản lý thuốc." />
+          </div>
+        )}
+      </div>
     </div>
   )
 }

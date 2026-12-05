@@ -1,8 +1,10 @@
+import { FilterHorizontalIcon } from "@hugeicons/core-free-icons"
 import type { TodoFilter } from "@/lib/types/todo"
 import { todoFilters } from "@/lib/types/todo"
 import { Button } from "@/src/components/ui/button"
 import { FormField } from "@/src/components/ui/form-field"
 import { Input } from "@/src/components/ui/input"
+import { ProfilePanel } from "@/src/components/elderly/ProfilePanel"
 
 export function TodoToolbar({
   date,
@@ -20,7 +22,12 @@ export function TodoToolbar({
   onFilter: (filter: TodoFilter) => void
 }) {
   return (
-    <div className="space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
+    <ProfilePanel
+      title="Bộ lọc công việc"
+      icon={FilterHorizontalIcon}
+      heading="h2"
+      bodyClassName="space-y-4"
+    >
       <div className="flex flex-wrap items-end gap-3">
         <FormField label="Ngày thực hiện" className="w-full sm:w-auto">
           <Input
@@ -70,6 +77,6 @@ export function TodoToolbar({
           Công việc đã quá hạn hoặc được đánh dấu trễ hạn.
         </p>
       )}
-    </div>
+    </ProfilePanel>
   )
 }

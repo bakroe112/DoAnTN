@@ -6,7 +6,7 @@ import type {
 } from "@/lib/types/dashboard"
 import { taskLabels } from "@/lib/types/dashboard"
 import { LoadError, PageLoading } from "@/src/components/ui/resource-state"
-import { ReportSection } from "./ReportSection"
+import { ReportHeading, ReportSection } from "./ReportSection"
 import { MetricGrid } from "@/src/components/shared/metric-grid"
 import { ReportChart } from "./ReportChart"
 import { TaskObjectTable } from "./TaskObjectTable"
@@ -25,15 +25,11 @@ export function TasksReport({
   const error = overdue.error || overdue.refreshError
   return (
     <section aria-labelledby="tasks-report" className="min-w-0 space-y-4">
-      <div className="space-y-1 border-b pb-3">
-        <h2 id="tasks-report" className="text-xl font-semibold">
-          My Tasks / Công việc của tôi
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Công việc cá nhân của tài khoản đăng nhập, không phụ thuộc nhóm đang
-          chọn. Trạng thái phản ánh hiện tại.
-        </p>
-      </div>
+      <ReportHeading
+        id="tasks-report"
+        title="Công việc của tôi"
+        description="Thống kê công việc cá nhân của bạn theo trạng thái hiện tại."
+      />
       {overdue.loading ? (
         <PageLoading />
       ) : error ? (

@@ -120,7 +120,7 @@ export function BillingWorkspace({
                 retry={billing.refresh}
               />
             )}
-            <BillingSummary summary={billing.data.summary} />
+            <BillingSummary summary={billing.data.summary} isOwner={isOwner} />
             <BillingHistory
               rows={billing.data.payments}
               count={billing.data.summary.payment_count}

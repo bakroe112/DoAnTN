@@ -1,0 +1,59 @@
+.workspace,
+.task {
+  --profile-wash: color-mix(in srgb, var(--brand-soft) 48%, var(--card));
+}
+
+.workspace {
+  container: todo-workspace / inline-size;
+}
+
+.identity {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse at 84% 105%, var(--brand-soft), transparent 66%),
+    var(--card);
+}
+
+.taskGrid,
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.task {
+  composes: panel from "../elderly/profile-panel.module.css";
+  display: flex;
+  flex-direction: column;
+}
+
+.panelTitle {
+  composes: panelTitle from "../elderly/profile-panel.module.css";
+}
+
+.task .panelTitle {
+  align-items: flex-start;
+}
+
+.panelBody {
+  composes: panelBody from "../elderly/profile-panel.module.css";
+}
+
+@container todo-workspace (min-width: 40rem) {
+  .taskGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container todo-workspace (min-width: 52rem) {
+  .controls {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+@container todo-workspace (min-width: 68rem) {
+  .taskGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

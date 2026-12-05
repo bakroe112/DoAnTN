@@ -1,17 +1,39 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
+import {
+  Invoice01Icon,
+  Medicine02Icon,
+  TaskDaily01Icon,
+  UserMultipleIcon,
+} from "@hugeicons/core-free-icons"
 import { reportDate } from "@/lib/dashboard/dates"
 import { useDashboardClock } from "@/lib/hooks/use-dashboard-clock"
 import { useDashboardRange } from "@/lib/hooks/use-dashboard-range"
 import { useDashboardReports } from "@/lib/hooks/use-dashboard-reports"
 import type { ReportResource } from "@/lib/types/dashboard"
+import { TabNavigation } from "@/src/components/ui/tab-navigation"
 import { DashboardFilters } from "./DashboardFilters"
 import { DashboardOverview } from "./DashboardOverview"
 import { EldersReport } from "./EldersReport"
 import { MedicationReport } from "./MedicationReport"
 import { PaymentsReport } from "./PaymentsReport"
 import { TasksReport } from "./TasksReport"
+import styles from "./dashboard.module.css"
+
+const sections = {
+  tasks: "Công việc",
+  elders: "Người cao tuổi",
+  medication: "Dùng thuốc",
+  payments: "Thanh toán",
+}
+type Section = keyof typeof sections
+const icons = {
+  tasks: TaskDaily01Icon,
+  elders: UserMultipleIcon,
+  medication: Medicine02Icon,
+  payments: Invoice01Icon,
+}
 
 export function DashboardWorkspace({
   userId,
@@ -22,6 +44,8 @@ export function DashboardWorkspace({
   groupId: string | null
   groupSelector: ReactNode
 }) {
+  const [section, setSection] = useState<Section>("tasks")
+  const [visited, setVisited] = useState<Section[]>(["tasks"])
   const now = useDashboardClock()
   const today = reportDate(now)
   const filter = useDashboardRange(today)
@@ -62,8 +86,28 @@ export function DashboardWorkspace({
     reports.tasks,
     reports.overdue,
   ].some((value) => value.refreshing)
+  const panels = {
+    tasks: (
+      <TasksReport
+        resource={reports.tasks}
+        overdue={reports.overdue}
+        range={filter.range}
+      />
+    ),
+    elders: <EldersReport resource={scoped.elders} />,
+    medication: (
+      <MedicationReport resource={scoped.medication} range={filter.range} />
+    ),
+    payments: (
+      <PaymentsReport
+        resource={scoped.payments}
+        range={filter.range}
+        isOwner={reports.isOwner}
+      />
+    ),
+  }
   return (
-    <div className="min-w-0 space-y-8">
+    <div className="min-w-0 space-y-5">
       <DashboardFilters
         groupSelector={groupSelector}
         filter={filter}
@@ -72,24 +116,36 @@ export function DashboardWorkspace({
         refresh={reports.refresh}
       />
       <DashboardOverview reports={scoped} isOwner={reports.isOwner} />
-      <EldersReport key={`elders:${scope}`} resource={scoped.elders} />
-      <MedicationReport
-        key={`medication:${scope}`}
-        resource={scoped.medication}
-        range={filter.range}
-      />
-      <PaymentsReport
-        key={`payments:${scope}`}
-        resource={scoped.payments}
-        range={filter.range}
-        isOwner={reports.isOwner}
-      />
-      <TasksReport
-        key={`tasks:${scope}`}
-        resource={reports.tasks}
-        overdue={reports.overdue}
-        range={filter.range}
-      />
+      <div className={styles.reports}>
+        <TabNavigation
+          items={sections}
+          value={section}
+          onValueChange={(next) => {
+            setSection(next)
+            setVisited((current) =>
+              current.includes(next) ? current : [...current, next]
+            )
+          }}
+          icons={icons}
+          label="Các mục báo cáo"
+          idPrefix="dashboard"
+          className={styles.tabs}
+          tabClassName={styles.tab}
+        />
+        {(Object.keys(sections) as Section[]).map((id) => (
+          <div
+            key={id}
+            id={`dashboard-panel-${id}`}
+            role="tabpanel"
+            aria-labelledby={`dashboard-tab-${id}`}
+            tabIndex={0}
+            hidden={section !== id}
+            className="min-w-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          >
+            {visited.includes(id) && <div key={scope}>{panels[id]}</div>}
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

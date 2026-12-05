@@ -1,6 +1,7 @@
 "use client"
 
-import type { KeyboardEvent } from "react"
+import type { ComponentProps, KeyboardEvent } from "react"
+import { HugeiconsIcon } from "@hugeicons/react"
 import { cn } from "@/lib/utils"
 import { Button } from "./button"
 
@@ -11,6 +12,8 @@ export function TabNavigation<T extends string>({
   label,
   idPrefix,
   className,
+  tabClassName,
+  icons,
 }: {
   items: Record<T, string>
   value: T
@@ -18,6 +21,8 @@ export function TabNavigation<T extends string>({
   label: string
   idPrefix: string
   className?: string
+  tabClassName?: string
+  icons?: Record<T, ComponentProps<typeof HugeiconsIcon>["icon"]>
 }) {
   const keys = Object.keys(items) as T[]
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
@@ -50,7 +55,7 @@ export function TabNavigation<T extends string>({
       role="tablist"
       aria-label={label}
       onKeyDown={navigate}
-      className={cn("flex min-w-0 max-w-full gap-1.5 overflow-x-auto rounded-xl border bg-card p-1.5", className)}
+      className={cn("flex min-w-0 flex-wrap gap-1.5", className)}
     >
       {keys.map((key) => (
         <Button
@@ -61,10 +66,14 @@ export function TabNavigation<T extends string>({
           aria-selected={value === key}
           aria-controls={`${idPrefix}-panel-${key}`}
           tabIndex={value === key ? 0 : -1}
-          variant={value === key ? "primary-outline" : "ghost"}
-          className="min-h-10 rounded-lg px-3.5"
+          variant="ghost"
+          className={cn(
+            "min-h-10 max-w-full min-w-0 px-3.5 font-semibold whitespace-normal text-muted-foreground aria-selected:bg-brand-soft aria-selected:text-brand-ink",
+            tabClassName
+          )}
           onClick={() => onValueChange(key)}
         >
+          {icons && <HugeiconsIcon icon={icons[key]} aria-hidden="true" />}
           {items[key]}
         </Button>
       ))}

@@ -521,13 +521,6 @@
     }
 }
 
-.medications-page .medication-browser-tabs [aria-selected="true"] {
-    border-color: transparent;
-    background-color: var(--navigation-accent);
-    color: var(--navigation-accent-foreground);
-    box-shadow: inset 0 -2px var(--navigation-accent-foreground);
-}
-
 .health-print-root { display: none; }
 @media print {
     html:has(.health-print-root) { color-scheme: light; }

@@ -1,4 +1,8 @@
+"use client"
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { useResource } from "@/lib/hooks/use-resource"
+import { resolveProfileAvatar } from "@/lib/services/care-group/avatars"
 
 export function ProfileAvatar({
   name,
@@ -9,6 +13,11 @@ export function ProfileAvatar({
   src?: string
   className?: string
 }) {
+  const avatar = useResource(
+    src || null,
+    resolveProfileAvatar,
+    "Không thể tải ảnh đại diện"
+  )
   const initials =
     name
       .trim()
@@ -20,7 +29,7 @@ export function ProfileAvatar({
 
   return (
     <Avatar className={className}>
-      <AvatarImage src={src || undefined} alt={name} />
+      <AvatarImage src={avatar.data || undefined} alt={name} />
       <AvatarFallback>{initials}</AvatarFallback>
     </Avatar>
   )

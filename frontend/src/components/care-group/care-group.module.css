@@ -1,0 +1,65 @@
+.workspace {
+  --profile-wash: color-mix(in srgb, var(--brand-soft) 48%, var(--card));
+  container: care-group / inline-size;
+}
+
+.identity {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse at 84% 105%, var(--brand-soft), transparent 66%),
+    var(--card);
+}
+
+.layout,
+.memberGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.members {
+  container: care-members / inline-size;
+}
+
+.memberGrid {
+  align-items: start;
+}
+
+.memberCard {
+  composes: panel from "../elderly/profile-panel.module.css";
+  display: flex;
+  flex-direction: column;
+}
+
+.memberTitle {
+  composes: panelTitle from "../elderly/profile-panel.module.css";
+}
+
+.memberCard .memberTitle {
+  padding: 0;
+}
+
+.memberBody {
+  composes: panelBody from "../elderly/profile-panel.module.css";
+}
+
+@container care-members (min-width: 34rem) {
+  .memberGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container care-members (min-width: 56rem) {
+  .memberGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container care-group (min-width: 57rem) {
+  .withInvitations {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 30%);
+    align-items: start;
+    gap: 1.25rem;
+  }
+}

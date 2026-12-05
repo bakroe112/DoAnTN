@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useRef, useState, type ReactNode } from "react"
 import { Camera01Icon, MinusSignIcon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { deleteElderly, updateElderlyAvatar } from "@/lib/services/care-group"
@@ -18,10 +18,14 @@ export function ElderlyProfileHeader({
   profile,
   onDeleted,
   onAvatarSaved,
+  as = "h1",
+  actions,
 }: {
   profile: ElderlyProfile
   onDeleted?: () => void
   onAvatarSaved?: () => void
+  as?: "h1" | "h2"
+  actions?: ReactNode
 }) {
   const input = useRef<HTMLInputElement>(null)
   const uploading = useRef(false)
@@ -66,6 +70,7 @@ export function ElderlyProfileHeader({
   return (
     <>
       <PageHeader
+        as={as}
         title={profile.full_name}
         description={
           profile.date_of_birth
@@ -109,9 +114,9 @@ export function ElderlyProfileHeader({
           )
         }
         actions={
-          onDeleted && (
+          onDeleted ? (
             <DeleteElderlyButton profile={profile} onDeleted={onDeleted} />
-          )
+          ) : actions
         }
         className={styles.identity}
         descriptionClassName="tabular-nums"

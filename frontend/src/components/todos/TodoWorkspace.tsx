@@ -1,10 +1,13 @@
 "use client"
 
 import { useCallback, useState } from "react"
+import { Add01Icon, TaskDaily01Icon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
 import { useTodos } from "@/lib/hooks/use-todos"
 import { useTodoClock } from "@/lib/hooks/use-todo-clock"
 import { filterTodos, todoToday } from "@/lib/todos"
 import { errorMessage } from "@/lib/utils/error-message"
+import { cn } from "@/lib/utils"
 import type {
   Todo,
   TodoCalendarPosition,
@@ -16,6 +19,7 @@ import { ConfirmDialog } from "@/src/components/ui/confirm-dialog"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { PageHeader } from "@/src/components/ui/page-header"
 import { LoadError, PageLoading } from "@/src/components/ui/resource-state"
+import { IconTile } from "@/src/components/shared/icon-tile"
 import { TodoCalendarLoader } from "./TodoCalendarLoader"
 import { TodoFormDialog } from "./TodoFormDialog"
 import { TodoList } from "./TodoList"
@@ -23,6 +27,7 @@ import { TodoProgress } from "./TodoProgress"
 import { TodoToolbar } from "./TodoToolbar"
 import { TodoViewMode } from "./TodoViewMode"
 import { useErrorToast } from "@/src/components/notifications/error-toasts"
+import styles from "./todo-workspace.module.css"
 
 export function TodoWorkspace({ userId }: { userId: string }) {
   const now = useTodoClock()
@@ -91,25 +96,38 @@ export function TodoWorkspace({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="workspace max-w-7xl space-y-5">
+    <div className={cn("workspace max-w-7xl space-y-5", styles.workspace)}>
       <PageHeader
+        className={cn("px-4 py-5 sm:px-6", styles.identity)}
+        leading={
+          <IconTile
+            icon={TaskDaily01Icon}
+            className="size-11 sm:size-14 [&>svg]:size-6"
+          />
+        }
         title="Công việc"
         description="Danh sách cá nhân, chỉ bạn có thể xem và quản lý."
         actions={
           <Button disabled={disabled} onClick={() => edit(null)}>
+            <HugeiconsIcon icon={Add01Icon} aria-hidden="true" />
             Thêm công việc
           </Button>
         }
       />
+      <div className={styles.controls}>
+        <TodoToolbar
+          date={date}
+          filter={filter}
+          disabled={todos.busy}
+          onDate={setSelectedDate}
+          onToday={() => setSelectedDate(null)}
+          onFilter={setFilter}
+        />
+        {!todos.loading && !todos.error && todos.data && (
+          <TodoProgress todos={todos.data.daily} date={date} />
+        )}
+      </div>
       <TodoViewMode value={mode} disabled={todos.busy} onChange={setMode} />
-      <TodoToolbar
-        date={date}
-        filter={filter}
-        disabled={todos.busy}
-        onDate={setSelectedDate}
-        onToday={() => setSelectedDate(null)}
-        onFilter={setFilter}
-      />
       {todos.loading ? (
         <PageLoading />
       ) : todos.error ? (
@@ -117,7 +135,6 @@ export function TodoWorkspace({ userId }: { userId: string }) {
       ) : (
         todos.data && (
           <>
-            <TodoProgress todos={todos.data.daily} date={date} />
             {todos.refreshError && (
               <LoadError message={todos.refreshError} retry={todos.refresh} />
             )}

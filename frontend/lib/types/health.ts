@@ -20,7 +20,14 @@ export interface Allergy {
   severity?: AllergySeverity
 }
 
-export interface HealthProfile {
+export interface HealthMeasurements {
+  weight_kg: number | null
+  height_cm: number | null
+  blood_pressure_systolic: number | null
+  blood_pressure_diastolic: number | null
+}
+
+export interface HealthProfile extends HealthMeasurements {
   elderly_id: string
   allergy_status: AllergyStatus
   allergies: Allergy[]
@@ -50,6 +57,10 @@ export interface CarePermissions {
 
 export const emptyHealthProfile = (elderlyId: string): HealthProfile => ({
   elderly_id: elderlyId,
+  weight_kg: null,
+  height_cm: null,
+  blood_pressure_systolic: null,
+  blood_pressure_diastolic: null,
   allergy_status: "unknown",
   allergies: [],
   medical_history: "",

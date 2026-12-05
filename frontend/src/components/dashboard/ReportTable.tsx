@@ -5,6 +5,7 @@ import { IconButton } from "@/src/components/ui/icon-button"
 import { useState } from "react"
 import type { ReactNode } from "react"
 import { Card } from "@/src/components/ui/card"
+import styles from "./dashboard.module.css"
 
 export interface ReportTableRow {
   key: string
@@ -30,18 +31,17 @@ export function ReportTable({
   const pages = Math.max(1, Math.ceil(rows.length / 10))
   const page = Math.min(requestedPage, pages - 1)
   return (
-    <Card className="min-w-0 overflow-hidden">
+    <Card className={styles.card}>
+      <h3 className={styles.cardTitle}>{caption}</h3>
       <div
-        className="overflow-x-auto"
+        className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
         tabIndex={0}
         role="region"
         aria-label={caption}
       >
         <table className="w-full text-sm tabular-nums">
-          <caption className="px-5 py-4 text-left font-medium text-foreground">
-            {caption}
-          </caption>
-          <thead className="border-y bg-muted/50 text-muted-foreground">
+          <caption className="sr-only">{caption}</caption>
+          <thead className="border-b bg-muted/50 text-muted-foreground">
             <tr>
               <th scope="col" className="px-5 py-3 text-left whitespace-nowrap">
                 {firstColumn}

@@ -28,7 +28,7 @@ export function ElderlyCards({
   if (profiles.length === 0)
     return (
       <Card className="p-8 text-center text-sm text-muted-foreground">
-        <EmptyState description="Chưa có người cao tuổi nào trong nhóm này." />
+        <EmptyState description="Chưa có người cao tuổi nào trong nhóm này / hoặc chưa được phân công." />
       </Card>
     )
   return (

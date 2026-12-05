@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
+import { useAccountAccess } from "@/lib/hooks/use-account-access"
 import { useCareGroup } from "@/lib/hooks/use-care-group"
 import { useCurrentUser } from "@/lib/hooks/use-current-user"
 import { useElderlyByGroup, useElderlyDetail } from "@/lib/hooks/use-elderly"
@@ -31,6 +32,7 @@ function replaceProfile(id: string | null, expectedId: string | null) {
 
 export default function ElderlyContainerPage() {
   const group = useCareGroup()
+  const { role } = useAccountAccess()
   const auth = useCurrentUser()
   const selectedId = useSearchParams().get("id") || null
   const detail = useElderlyDetail(selectedId)
@@ -79,6 +81,26 @@ export default function ElderlyContainerPage() {
   ])
 
   const loading = group.loading || roster.refreshing || !!firstId
+  const chooseGroupBelow =
+    role === "caregiver" &&
+    !selectedId &&
+    !!groupId &&
+    !loading &&
+    !group.error &&
+    !rosterError
+  const groupSelector = (
+    <GroupSelector
+      groups={group.groups}
+      value={groupId}
+      showSingle={chooseGroupBelow}
+      variant={chooseGroupBelow ? "cards" : "select"}
+      onChange={(id) => {
+        setAddingFor(null)
+        switchGroup(id)
+        replaceProfile(null, selectedId)
+      }}
+    />
+  )
   const emptyContent = group.error ? (
     <LoadError message={group.error} retry={group.refresh} />
   ) : rosterError ? (
@@ -86,7 +108,10 @@ export default function ElderlyContainerPage() {
   ) : loading ? (
     <LoadingState>Đang mở hồ sơ...</LoadingState>
   ) : groupId ? (
-    <EmptyState description="Chưa có người cao tuổi nào trong nhóm này." />
+    <EmptyState
+      description="Chưa có người cao tuổi nào trong nhóm này / hoặc chưa được phân công."
+      action={chooseGroupBelow ? groupSelector : undefined}
+    />
   ) : (
     <NoGroups />
   )
@@ -105,17 +130,7 @@ export default function ElderlyContainerPage() {
           replaceProfile(null, selectedId)
         }}
         emptyContent={emptyContent}
-        header={
-          <GroupSelector
-            groups={group.groups}
-            value={groupId}
-            onChange={(id) => {
-              setAddingFor(null)
-              switchGroup(id)
-              replaceProfile(null, selectedId)
-            }}
-          />
-        }
+        header={chooseGroupBelow ? null : groupSelector}
       />
       {groupId && (
         <ElderlyFormDialog

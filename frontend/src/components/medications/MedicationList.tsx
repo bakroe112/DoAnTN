@@ -10,11 +10,11 @@ import {
   type MedicationGrouping,
 } from "@/lib/medication-groups"
 import { localDateKey } from "@/lib/medication-plan"
-import { cn } from "@/lib/utils"
 import { NativeSelect } from "@/src/components/ui/native-select"
 import { Badge } from "@/src/components/ui/badge"
 import { MedicationCard } from "./MedicationCard"
 import { EmptyState } from "@/src/components/ui/resource-state"
+import styles from "./medication-card.module.css"
 
 interface Props {
   medications: Medication[]
@@ -86,12 +86,7 @@ export function MedicationList({
                 {group.medications.length} thuốc
               </Badge>
             </div>
-            <div
-              className={cn(
-                "grid items-start gap-4",
-                group.medications.length > 1 && "lg:grid-cols-2"
-              )}
-            >
+            <div className={styles.grid}>
               {group.medications.map((medication) => (
                 <MedicationCard
                   key={medication.id}

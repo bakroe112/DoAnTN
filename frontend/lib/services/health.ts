@@ -55,6 +55,10 @@ export async function saveHealthRecord(
     ),
     allergy_status: record.profile.allergy_status,
     allergies: record.profile.allergies,
+    weight_kg: record.profile.weight_kg,
+    height_cm: record.profile.height_cm,
+    blood_pressure_systolic: record.profile.blood_pressure_systolic,
+    blood_pressure_diastolic: record.profile.blood_pressure_diastolic,
   }
   const { error } = await getServiceClient().rpc("save_elderly_health", {
     p_elderly_id: elderlyId,

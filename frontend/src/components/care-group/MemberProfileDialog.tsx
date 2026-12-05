@@ -1,5 +1,5 @@
-import { UserSquareIcon } from "@hugeicons/core-free-icons"
-import { IconButton } from "@/src/components/ui/icon-button"
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
 import type { CareGroupMember } from "@/lib/types/care-group"
 import { DetailsList } from "@/src/components/ui/details-list"
 import { ProfileAvatar } from "@/src/components/account/ProfileAvatar"
@@ -17,12 +17,17 @@ import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { MemberCaregiverDetails } from "@/src/components/caregiver/MemberCaregiverDetails"
 import { AccountRoleBadge } from "@/src/components/account/AccountRoleBadge"
 
-export function MemberProfileDialog({ member }: { member: CareGroupMember }) {
+export function MemberProfileDialog({
+  member,
+  name,
+}: {
+  member: CareGroupMember
+  name: string
+}) {
   const profile = member.profile
-  const name = profile?.full_name?.trim() || "Chưa cập nhật"
   const phone = profile?.phone?.trim()
   const fields = [
-    ["Họ tên", name],
+    ["Họ tên", profile?.full_name?.trim() || "Chưa cập nhật"],
     ["Vai trò", member.role === "owner" ? "Chủ nhóm" : "Người chăm sóc"],
   ]
 
@@ -30,14 +35,30 @@ export function MemberProfileDialog({ member }: { member: CareGroupMember }) {
     <Dialog>
       <DialogTrigger
         render={
-          <IconButton
-            variant="outline"
-            size="icon-sm"
-            icon={UserSquareIcon}
-            label="Xem hồ sơ thành viên"
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-auto w-full justify-start gap-3 rounded-none px-4 py-3 text-left whitespace-normal focus-visible:-outline-offset-2"
+            aria-label={`Xem hồ sơ ${name}`}
           />
         }
-      />
+      >
+        <span aria-hidden="true" className="shrink-0">
+          <ProfileAvatar
+            name={name}
+            src={profile?.avatar_url}
+            className="size-11"
+          />
+        </span>
+        <span className="min-w-0 flex-1 text-base font-semibold wrap-anywhere text-foreground">
+          {name}
+        </span>
+        <HugeiconsIcon
+          icon={ArrowRight01Icon}
+          aria-hidden="true"
+          className="size-4 text-brand-ink"
+        />
+      </DialogTrigger>
       <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Thông tin thành viên</DialogTitle>

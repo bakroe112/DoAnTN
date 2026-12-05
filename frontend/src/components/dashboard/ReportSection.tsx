@@ -6,6 +6,38 @@ import {
   PageLoading,
   EmptyState,
 } from "@/src/components/ui/resource-state"
+import styles from "./dashboard.module.css"
+
+export function ReportHeading({
+  id,
+  title,
+  description,
+  nested,
+}: {
+  id: string
+  title: string
+  description?: string
+  nested?: boolean
+}) {
+  const Heading = nested ? "h3" : "h2"
+  return (
+    <div className="space-y-1 border-b border-border pb-3">
+      <Heading
+        id={id}
+        className={
+          nested ? "font-semibold" : "text-xl font-semibold text-brand-ink"
+        }
+      >
+        {title}
+      </Heading>
+      {description && (
+        <p className="max-w-[70ch] text-sm text-muted-foreground">
+          {description}
+        </p>
+      )}
+    </div>
+  )
+}
 
 export function ReportSection<T>({
   id,
@@ -25,26 +57,23 @@ export function ReportSection<T>({
   nested?: boolean
 }) {
   const error = resource.error || resource.refreshError
-  const Container = nested ? "div" : "section"
-  const Heading = nested ? "h3" : "h2"
   return (
-    <Container aria-labelledby={id} className="min-w-0 space-y-4">
-      <div className="space-y-1 border-b pb-3">
-        <Heading
-          id={id}
-          className={nested ? "font-semibold" : "text-xl font-semibold"}
-        >
-          {title}
-        </Heading>
-        {description && <p className="text-sm text-muted-foreground">{description}</p>}
-      </div>
+    <section aria-labelledby={id} className="min-w-0 space-y-4">
+      <ReportHeading
+        id={id}
+        title={title}
+        description={description}
+        nested={nested}
+      />
       {resource.loading ? (
         <PageLoading />
       ) : error ? (
         <LoadError message={error} retry={resource.refresh} />
       ) : empty ? (
-        <Card className="p-6">
-          <EmptyState description="Chưa có dữ liệu phù hợp để thống kê." />
+        <Card className={styles.card}>
+          <div className={styles.cardBody}>
+            <EmptyState description="Chưa có dữ liệu phù hợp để thống kê." />
+          </div>
         </Card>
       ) : (
         <>
@@ -56,6 +85,6 @@ export function ReportSection<T>({
           {children}
         </>
       )}
-    </Container>
+    </section>
   )
 }

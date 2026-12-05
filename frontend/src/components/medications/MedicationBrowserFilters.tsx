@@ -33,7 +33,7 @@ export function MedicationBrowserFilters(props: Props) {
     <section
       id={id}
       aria-label={`Bộ lọc ${label}`}
-      className="space-y-3 rounded-xl border bg-surface-secondary p-4"
+      className="space-y-3 rounded-xl bg-surface-secondary p-4"
     >
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-semibold">Bộ lọc {label}</h2>

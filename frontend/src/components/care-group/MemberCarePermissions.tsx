@@ -75,7 +75,14 @@ export function MemberCarePermissions({
   return (
     <PersistentDialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger
-        render={<Button type="button" variant="secondary-outline" size="sm" />}
+        render={
+          <Button
+            type="button"
+            variant="secondary-outline"
+            size="sm"
+            aria-label={`Quyền chăm sóc ${name}`}
+          />
+        }
       >
         <HugeiconsIcon
           icon={UserGroupIcon}

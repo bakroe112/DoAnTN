@@ -11,14 +11,16 @@ import { IconButton } from "@/src/components/ui/icon-button"
 import type { CareGroupMember, MemberStatus } from "@/lib/types/care-group"
 import { updateMemberStatus, removeMember } from "@/lib/services/care-group"
 import { Badge } from "@/src/components/ui/badge"
+import { Card } from "@/src/components/ui/card"
+import { DetailsList } from "@/src/components/ui/details-list"
 import { useState } from "react"
 import { ConfirmDialog } from "@/src/components/ui/confirm-dialog"
 import { useErrorToast } from "@/src/components/notifications/error-toasts"
 import { EmptyState } from "@/src/components/ui/resource-state"
 import { errorMessage } from "@/lib/utils/error-message"
 import { MemberProfileDialog } from "./MemberProfileDialog"
-import { ProfileAvatar } from "@/src/components/account/ProfileAvatar"
 import { MemberCarePermissions } from "./MemberCarePermissions"
+import styles from "./care-group.module.css"
 
 interface MemberListProps {
   members: CareGroupMember[]
@@ -67,77 +69,81 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
     }
   }
 
+  if (!members.length) {
+    return (
+      <Card className="p-4">
+        <EmptyState description="Chưa có thành viên nào." />
+      </Card>
+    )
+  }
+
   return (
-    <div className="flex flex-col gap-2">
-      {!members.length && <EmptyState description="Chưa có thành viên nào." />}
-      {members.map((member) => (
-        <div
-          key={member.id}
-          className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3 sm:flex-row sm:justify-between"
-        >
-          <div className="flex min-w-0 items-center gap-3">
-            <ProfileAvatar
-              name={member.profile?.full_name || "Chưa cập nhật"}
-              src={member.profile?.avatar_url}
-              className="size-10"
-            />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold wrap-anywhere text-foreground">
-                  {member.profile?.full_name?.trim() || "Thành viên"}
-                </span>
-                <Badge
-                  variant={member.role === "owner" ? "default" : "secondary"}
-                >
-                  {member.role === "owner" ? "Chủ nhóm" : "Người chăm sóc"}
-                </Badge>
-                {member.status === "suspended" && (
-                  <Badge variant="destructive">Tạm ngưng</Badge>
+    <>
+      <div className={styles.memberGrid}>
+        {members.map((member) => {
+          const name = member.profile?.full_name?.trim() || "Thành viên"
+          const active = member.status === "active"
+          return (
+            <article
+              key={member.id}
+              aria-label={name}
+              className={styles.memberCard}
+            >
+              <h3 className={styles.memberTitle}>
+                <MemberProfileDialog member={member} name={name} />
+              </h3>
+              <div className={styles.memberBody}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge
+                    variant={member.role === "owner" ? "default" : "secondary"}
+                  >
+                    {member.role === "owner" ? "Chủ nhóm" : "Người chăm sóc"}
+                  </Badge>
+                  <Badge variant={active ? "success" : "warning"}>
+                    {active ? "Hoạt động" : "Tạm ngưng"}
+                  </Badge>
+                </div>
+                {member.relationship?.trim() && (
+                  <DetailsList
+                    layout="list"
+                    className="mt-3"
+                    items={[
+                      { label: "Mối quan hệ", value: member.relationship },
+                    ]}
+                  />
                 )}
               </div>
-              {member.relationship && (
-                <p className="text-xs break-words text-muted-foreground">
-                  {member.relationship}
-                </p>
+              {isOwner && member.role !== "owner" && (
+                <div className="mx-4 mt-auto flex flex-wrap gap-2 border-t py-3">
+                  <MemberCarePermissions
+                    member={member}
+                    onRefresh={onRefresh}
+                  />
+                  <IconButton
+                    variant={active ? "warning" : "primary-outline"}
+                    size="icon-sm"
+                    onClick={() => handleSuspend(member.id, member.status)}
+                    disabled={busy}
+                    icon={active ? PauseIcon : PlayIcon}
+                    label={active ? `Tạm ngưng ${name}` : `Kích hoạt ${name}`}
+                  />
+                  <IconButton
+                    variant="destructive-outline"
+                    size="icon-sm"
+                    onClick={() => {
+                      setActionError(null)
+                      setRemoving(member)
+                    }}
+                    disabled={busy}
+                    icon={UserMinus01Icon}
+                    label={`Loại bỏ ${name}`}
+                  />
+                </div>
               )}
-            </div>
-          </div>
-
-          <div className="flex shrink-0 flex-wrap gap-1">
-            <MemberProfileDialog member={member} />
-            {isOwner && member.role !== "owner" && (
-              <>
-                <MemberCarePermissions member={member} onRefresh={onRefresh} />
-                <IconButton
-                  variant={
-                    member.status === "active" ? "warning" : "primary-outline"
-                  }
-                  size="icon-sm"
-                  onClick={() => handleSuspend(member.id, member.status)}
-                  disabled={busy}
-                  icon={member.status === "active" ? PauseIcon : PlayIcon}
-                  label={
-                    member.status === "active"
-                      ? "Tạm ngưng thành viên"
-                      : "Kích hoạt thành viên"
-                  }
-                />
-                <IconButton
-                  variant="destructive-outline"
-                  size="icon-sm"
-                  onClick={() => {
-                    setActionError(null)
-                    setRemoving(member)
-                  }}
-                  disabled={busy}
-                  icon={UserMinus01Icon}
-                  label="Loại bỏ thành viên"
-                />
-              </>
-            )}
-          </div>
-        </div>
-      ))}
+            </article>
+          )
+        })}
+      </div>
       <ConfirmDialog
         open={!!removing}
         onOpenChange={(value) => {
@@ -160,6 +166,6 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
           if (removing) void handleRemove(removing.id)
         }}
       />
-    </div>
+    </>
   )
 }

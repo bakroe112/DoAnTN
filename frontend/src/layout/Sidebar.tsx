@@ -138,25 +138,22 @@ export default function AppSidebar({
     </SidebarContent>
   )
 
-  const toggleClass = "size-10 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-sidebar-ring"
+  const toggleBase = "group/menu-toggle size-10 border-0"
+  const toggleClass = `${toggleBase} text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-sidebar-ring`
+  const toggleIconClass = "size-6 rotate-90 transition-transform duration-200 group-aria-expanded/menu-toggle:rotate-0 motion-reduce:transition-none"
   if (isMobile) {
     const triggerPosition =
-      pathname === "/elderly" || pathname === "/chat" ||
-      pathname === "/messages" || pathname.startsWith("/messages/")
+      ["/elderly", "/medications", "/chat", "/messages"].includes(pathname) ||
+      pathname.startsWith("/messages/")
         ? "absolute top-2 left-4"
         : "fixed bottom-4 left-4"
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile}>
         <SheetTrigger
-          render={
-            <Button
-              variant="outline"
-              className={`${triggerPosition} z-40 size-10 rounded-full bg-card shadow-sm`}
-            />
-          }
+          render={<Button variant="ghost" className={`${triggerPosition} ${toggleBase} z-40 rounded-full bg-card`} />}
           aria-label="Mở menu điều hướng"
         >
-          <HugeiconsIcon icon={Menu01Icon} aria-hidden="true" className="size-6" />
+          <HugeiconsIcon icon={Menu01Icon} aria-hidden="true" className={toggleIconClass} />
         </SheetTrigger>
         <SheetContent
           side="left"
@@ -191,7 +188,7 @@ export default function AppSidebar({
             aria-controls={WORKSPACE_NAVIGATION_ID}
             onClick={toggleSidebar}
           >
-            <HugeiconsIcon icon={Menu01Icon} aria-hidden="true" className="size-6" />
+            <HugeiconsIcon icon={Menu01Icon} aria-hidden="true" className={toggleIconClass} />
           </Button>
         </SidebarHeader>
         {menu}
