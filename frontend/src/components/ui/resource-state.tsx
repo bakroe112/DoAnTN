@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import { Button } from "./button"
+import { HeartbeatTrace } from "./heartbeat-loader"
 import { Skeleton } from "./skeleton"
 import { Callout } from "../shared/callout"
 
@@ -39,17 +40,19 @@ export function PageLoading() {
 }
 
 export function LoadingState({
-  children = "Đang tải...",
+  children = "Đang tải",
   className,
+  compact = false,
   ...props
-}: ComponentProps<"p">) {
+}: ComponentProps<"p"> & { compact?: boolean }) {
   return (
     <p
       role="status"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("grid place-items-center", compact ? "py-1 text-brand-ink" : "px-2 py-4", className)}
       {...props}
     >
-      {children}
+      <span className="sr-only">{children}</span>
+      <HeartbeatTrace compact={compact} />
     </p>
   )
 }

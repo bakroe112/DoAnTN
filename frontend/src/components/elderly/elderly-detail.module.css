@@ -2,6 +2,7 @@
   composes: stage from "../shared/workspace-stage.module.css";
   --line: color-mix(in srgb, var(--brand-ink) 32%, var(--border));
   --glow: color-mix(in srgb, var(--primary) 28%, transparent);
+  --wash: color-mix(in srgb, var(--brand-soft) 72%, transparent);
   scroll-margin-top: 0.5rem;
 }
 
@@ -130,8 +131,7 @@
 }
 
 .identity {
-  position: relative;
-  isolation: isolate;
+  composes: card-heading rounded-card from global;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-auto-flow: column;
@@ -140,31 +140,6 @@
   gap: 0.875rem;
   padding: clamp(0.875rem, 2.5cqi, 1.5rem);
   border: 1px solid var(--border);
-  border-radius: 1rem;
-  background:
-    radial-gradient(ellipse at 84% 105%, var(--wash), transparent 66%),
-    linear-gradient(
-      105deg,
-      var(--card),
-      color-mix(in srgb, var(--card) 84%, var(--brand-soft))
-    );
-}
-
-.identity::before {
-  position: absolute;
-  z-index: -1;
-  inset-block: -115%;
-  inset-inline: 48% -30%;
-  background: repeating-radial-gradient(
-    ellipse at 76% 55%,
-    transparent 0 1.25rem,
-    color-mix(in srgb, var(--brand-ink) 13%, transparent) 1.3rem 1.35rem,
-    transparent 1.4rem 2.5rem
-  );
-  content: "";
-  pointer-events: none;
-  transform: rotate(-18deg);
-  mask-image: linear-gradient(90deg, transparent, black);
 }
 
 .portrait {

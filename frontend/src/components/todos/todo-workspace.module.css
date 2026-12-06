@@ -1,18 +1,5 @@
-.workspace,
-.task {
-  --profile-wash: color-mix(in srgb, var(--brand-soft) 48%, var(--card));
-}
-
 .workspace {
   container: todo-workspace / inline-size;
-}
-
-.identity {
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  background:
-    radial-gradient(ellipse at 84% 105%, var(--brand-soft), transparent 66%),
-    var(--card);
 }
 
 .taskGrid,

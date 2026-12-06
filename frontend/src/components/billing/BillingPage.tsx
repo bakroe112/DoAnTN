@@ -26,7 +26,7 @@ export default function BillingPage() {
     <div className={cn("workspace space-y-5", styles.workspace)}>
       <PageHeader
         title="Thanh toán chăm sóc"
-        className={cn("px-4 py-5 sm:px-6", styles.identity)}
+        className="card-heading rounded-card border px-4 py-5 sm:px-6"
         leading={
           <IconTile
             icon={Invoice01Icon}

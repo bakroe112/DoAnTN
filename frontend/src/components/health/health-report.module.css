@@ -5,7 +5,7 @@
   container: health-report / inline-size;
   padding: clamp(0.875rem, 3.5vw, 2rem);
   border: 1px solid var(--report-line);
-  border-radius: 0.375rem;
+  border-radius: var(--card-radius);
   background: var(--card);
   color: var(--foreground);
   font-size: 0.875rem;

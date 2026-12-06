@@ -17,7 +17,7 @@ export function AuthLayout({
   link: string
 }) {
   return (
-    <main className="grid min-h-dvh place-items-center bg-linear-to-b from-(--auth-gradient-start) to-(--auth-gradient-end) px-4 py-8 sm:py-12">
+    <main className="grid min-h-dvh place-items-center px-4 py-8 sm:py-12">
       <div className="w-full max-w-md">
         <Card className="space-y-6 p-5 shadow-md sm:p-8 [&_button[type=submit]]:min-h-11">
           <header className="space-y-4 border-b pb-5">

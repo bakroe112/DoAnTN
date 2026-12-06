@@ -27,7 +27,7 @@ export function AccountRolePicker({
         ).map(([role, label, description]) => (
           <label
             key={role}
-            className={`cursor-pointer rounded-xl border p-3 text-sm ${value === role ? "border-primary bg-primary/5" : "border-border"}`}
+            className={`cursor-pointer rounded-card border p-3 text-sm ${value === role ? "border-primary bg-primary/5" : "border-border"}`}
           >
             <span className="flex items-center gap-2 font-medium">
               <input

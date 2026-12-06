@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 import SignInContainerPage from "@/src/components/pages/SignIn/page"
+import { LoadingState } from "@/src/components/ui/resource-state"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function SignInPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<LoadingState className="min-h-dvh">Đang mở trang đăng nhập</LoadingState>}>
       <SignInContainerPage />
     </Suspense>
   )

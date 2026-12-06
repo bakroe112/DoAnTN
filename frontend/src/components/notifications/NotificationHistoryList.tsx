@@ -25,7 +25,7 @@ export function NotificationHistoryList({
     <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
       {error && <LoadError className="mb-4" message={error} retry={onRetry} />}
       {loading ? (
-        <SkeletonList className="space-y-3" itemClassName="h-28 rounded-xl" />
+        <SkeletonList className="space-y-3" itemClassName="h-28 rounded-card" />
       ) : !items.length && !error ? (
         <EmptyState
           className="py-14 text-center"
@@ -43,7 +43,7 @@ export function NotificationHistoryList({
                   disabled={busy}
                   onClick={() => onSelect(item)}
                   className={cn(
-                    "w-full space-y-2 rounded-xl border p-4 text-left transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60",
+                    "w-full space-y-2 rounded-card border p-4 text-left transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60",
                     !item.read_at && "border-primary/25 bg-primary/5"
                   )}
                 >

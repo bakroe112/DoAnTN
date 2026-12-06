@@ -141,7 +141,7 @@ export function DirectChat({
         />
       )}
       <form
-        className="space-y-2 rounded-xl border bg-card/80 p-3 sm:px-4"
+        className="space-y-2 rounded-card border bg-card/80 p-3 sm:px-4"
         onSubmit={async (event) => {
           event.preventDefault()
           if (!body.trim() || action.busy) return

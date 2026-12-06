@@ -6,7 +6,7 @@ import { useInvitation } from "@/lib/hooks/use-invitation"
 import { authLink } from "@/lib/auth/redirect"
 import { createClient } from "@/lib/supabase/browser"
 import { errorMessage } from "@/lib/utils/error-message"
-import { Button } from "@/src/components/ui/button"
+import { LoadingButton } from "@/src/components/ui/loading-button"
 import { Card } from "@/src/components/ui/card"
 import { Skeleton } from "@/src/components/ui/skeleton"
 import { InvitationStatus } from "@/src/components/invitation/InvitationStatus"
@@ -19,9 +19,12 @@ export default function InvitationContainerPage() {
   const { token } = useParams<{ token: string }>()
   const invitation = useInvitation(token)
   const [signOutError, setSignOutError] = useState<string | null>(null)
+  const [signingOut, setSigningOut] = useState(false)
   const redirect = `/invitation/${encodeURIComponent(token)}`
 
   async function signOut() {
+    if (signingOut) return
+    setSigningOut(true)
     setSignOutError(null)
     try {
       const { error } = await createClient().auth.signOut()
@@ -29,6 +32,8 @@ export default function InvitationContainerPage() {
       invitation.retry()
     } catch (reason) {
       setSignOutError(errorMessage(reason, "Không thể đăng xuất"))
+    } finally {
+      setSigningOut(false)
     }
   }
 
@@ -44,9 +49,9 @@ export default function InvitationContainerPage() {
       ) : invitation.state !== "pending" && invitation.state !== "not_auth" ? (
         <InvitationStatus state={invitation.state}>
           {invitation.state === "wrong_email" && (
-            <Button className="mt-4" onClick={signOut}>
+            <LoadingButton className="mt-4" onClick={signOut} pendingLabel={signingOut ? "Đang đăng xuất" : undefined}>
               Đăng xuất để đổi tài khoản
-            </Button>
+            </LoadingButton>
           )}
           <FeedbackMessage>{signOutError}</FeedbackMessage>
         </InvitationStatus>
@@ -83,13 +88,13 @@ export default function InvitationContainerPage() {
               </ButtonLink>
             </div>
           ) : (
-            <Button
+            <LoadingButton
               className="mt-6 w-full"
               onClick={invitation.accept}
-              disabled={invitation.accepting}
+              pendingLabel={invitation.accepting ? "Đang chấp nhận lời mời" : undefined}
             >
-              {invitation.accepting ? "Đang chấp nhận..." : "Chấp nhận lời mời"}
-            </Button>
+              Chấp nhận lời mời
+            </LoadingButton>
           )}
         </Card>
       )}

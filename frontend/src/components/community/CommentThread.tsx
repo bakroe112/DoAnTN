@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useResource } from "@/lib/hooks/use-resource"
 import { useCommunityRealtime } from "@/lib/hooks/use-community"
 import { listComments } from "@/lib/services/community/comments"
@@ -62,14 +62,31 @@ export function CommentThread({
   entryId,
   userId,
   readOnly = false,
+  canFollowAnchor = true,
 }: {
   entryId: string
   userId: string
   readOnly?: boolean
+  canFollowAnchor?: boolean
 }) {
   const [page, setPage] = useState(0)
   const [revision, setRevision] = useState(0)
   const resource = useResource(JSON.stringify({ entry: entryId, page }), listComments, "Không thể tải bình luận")
+  const sectionRef = useRef<HTMLElement>(null)
+  const followedAnchor = useRef<string | null>(null)
+  useEffect(() => {
+    const section = sectionRef.current
+    if (
+      !canFollowAnchor ||
+      resource.loading ||
+      !section ||
+      window.location.hash !== "#binh-luan" ||
+      followedAnchor.current === entryId
+    ) return
+    followedAnchor.current = entryId
+    section.focus({ preventScroll: true })
+    section.scrollIntoView({ behavior: "instant" })
+  }, [canFollowAnchor, entryId, resource.loading])
   const refreshComments = resource.refresh
   const refresh = useCallback(() => {
     refreshComments()
@@ -77,7 +94,13 @@ export function CommentThread({
   }, [refreshComments])
   useCommunityRealtime("community_comments", `entry_id=eq.${entryId}`, refresh)
   return (
-    <section aria-label="Bình luận" className="space-y-4 rounded-xl border bg-card p-4 sm:p-6">
+    <section
+      ref={sectionRef}
+      id="binh-luan"
+      tabIndex={-1}
+      aria-label="Bình luận"
+      className="scroll-mt-20 space-y-4 rounded-card border bg-card p-4 sm:p-6"
+    >
       <h2 className="text-lg font-semibold">Bình luận ({resource.data?.total ?? 0})</h2>
       {!readOnly && (
         <CommentComposer

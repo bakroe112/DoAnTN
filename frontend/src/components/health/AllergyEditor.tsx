@@ -55,7 +55,7 @@ export function AllergyEditor({
           {profile.allergies.map((item, index) => (
             <div
               key={index}
-              className="grid gap-2 rounded-xl border p-3 sm:grid-cols-2"
+              className="grid gap-2 rounded-card border p-3 sm:grid-cols-2"
             >
               <FormField label="Thuốc / chất gây dị ứng *">
                 <Input

@@ -66,7 +66,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
     <ErrorToastProvider>
       {!account.isAdmin && <NotificationHistory />}
       <AppSidebar transitionTo={transitionTo} />
-      <SidebarInset className="min-w-0">
+      <SidebarInset className="min-w-0 bg-transparent">
         {!account.isAdmin && <AppNotifications />}
         <div ref={pageRef} className="workspace-page flex min-w-0 flex-1 flex-col">
           {account.loading ? <PageLoading /> : children}

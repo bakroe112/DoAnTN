@@ -27,7 +27,7 @@ export function ChatInvitation({
   const action = useCommunityAction()
   const owned = groups.data?.filter((g) => g.owner_id === userId) ?? []
   return (
-    <details className="rounded-xl border bg-card p-4">
+    <details className="rounded-card border bg-card p-4">
       <summary className="cursor-pointer font-medium">Mời người chăm sóc vào nhóm</summary>
       <div className="mt-4 space-y-3">
         {groups.loading ? (

@@ -89,7 +89,7 @@ export function MedicationInfoFields({
           Liên kết bệnh lý trong hồ sơ (tùy chọn)
         </legend>
         {health.loading ? (
-          <LoadingState className="text-xs">Đang tải bệnh lý...</LoadingState>
+          <LoadingState compact>Đang tải bệnh lý</LoadingState>
         ) : health.error ? (
           <FeedbackMessage className="text-xs">{health.error}</FeedbackMessage>
         ) : !health.data?.conditions.length ? (

@@ -58,6 +58,7 @@ export async function listEntries(key: string): Promise<CommunityEntry[]> {
     titleSearch,
     skill,
     years,
+    minRate = 0,
     maxRate,
     unit,
     slots,
@@ -76,7 +77,10 @@ export async function listEntries(key: string): Promise<CommunityEntry[]> {
   if (region) query = query.ilike("region", `%${region.replace(/[%_]/g, "")}%`)
   if (skill) query = query.contains("criteria", { skills: [skill] })
   if (years) query = query.gte("experience", Number(years))
-  if (maxRate) query = query.lte("price", Number(maxRate)).eq("billing_unit", unit)
+  const hasMaxRate = maxRate != null && maxRate !== ""
+  if (minRate > 0 || hasMaxRate) query = query.eq("billing_unit", unit)
+  if (minRate > 0) query = query.gte("price", minRate)
+  if (hasMaxRate) query = query.lte("price", Number(maxRate))
   if (slots?.length) query = query.contains("criteria", { slots })
   if (kind === "profile" && !mine && !pending && !reviewStatus) query = query.eq("is_open", true)
   const { data, error } = await query

@@ -154,13 +154,13 @@ export function MemberCarePermissions({
               chỉnh sửa.
             </p>
             {member.status === "suspended" && (
-              <p className="rounded-lg border border-risk-medium/30 bg-risk-medium/10 p-3 text-xs leading-relaxed text-amber-800 dark:text-risk-medium">
+              <p className="rounded-card border border-risk-medium/30 bg-risk-medium/10 p-3 text-xs leading-relaxed text-amber-800 dark:text-risk-medium">
                 Thành viên đang tạm ngưng. Các quyền chỉ có hiệu lực sau khi
                 thành viên được kích hoạt lại.
               </p>
             )}
             {error && (
-              <FeedbackMessage className="rounded-lg border border-destructive/25 bg-destructive/5 p-3">
+              <FeedbackMessage className="rounded-card border border-destructive/25 bg-destructive/5 p-3">
                 {error}
               </FeedbackMessage>
             )}

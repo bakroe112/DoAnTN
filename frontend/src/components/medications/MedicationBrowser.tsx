@@ -168,7 +168,7 @@ export function MedicationBrowser({
               tab === "list" && !calendar ? styles.grid : "grid gap-4 lg:grid-cols-2"
             }
             itemClassName={
-              tab === "list" && !calendar ? styles.skeleton : "h-64 rounded-2xl"
+              tab === "list" && !calendar ? styles.skeleton : "h-64 rounded-card"
             }
           />
         ) : tab === "logs" ? (

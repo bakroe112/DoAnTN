@@ -1,15 +1,24 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useResource } from "@/lib/hooks/use-resource"
 import { recommendations } from "@/lib/services/community/entries"
 import { EmptyState, LoadError, LoadingState } from "@/src/components/ui/resource-state"
 import { EntryCard } from "./EntryCard"
 import { Pagination } from "./CommunityShared"
 
-export function Recommendations({ entryId }: { entryId: string }) {
+export function Recommendations({
+  entryId,
+  onReady,
+}: {
+  entryId: string
+  onReady: (entryId: string) => void
+}) {
   const [page, setPage] = useState(0)
   const resource = useResource(JSON.stringify([entryId, page]), recommendations, "Không thể tải đề xuất")
+  useEffect(() => {
+    if (!resource.loading) onReady(entryId)
+  }, [entryId, onReady, resource.loading])
   return (
     <section className="space-y-4" aria-label="Đề xuất người chăm sóc">
       <h2 className="text-lg font-semibold">Hồ sơ phù hợp với nhu cầu</h2>

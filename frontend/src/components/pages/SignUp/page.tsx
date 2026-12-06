@@ -7,7 +7,7 @@ import { authLink, safeRedirect } from "@/lib/auth/redirect"
 import { authFeedback, type AuthFeedback } from "@/lib/auth/errors"
 import { AuthLayout } from "@/src/components/auth/AuthLayout"
 import { PasswordField } from "@/src/components/auth/PasswordField"
-import { Button } from "@/src/components/ui/button"
+import { LoadingButton } from "@/src/components/ui/loading-button"
 import { Input } from "@/src/components/ui/input"
 import { FormField } from "@/src/components/ui/form-field"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
@@ -178,9 +178,9 @@ export default function SignUpContainerPage() {
             error={fieldError("confirm")}
           />
           <FeedbackMessage>{fieldError(undefined)}</FeedbackMessage>
-          <Button className="w-full" type="submit" disabled={loading}>
-            {loading ? "Đang tạo tài khoản..." : "Đăng ký"}
-          </Button>
+          <LoadingButton className="w-full" type="submit" pendingLabel={loading ? "Đang tạo tài khoản" : undefined}>
+            Đăng ký
+          </LoadingButton>
         </form>
       )}
     </AuthLayout>

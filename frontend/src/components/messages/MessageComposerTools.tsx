@@ -81,7 +81,7 @@ export function MessageComposerTools({
             sideOffset={8}
             className="z-50"
           >
-            <Popover.Popup className="w-64 rounded-2xl border bg-popover p-3 text-popover-foreground shadow-lg">
+            <Popover.Popup className="w-64 rounded-card border bg-popover p-3 text-popover-foreground shadow-lg">
               <Popover.Title className="mb-2 px-1 text-xs font-medium text-muted-foreground">
                 Biểu cảm
               </Popover.Title>
@@ -151,7 +151,7 @@ export function MessageDraftFile({
   onRemove: () => void
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-2 rounded-xl border bg-muted/50 px-3 py-2 text-sm">
+    <div className="flex min-w-0 items-center gap-2 rounded-card border bg-muted/50 px-3 py-2 text-sm">
       <HugeiconsIcon
         icon={Attachment01Icon}
         className="size-4 shrink-0 text-primary"

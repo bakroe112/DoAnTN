@@ -10,7 +10,7 @@ const Calendar = dynamic(() => import("./MedicationCalendar"), {
   ssr: false,
   loading: () => (
     <Skeleton
-      className="h-[650px] rounded-2xl"
+      className="h-[650px] rounded-card"
       aria-label="Đang tải lịch uống thuốc"
     />
   ),

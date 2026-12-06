@@ -1,4 +1,5 @@
 import MedicationsPage from "@/src/components/pages/Medications/page"
+import { LoadingState } from "@/src/components/ui/resource-state"
 import { Metadata } from "next"
 import { Suspense } from "react"
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <Suspense fallback={<p className="p-6">Đang tải lịch uống thuốc...</p>}>
+    <Suspense fallback={<LoadingState className="p-6">Đang tải lịch uống thuốc</LoadingState>}>
       <MedicationsPage />
     </Suspense>
   )

@@ -84,7 +84,7 @@ function FormContent(props: Props) {
           {data.phases.map((phase, index) => (
             <section
               key={phase.id ?? index}
-              className="space-y-4 rounded-xl border p-4"
+              className="space-y-4 rounded-card border p-4"
             >
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-semibold">Giai đoạn {index + 1}</h3>

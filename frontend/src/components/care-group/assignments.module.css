@@ -33,7 +33,7 @@
 
 .elderList {
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border-radius: var(--card-radius);
   background: var(--background);
 }
 
@@ -83,7 +83,7 @@
 .preview {
   padding: 0.875rem;
   border: 1px solid var(--border);
-  border-radius: 0.875rem;
+  border-radius: var(--card-radius);
   background: var(--background);
 }
 

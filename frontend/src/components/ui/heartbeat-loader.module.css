@@ -1,0 +1,33 @@
+.glow {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, currentColor 55%, transparent));
+}
+
+.glow::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background-color: currentColor;
+  clip-path: polygon(
+    4% 47%, 19% 47%, 23% 42%, 26% 49%, 30% 21%, 34% 72%,
+    38% 39%, 41% 52%, 45% 47%, 96% 47%, 96% 53%, 45% 53%,
+    41% 59%, 38% 48%, 34% 82%, 30% 32%, 26% 58%, 23% 49%,
+    19% 53%, 4% 53%
+  );
+  mask-image: linear-gradient(90deg, transparent 8%, black 40%, black 49.8%, transparent 50%);
+  mask-repeat: no-repeat;
+  mask-size: 200% 100%;
+  animation: heartbeat-sweep 1.9s linear -0.15s infinite;
+}
+
+@keyframes heartbeat-sweep {
+  from { mask-position: 100% center; }
+  86% { mask-position: 0 center; opacity: 1; }
+  to { mask-position: 0 center; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow::before {
+    animation: none;
+    mask-image: none;
+  }
+}

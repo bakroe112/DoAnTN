@@ -5,6 +5,7 @@ import "./globals.css"
 import { ThemeProvider } from "@/src/layout/theme-provider"
 import { cn } from "@/lib/utils"
 import AppShell from "@/src/layout/AppShell"
+import { PageWaves } from "@/src/layout/PageWaves"
 import { ServiceWorkerRegistration } from "@/src/layout/ServiceWorkerRegistration"
 import { SmoothWheelScroll } from "@/src/layout/SmoothWheelScroll"
 
@@ -44,6 +45,7 @@ export default function RootLayout({
         <ServiceWorkerRegistration />
         <SmoothWheelScroll />
         <ThemeProvider>
+          <PageWaves />
           <AppShell>{children}</AppShell>
         </ThemeProvider>
       </body>

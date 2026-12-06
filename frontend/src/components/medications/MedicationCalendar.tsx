@@ -122,13 +122,13 @@ export default function MedicationCalendar({
         xem trong danh sách và lịch sử.
       </p>
       {range && !visible.length && (
-        <p role="status" className="rounded-xl border bg-muted/30 p-3 text-sm">
+        <p role="status" className="rounded-card border bg-muted/30 p-3 text-sm">
           {search.trim()
             ? "Không có lịch uống thuốc phù hợp với tìm kiếm trong khoảng này."
             : "Không có lịch uống thuốc trong khoảng đang xem."}
         </p>
       )}
-      <div className="overflow-hidden rounded-2xl border bg-card">
+      <div className="overflow-hidden rounded-card border bg-card">
         <FullCalendar
           {...medicationCalendarOptions}
           initialDate={initial.date}

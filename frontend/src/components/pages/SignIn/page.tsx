@@ -1,13 +1,13 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useTransition } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { createClient } from "@/lib/supabase/browser"
 import { authLink, safeRedirect } from "@/lib/auth/redirect"
 import { authFeedback, type AuthFeedback } from "@/lib/auth/errors"
 import { AuthLayout } from "@/src/components/auth/AuthLayout"
 import { PasswordField } from "@/src/components/auth/PasswordField"
-import { Button } from "@/src/components/ui/button"
+import { LoadingButton } from "@/src/components/ui/loading-button"
 import { Input } from "@/src/components/ui/input"
 import { FormField } from "@/src/components/ui/form-field"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
@@ -18,26 +18,30 @@ export default function SignInContainerPage() {
   const redirect = safeRedirect(params.get("redirect"))
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
-  const [loading, setLoading] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [navigating, startNavigation] = useTransition()
+  const loading = submitting || navigating
   const [error, setError] = useState<AuthFeedback | null>(null)
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
     if (loading) return
     setError(null)
-    setLoading(true)
+    setSubmitting(true)
     try {
       const { error } = await createClient().auth.signInWithPassword({
         email: email.trim(),
         password,
       })
       if (error) throw error
-      router.replace(redirect)
-      router.refresh()
+      startNavigation(() => {
+        router.replace(redirect)
+        router.refresh()
+      })
     } catch (reason) {
       setError(authFeedback(reason, "signin"))
     } finally {
-      setLoading(false)
+      setSubmitting(false)
     }
   }
 
@@ -84,9 +88,9 @@ export default function SignInContainerPage() {
           error={passwordError}
         />
         <FeedbackMessage>{formError}</FeedbackMessage>
-        <Button className="w-full" type="submit" disabled={loading}>
-          {loading ? "Đang đăng nhập..." : "Đăng nhập"}
-        </Button>
+        <LoadingButton className="w-full" type="submit" pendingLabel={loading ? "Đang đăng nhập" : undefined}>
+          Đăng nhập
+        </LoadingButton>
       </form>
     </AuthLayout>
   )

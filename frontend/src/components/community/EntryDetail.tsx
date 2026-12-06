@@ -30,6 +30,7 @@ export function EntryDetail({ id, editing = false }: { id: string; editing?: boo
   const entry = resource.data
   const action = useCommunityAction()
   const [archive, setArchive] = useState(false)
+  const [recommendationsReadyFor, setRecommendationsReadyFor] = useState<string | null>(null)
   const own = entry?.author_id === account.user?.id
   const canEdit = account.isAdmin || own
   const linked = useResource(
@@ -38,6 +39,8 @@ export function EntryDetail({ id, editing = false }: { id: string; editing?: boo
     "Không thể tải hồ sơ liên quan"
   )
   const linkedProfile = linked.data?.find((e) => e.status === "published")
+  const showRecommendations =
+    !account.isAdmin && own && entry?.kind === "request" && entry.status === "published" && entry.is_open
   const contact =
     entry?.is_open &&
     !account.isAdmin &&
@@ -59,7 +62,7 @@ export function EntryDetail({ id, editing = false }: { id: string; editing?: boo
         ) : (
           entry && (
             <>
-              <article className="space-y-5 rounded-xl border bg-card p-4 sm:p-6">
+              <article className="space-y-5 rounded-card border bg-card p-4 sm:p-6">
                 <p className="text-sm text-brand-ink">
                   {ENTRY_LABELS[entry.kind]} · {STATUS_LABELS[entry.status]}
                   {!entry.is_open ? " · Đã đóng / ngừng nhận việc" : ""}
@@ -121,11 +124,16 @@ export function EntryDetail({ id, editing = false }: { id: string; editing?: boo
                 </section>
               )}
               {account.identity?.is_admin && <EntryReview entry={entry} onChange={resource.refresh} />}
-              {!account.isAdmin && own && entry.kind === "request" && entry.status === "published" && entry.is_open && (
-                <Recommendations entryId={entry.id} />
+              {showRecommendations && (
+                <Recommendations entryId={entry.id} onReady={setRecommendationsReadyFor} />
               )}
               {entry.status === "published" && account.user && entry.kind !== "profile" && (
-                <CommentThread entryId={entry.id} userId={account.user.id} readOnly={account.isAdmin} />
+                <CommentThread
+                  entryId={entry.id}
+                  userId={account.user.id}
+                  readOnly={account.isAdmin}
+                  canFollowAnchor={!linked.loading && (!showRecommendations || recommendationsReadyFor === entry.id)}
+                />
               )}
             </>
           )

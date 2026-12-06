@@ -86,7 +86,7 @@ export function HealthRecordForm({
           error={measurementError}
           onChange={() => setMeasurementError(null)}
         />
-        <div className="space-y-2 rounded-2xl border bg-card p-4 sm:p-5">
+        <div className="space-y-2 rounded-card border bg-card p-4 sm:p-5">
           <AllergyEditor
             profile={value.profile}
             onChange={(profile) => {
@@ -96,7 +96,7 @@ export function HealthRecordForm({
           />
           <FeedbackMessage>{allergyError}</FeedbackMessage>
         </div>
-        <div className="rounded-2xl border bg-card p-4 sm:p-5">
+        <div className="rounded-card border bg-card p-4 sm:p-5">
           <ConditionEditor
             elderlyId={record.profile.elderly_id}
             conditions={value.conditions}
@@ -106,7 +106,7 @@ export function HealthRecordForm({
         {Object.entries(healthFieldGroups).map(([group, section]) => (
           <section
             key={group}
-            className="space-y-4 rounded-2xl border bg-card p-4 sm:p-5"
+            className="space-y-4 rounded-card border bg-card p-4 sm:p-5"
           >
             <h3 className="text-lg font-semibold">{section.label}</h3>
             <div

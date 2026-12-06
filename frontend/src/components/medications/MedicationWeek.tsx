@@ -55,7 +55,7 @@ export function MedicationWeek({
               key={date}
               aria-current={isToday ? "date" : undefined}
               className={cn(
-                "flex min-h-24 min-w-0 flex-col items-center justify-between gap-2 rounded-md rounded-ee-xl border border-border px-0.5 py-2.5 text-center",
+                "flex min-h-24 min-w-0 flex-col items-center justify-between gap-2 rounded-card border border-border px-0.5 py-2.5 text-center",
                 isToday ? "bg-brand-soft text-brand-ink" : "bg-background"
               )}
             >

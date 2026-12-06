@@ -27,7 +27,7 @@ export function CareCriteriaFields({
     )
   }
   return (
-    <fieldset className="space-y-4 rounded-xl border p-4">
+    <fieldset className="space-y-4 rounded-card border p-4">
       <legend className="px-2 font-semibold">
         {request ? "Tiêu chí tìm người chăm sóc" : "Thông tin nhận chăm sóc"}
       </legend>
@@ -143,7 +143,7 @@ export function CareCriteriaFields({
         </label>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {WEEKDAYS.map((day, i) => (
-            <fieldset key={day} className="rounded-lg border p-2">
+            <fieldset key={day} className="rounded-card border p-2">
               <legend className="px-1 text-sm font-medium">{day}</legend>
               {Object.entries(SHIFTS).map(([shift, label]) => (
                 <label

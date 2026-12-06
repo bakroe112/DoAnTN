@@ -2,26 +2,29 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { PencilEdit02Icon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
 import { useCommunity } from "@/lib/hooks/use-community"
 import { useResource } from "@/lib/hooks/use-resource"
 import { listEntries } from "@/lib/services/community/entries"
 import { ENTRY_LABELS } from "@/lib/community/constants"
+import { cn } from "@/lib/utils"
 import { PageHeader } from "@/src/components/ui/page-header"
+import { Button } from "@/src/components/ui/button"
 import { ButtonLink } from "@/src/components/ui/button-link"
 import { NativeSelect } from "@/src/components/ui/native-select"
 import { FormField } from "@/src/components/ui/form-field"
-import { Input } from "@/src/components/ui/input"
 import { EmptyState, LoadError, LoadingState } from "@/src/components/ui/resource-state"
 import { EntryCard } from "./EntryCard"
 import { CommunityGate, Pagination } from "./CommunityShared"
-import { DirectoryFilters, defaultDirectoryFilter } from "./DirectoryFilters"
+import { DirectoryFilters, defaultDirectoryFilter, type DirectoryFilter } from "./DirectoryFilters"
+import { RegionFilter } from "./RegionFilter"
 
 export function CommunityFeed({ directory = false }: { directory?: boolean }) {
   const account = useCommunity()
   const [kind, setKind] = useState("")
-  const [mine, setMine] = useState(false)
-  const [region, setRegion] = useState("")
   const [filters, setFilters] = useState(defaultDirectoryFilter)
+  const { mine, region, ...directoryFilters } = filters
   const [page, setPage] = useState(0)
   const key = JSON.stringify({
     kind: directory ? "profile" : kind,
@@ -29,30 +32,57 @@ export function CommunityFeed({ directory = false }: { directory?: boolean }) {
     author: account.user?.id,
     region,
     page,
-    ...(directory ? { ...filters, slots: filters.slot ? [filters.slot] : [] } : {}),
+    ...(directory ? directoryFilters : {}),
   })
   const entries = useResource(account.identity?.active ? key : null, listEntries, "Không thể tải bảng tin")
+  function updateFilters(patch: Partial<DirectoryFilter>) {
+    setFilters((current) => ({ ...current, ...patch }))
+    setPage(0)
+  }
+
   return (
     <CommunityGate account={account}>
-      <div className="workspace max-w-6xl space-y-5">
+      <div className={cn("workspace space-y-5", directory ? "max-w-6xl" : "lg:max-w-[70%]")}>
         <PageHeader
           title={directory ? "Tìm người chăm sóc" : "Bảng tin cộng đồng"}
-          description={
-            directory
-              ? "Tìm hồ sơ đã duyệt theo khu vực, kỹ năng và lịch chăm sóc."
-              : "Chia sẻ kiến thức, tìm người chăm sóc và giới thiệu kỹ năng."
-          }
+          description={directory ? "Tìm hồ sơ đã duyệt theo khu vực, kỹ năng và lịch chăm sóc." : undefined}
           actions={
-            (!directory || account.profile?.account_role === "caregiver") && (
-              <ButtonLink href={directory ? "/caregivers/profile" : "/community/new"}>
-                {directory ? "Hồ sơ nhận việc của tôi" : "Viết bài mới"}
-              </ButtonLink>
-            )
+            <div className="flex flex-wrap items-center gap-2">
+              {directory && <DirectoryFilters value={filters} onChange={updateFilters} />}
+              {(!directory || account.profile?.account_role === "caregiver") && (
+                <ButtonLink
+                  href={directory ? "/caregivers/profile" : "/community/new"}
+                  size={directory ? "default" : "lg"}
+                  className={directory ? undefined : "rounded-full"}
+                >
+                  {!directory && <HugeiconsIcon icon={PencilEdit02Icon} aria-hidden="true" />}
+                  {directory ? "Hồ sơ nhận việc của tôi" : "Viết bài mới"}
+                </ButtonLink>
+              )}
+            </div>
           }
         />
-        <div className="space-y-4 rounded-xl border bg-card p-4">
-          <div className="grid gap-3 sm:grid-cols-3">
-            {!directory && (
+        {!directory && (
+          <div className="rounded-card border bg-card">
+            <div
+              role="group"
+              aria-label="Hiển thị bài đăng"
+              className="grid grid-cols-2 overflow-hidden rounded-t-[calc(var(--card-radius)-1px)] border-b"
+            >
+              {([false, true] as const).map((ownPosts) => (
+                <Button
+                  key={String(ownPosts)}
+                  type="button"
+                  variant="ghost"
+                  aria-pressed={mine === ownPosts}
+                  onClick={() => updateFilters({ mine: ownPosts })}
+                  className="h-12 rounded-none text-muted-foreground focus-visible:z-10 focus-visible:-outline-offset-2 aria-pressed:bg-brand-soft aria-pressed:font-semibold aria-pressed:text-brand-ink"
+                >
+                  {ownPosts ? "Bài của tôi" : "Đã xuất bản"}
+                </Button>
+              ))}
+            </div>
+            <div className="grid gap-3 p-4 min-[360px]:grid-cols-[1.2fr_1fr] sm:px-5">
               <FormField label="Loại bài">
                 <NativeSelect
                   value={kind}
@@ -71,40 +101,13 @@ export function CommunityFeed({ directory = false }: { directory?: boolean }) {
                     ))}
                 </NativeSelect>
               </FormField>
-            )}
-            <FormField label="Khu vực">
-              <Input
+              <RegionFilter
                 value={region}
-                onChange={(e) => {
-                  setRegion(e.target.value)
-                  setPage(0)
-                }}
-                placeholder="Tỉnh / thành phố"
+                onChange={(next) => updateFilters({ region: next })}
               />
-            </FormField>
-            <FormField label="Hiển thị">
-              <NativeSelect
-                value={mine ? "mine" : "all"}
-                onChange={(e) => {
-                  setMine(e.target.value === "mine")
-                  setPage(0)
-                }}
-              >
-                <option value="all">Đã xuất bản</option>
-                <option value="mine">Nội dung của tôi</option>
-              </NativeSelect>
-            </FormField>
+            </div>
           </div>
-          {directory && (
-            <DirectoryFilters
-              value={filters}
-              onChange={(v) => {
-                setFilters(v)
-                setPage(0)
-              }}
-            />
-          )}
-        </div>
+        )}
         {directory && account.profile?.account_role === "owner" && (
           <p className="text-sm text-muted-foreground">
             Để nhận đề xuất phù hợp, hãy{" "}
@@ -119,20 +122,26 @@ export function CommunityFeed({ directory = false }: { directory?: boolean }) {
         ) : entries.error ? (
           <LoadError message={entries.error} retry={entries.refresh} />
         ) : entries.data?.length ? (
-          <div className="grid items-start gap-4 lg:grid-cols-2">
+          <ul
+            role="list"
+            aria-label={directory ? "Hồ sơ người chăm sóc" : "Bài đăng cộng đồng"}
+            className={directory ? "grid items-start gap-4 lg:grid-cols-2" : "divide-y rounded-card border bg-card"}
+          >
             {entries.data.map((entry) => (
-              <EntryCard
-                key={entry.id}
-                entry={entry}
-                contact={
-                  entry.status === "published" &&
-                  entry.author_id !== account.user?.id &&
-                  ((account.profile?.account_role === "owner" && ["profile", "introduction"].includes(entry.kind)) ||
-                    (account.profile?.account_role === "caregiver" && entry.kind === "request"))
-                }
-              />
+              <li key={entry.id} className="min-w-0">
+                <EntryCard
+                  entry={entry}
+                  timeline={!directory}
+                  contact={
+                    entry.status === "published" &&
+                    entry.author_id !== account.user?.id &&
+                    ((account.profile?.account_role === "owner" && ["profile", "introduction"].includes(entry.kind)) ||
+                      (account.profile?.account_role === "caregiver" && entry.kind === "request"))
+                  }
+                />
+              </li>
             ))}
-          </div>
+          </ul>
         ) : (
           <EmptyState description="Chưa có nội dung phù hợp. Bạn có thể thay đổi bộ lọc hoặc viết bài mới." />
         )}

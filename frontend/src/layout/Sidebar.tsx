@@ -158,7 +158,8 @@ export default function AppSidebar({
         <SheetContent
           side="left"
           showCloseButton={false}
-          className="workspace-menu-panel max-w-[calc(100%-2rem)] border-sidebar-border bg-sidebar p-0 text-sidebar-foreground data-[side=left]:w-52"
+          overlayClassName="bg-black/25 supports-backdrop-filter:backdrop-blur-none"
+          className="workspace-menu-panel max-w-[calc(100%-2rem)] border-sidebar-border bg-sidebar/72 p-0 text-sidebar-foreground data-[side=left]:w-52"
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Menu điều hướng</SheetTitle>
@@ -177,8 +178,11 @@ export default function AppSidebar({
   }
 
   return (
-    <Sidebar collapsible="icon" className="border-sidebar-border">
-      <div className="workspace-menu-panel flex min-h-0 flex-1 flex-col">
+    <Sidebar
+      collapsible="icon"
+      className="workspace-menu-panel border-sidebar-border bg-sidebar-glass [&>[data-slot=sidebar-inner]]:bg-transparent"
+    >
+      <div className="flex min-h-0 flex-1 flex-col">
         <SidebarHeader className="px-3 py-2">
           <Button
             variant="ghost"

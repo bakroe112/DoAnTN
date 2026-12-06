@@ -67,7 +67,7 @@ export function EntryForm({ initial, profile = false }: { initial?: CommunityEnt
               : "Nội dung cần được admin duyệt trước khi xuất hiện trong tìm kiếm và bảng tin."
           }
         />
-        <form onSubmit={save} className="space-y-5 rounded-xl border bg-card p-4 sm:p-6">
+        <form onSubmit={save} className="space-y-5 rounded-card border bg-card p-4 sm:p-6">
           {!profile && (
             <FormField label="Loại bài">
               <NativeSelect

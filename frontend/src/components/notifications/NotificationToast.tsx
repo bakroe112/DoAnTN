@@ -38,7 +38,7 @@ export function NotificationToast({
       role={severity === "default" ? undefined : "alert"}
       aria-atomic="true"
       className={cn(
-        "pointer-events-auto flex items-start gap-3 rounded-3xl border bg-popover p-4 text-sm text-popover-foreground shadow-md motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0 motion-safe:slide-in-from-right-4",
+        "pointer-events-auto flex items-start gap-3 rounded-card border bg-popover p-4 text-sm text-popover-foreground shadow-md motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0 motion-safe:slide-in-from-right-4",
         severity === "default" && "border-primary/20",
         severity === "warning" && "border-risk-medium/40",
         severity === "danger" && "border-destructive/40"

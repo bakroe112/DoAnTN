@@ -29,7 +29,7 @@ export function SwitchField({
     <label
       htmlFor={id}
       className={cn(
-        "flex items-center gap-3 rounded-xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/40",
+        "flex items-center gap-3 rounded-card border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/40",
         checked
           ? "border-primary/40 bg-primary/5"
           : "border-border bg-background hover:border-primary/25 hover:bg-muted/40",

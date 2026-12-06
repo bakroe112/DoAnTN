@@ -15,7 +15,7 @@ export function TodoViewMode({
     <div
       role="group"
       aria-label="Chế độ hiển thị công việc"
-      className="grid grid-cols-2 gap-1 rounded-xl border bg-card p-1 sm:inline-grid"
+      className="grid grid-cols-2 gap-1 rounded-card border bg-card p-1 sm:inline-grid"
     >
       {(["list", "calendar"] as const).map((mode) => (
         <Button

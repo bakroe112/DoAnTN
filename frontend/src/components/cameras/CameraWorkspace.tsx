@@ -76,7 +76,7 @@ export function CameraWorkspace({
           {cameras.refreshError && <LoadError message={cameras.refreshError} retry={cameras.refresh} />}
           {cameras.data?.warning && <Callout tone="warning" role="status"><p>{cameras.data.warning}</p></Callout>}
           <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(19rem,1fr)]">
-            <div className="overflow-hidden rounded-2xl border bg-card">
+            <div className="overflow-hidden rounded-card border bg-card">
             <CameraGrid cameras={list} paused={Boolean(cameras.refreshError)} />
             </div>
             <DetectTerminal events={events.data?.events ?? []} loading={events.loading}

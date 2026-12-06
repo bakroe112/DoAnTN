@@ -69,7 +69,7 @@ export function HealthMeasurementFields({
 }) {
   const errorId = useId()
   return (
-    <section className="space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
+    <section className="space-y-4 rounded-card border bg-card p-4 sm:p-5">
       <h3 className="text-lg font-semibold">Chỉ số sức khỏe</h3>
       <div className="grid gap-4 @min-[25rem]/profile-content:grid-cols-2">
         {fields.map(({ key, label, decimal }) => (

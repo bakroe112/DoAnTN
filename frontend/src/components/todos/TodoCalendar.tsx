@@ -143,12 +143,12 @@ export default function TodoCalendar({
         {!loading && !events.length && (
           <p
             role="status"
-            className="rounded-xl border bg-muted/30 p-3 text-sm"
+            className="rounded-card border bg-muted/30 p-3 text-sm"
           >
             Không có công việc phù hợp trong khoảng lịch đang xem.
           </p>
         )}
-        <div className="overflow-hidden rounded-2xl border bg-card">
+        <div className="overflow-hidden rounded-card border bg-card">
           <FullCalendar
             ref={ref}
             {...todoCalendarOptions}

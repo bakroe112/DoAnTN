@@ -1,19 +1,10 @@
 .stage {
-  --wash: color-mix(in srgb, var(--brand-soft) 72%, transparent);
   display: grid;
   container-type: inline-size;
   flex: 1;
   min-block-size: 100dvh;
   min-inline-size: 0;
   padding-inline: clamp(0.5rem, 1.3vw, 1.25rem);
-  background:
-    radial-gradient(ellipse at 88% 9%, var(--wash), transparent 58%),
-    radial-gradient(
-      ellipse at 9% 93%,
-      color-mix(in srgb, var(--secondary) 11%, transparent),
-      transparent 65%
-    ),
-    linear-gradient(148deg, var(--card) 0%, var(--background) 66%, var(--card));
   grid-template-rows: auto 1fr;
 }
 

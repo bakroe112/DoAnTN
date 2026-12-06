@@ -63,7 +63,7 @@ export function HealthRecordView({ record }: { record: HealthRecord }) {
             {profile.allergies.map((allergy, index) => (
               <li
                 key={index}
-                className="grid min-w-0 grid-cols-[3rem_minmax(0,1fr)] items-start gap-2.5 rounded-lg rounded-ee-2xl border border-border bg-background p-2.5 wrap-anywhere"
+                className="grid min-w-0 grid-cols-[3rem_minmax(0,1fr)] items-start gap-2.5 rounded-card border border-border bg-background p-2.5 wrap-anywhere"
               >
                 <IconTile
                   icon={Alert02Icon}

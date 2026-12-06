@@ -47,7 +47,7 @@ function MedicationLogDetails({ log, id }: { log: MedicationLog; id: string }) {
       id={id}
       role="region"
       aria-labelledby={`${id}-title`}
-      className="overflow-hidden rounded-lg rounded-ee-2xl"
+      className="overflow-hidden"
     >
       <header className="flex flex-wrap items-start justify-between gap-2 border-b bg-brand-soft/45 px-4 py-3">
         <h4

@@ -82,6 +82,7 @@
 
     /* Sidebar */
     --color-sidebar: var(--sidebar);
+    --color-sidebar-glass: var(--sidebar-glass);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar-primary: var(--sidebar-primary);
     --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
@@ -123,8 +124,6 @@
     --supporting-ink: var(--muted-foreground);
     --navigation-accent: var(--brand-soft);
     --navigation-accent-foreground: var(--brand-ink);
-    --auth-gradient-start: #f7f6f3;
-    --auth-gradient-end: #eae3d7;
     --success-ink: #166534;
     --success-soft: #edf8ef;
     --warning-ink: #854d0e;
@@ -135,6 +134,8 @@
     /* ── Surface / background ──────────────────────────────── */
     --background: #f7f6f3;
     --foreground: #252a32;
+    --page-glow: color-mix(in srgb, var(--brand-soft) 76%, var(--primary) 10%);
+    --page-haze: color-mix(in srgb, var(--accent) 76%, var(--secondary) 7%);
 
     --card: #ffffff;
     --card-foreground: var(--foreground);
@@ -173,16 +174,19 @@
 
     /* ── Radius ─────────────────────────────────────────────── */
     --radius: 0.625rem;
+    --card-radius: 0.375rem 0.375rem 1.375rem 0.375rem;
+    --card-heading-tint: color-mix(in srgb, var(--brand-soft) 48%, var(--card));
 
     /* ── Sidebar ────────────────────────────────────────────── */
     --sidebar: #f7f4ed;
-    --sidebar-background-end: #f2eee4;
+    --sidebar-glass-opacity: 26%;
+    --sidebar-glass: color-mix(in srgb, var(--sidebar) var(--sidebar-glass-opacity), transparent);
     --sidebar-track: #a89d8d;
     --sidebar-foreground: #252a32;
     --sidebar-primary: #876321;
     --sidebar-primary-foreground: #ffffff;
     --sidebar-accent: #f5ebd7;
-    --sidebar-accent-foreground: var(--sidebar-primary);
+    --sidebar-accent-foreground: #76551d;
     --sidebar-border: #ded6c8;
     --sidebar-ring: var(--sidebar-primary);
 }
@@ -206,8 +210,6 @@
     --action-secondary: var(--secondary);
     --control-border: #777e89;
     --surface-secondary: #292d35;
-    --auth-gradient-start: #14171c;
-    --auth-gradient-end: #302921;
     --success-ink: #86efac;
     --success-soft: #163425;
     --warning-ink: #fcd678;
@@ -218,6 +220,7 @@
     /* ── Surface / background ──────────────────────────────── */
     --background: #1c2027;
     --foreground: #f1f0ed;
+    --sidebar-glass-opacity: 72%;
 
     --card: #242830;
     --card-foreground: var(--foreground);
@@ -302,6 +305,14 @@
     @apply mx-auto w-full min-w-0 max-w-[96rem] p-4 sm:p-6 xl:p-8;
 }
 
+@utility rounded-card {
+    border-radius: var(--card-radius);
+}
+
+@utility card-heading {
+    background: linear-gradient(108deg, var(--card-heading-tint), var(--card));
+}
+
 /* ─────────────────────────────────────────────────────────────
    BASE LAYER
    ───────────────────────────────────────────────────────────── */
@@ -314,7 +325,7 @@
         display: none;
     }
     body {
-        @apply bg-background text-foreground;
+        @apply text-foreground;
     }
     html {
         @apply font-sans;
@@ -354,6 +365,40 @@
     }
 }
 
+@media screen {
+    html {
+        background-color: var(--background);
+    }
+
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-image:
+            radial-gradient(ellipse 61% 77% at -8% 75%, var(--page-glow), transparent),
+            radial-gradient(ellipse 54% 69% at 101% 95%, var(--page-haze), transparent),
+            radial-gradient(ellipse 58% 62% at 92% -10%, var(--page-glow), transparent),
+            linear-gradient(154deg, var(--card), var(--background) 62%);
+    }
+
+    .page-waves {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: -1;
+        inline-size: 100%;
+        block-size: min(48svh, 28rem);
+        color: var(--primary);
+        mask-image: linear-gradient(transparent, black 74%);
+        pointer-events: none;
+    }
+}
+
+@media print {
+    .page-waves { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -364,10 +409,11 @@
 
 @layer components {
     .workspace-menu-panel {
-        background-image:
-            radial-gradient(circle, color-mix(in srgb, var(--sidebar-primary) 3%, transparent) 0.65px, transparent 0.9px),
-            linear-gradient(160deg, var(--sidebar) 15%, var(--sidebar-background-end));
-        background-size: 6px 6px, 100% 100%;
+        backdrop-filter: blur(1.25px) saturate(115%);
+    }
+
+    .workspace-menu-panel[data-slot="sheet-content"] {
+        backdrop-filter: blur(3px) saturate(115%);
     }
 
     .workspace-menu-list {
@@ -475,7 +521,6 @@
 
     html[data-workspace-transition] .workspace-page {
         view-transition-name: workspace-page;
-        background: var(--background);
     }
 
     html[data-workspace-transition] [data-workspace-morph-title] {

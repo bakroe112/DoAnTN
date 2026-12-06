@@ -27,7 +27,7 @@ export function AdminReports() {
         <LoadError message={resource.error} retry={resource.refresh} />
       ) : resource.data?.length ? (
         resource.data.map((r) => (
-          <article key={r.id} className="space-y-3 rounded-xl border bg-card p-4">
+          <article key={r.id} className="space-y-3 rounded-card border bg-card p-4">
             <h2 className="font-semibold">
               {r.target_kind === "comment" ? "Bình luận bị báo cáo" : "Bài đăng bị báo cáo"}
             </h2>

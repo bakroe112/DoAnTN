@@ -13,6 +13,7 @@ import type { useElderlyByGroup } from "@/lib/hooks/use-elderly"
 import type { ElderlyProfile } from "@/lib/types/care-group"
 import { Button } from "@/src/components/ui/button"
 import { IconButton } from "@/src/components/ui/icon-button"
+import { LoadingState } from "@/src/components/ui/resource-state"
 import { ProfileAvatar } from "@/src/components/account/ProfileAvatar"
 import styles from "./elderly-detail.module.css"
 
@@ -134,11 +135,7 @@ export function ElderlyProfileNavigation({
   return (
     <nav className={styles.profiles} aria-label="Hồ sơ cùng nhóm">
       <h2 className={styles.rosterTitle}>Hồ sơ cùng nhóm</h2>
-      {loading && (
-        <p className="text-meta text-muted-foreground" role="status">
-          Đang tải danh sách...
-        </p>
-      )}
+      {loading && <LoadingState compact>Đang tải danh sách hồ sơ</LoadingState>}
       {error && (
         <div className="space-y-2">
           <p

@@ -50,11 +50,7 @@ export function NotificationHistoryPanel({
         </SheetHeader>
         <div className="flex items-center justify-between gap-2 px-5 py-3 text-sm">
           <span className="text-muted-foreground">
-            {history.loading
-              ? "Đang tải..."
-              : unread
-                ? `${unread} chưa đọc`
-                : "Bạn đã đọc tất cả"}
+            {!history.loading && (unread ? `${unread} chưa đọc` : "Bạn đã đọc tất cả")}
           </span>
           <IconButton
             variant="ghost"

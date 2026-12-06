@@ -1,6 +1,5 @@
 import type { ReactNode } from "react"
 import { PageHeader } from "@/src/components/ui/page-header"
-import styles from "./conversation-layout.module.css"
 
 export function ConversationHeader({
   title,
@@ -17,7 +16,7 @@ export function ConversationHeader({
       title={title}
       description={description}
       leading={leading}
-      className={`${styles.identity} rounded-xl border p-3 sm:p-4`}
+      className="card-heading rounded-card border p-3 sm:p-4"
     />
   )
 }

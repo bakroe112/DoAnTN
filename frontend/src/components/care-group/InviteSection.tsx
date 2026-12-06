@@ -114,7 +114,7 @@ export function InviteSection({
         <FeedbackMessage>{error}</FeedbackMessage>
       </form>
       {link && (
-        <div className="space-y-2 rounded-xl border bg-accent p-3">
+        <div className="space-y-2 rounded-card border bg-accent p-3">
           <p className="text-sm font-medium">Đường dẫn lời mời đã tạo</p>
           <p className="text-xs break-all">{link}</p>
           <div className="flex flex-wrap items-center gap-2">

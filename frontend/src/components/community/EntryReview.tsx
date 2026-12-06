@@ -27,7 +27,7 @@ export function EntryReview({ entry, onChange }: { entry: CommunityEntry; onChan
   const actionLabel = next === "hidden" ? "Ẩn nội dung" : next === "pending" ? pendingLabel : "Yêu cầu sửa"
   const canHide = ["published", "pending", "rejected"].includes(entry.status)
   return (
-    <section className="space-y-2 rounded-xl border bg-card p-3" aria-label="Thao tác kiểm duyệt">
+    <section className="space-y-2 rounded-card border bg-card p-3" aria-label="Thao tác kiểm duyệt">
       <div className="flex flex-wrap gap-2">
         <ButtonLink variant="outline" href={`/admin/content/${entry.id}/edit`}>
           Chỉnh sửa nội dung
