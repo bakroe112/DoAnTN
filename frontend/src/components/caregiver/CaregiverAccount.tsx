@@ -23,7 +23,13 @@ export function CaregiverAccount({ userId }: { userId: string }) {
           được xem hồ sơ và chứng chỉ.
         </p>
       </div>
-      <ButtonLink href="/caregivers/profile" variant="outline">Đăng hồ sơ nhận việc để người nhà tìm thấy</ButtonLink>
+      <ButtonLink
+        href="/caregivers/profile"
+        variant="outline"
+        className="h-auto min-h-10 max-w-full py-2 text-center whitespace-normal"
+      >
+        Đăng hồ sơ nhận việc để người nhà tìm thấy
+      </ButtonLink>
       {resource.loading ? (
         <LoadingState />
       ) : resource.error ? (

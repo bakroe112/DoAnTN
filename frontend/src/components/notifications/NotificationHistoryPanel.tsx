@@ -76,7 +76,11 @@ export function NotificationHistoryPanel({
             variant="outline"
             onClick={() => {
               onOpenChange(false)
-              router.push("/account#notification-settings")
+              if (window.location.pathname === "/account") {
+                window.location.hash = "notification-settings"
+              } else {
+                router.push("/account#notification-settings", { scroll: false })
+              }
             }}
             className="self-start"
             icon={Settings01Icon}

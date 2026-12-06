@@ -12,7 +12,7 @@ import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { errorMessage } from "@/lib/utils/error-message"
 
 export function NotificationSettings({ userId }: { userId: string }) {
-  const [supported, setSupported] = useState(false)
+  const [supported, setSupported] = useState<boolean | null>(null)
   const [permission, setPermission] =
     useState<NotificationPermission>("default")
   const [enabled, setEnabled] = useState(false)
@@ -74,7 +74,9 @@ export function NotificationSettings({ userId }: { userId: string }) {
       }
       setEnabled(!enabled)
     } catch (failure) {
-      setError(errorMessage(failure, "Không thể thay đổi thông báo. Vui lòng thử lại."))
+      setError(
+        errorMessage(failure, "Không thể thay đổi thông báo. Vui lòng thử lại.")
+      )
     } finally {
       setBusy(false)
     }
@@ -82,25 +84,26 @@ export function NotificationSettings({ userId }: { userId: string }) {
 
   return (
     <section
-      id="notification-settings"
-      className="scroll-mt-6 space-y-3 rounded-card border p-4"
+      className="space-y-3 rounded-card border bg-card p-4"
       aria-labelledby="notifications-title"
     >
-      <div className="flex items-center justify-between gap-4">
-        <div className="min-w-0 space-y-1">
-          <h2 id="notifications-title" className="font-semibold">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 flex-1 basis-36 space-y-1">
+          <h3 id="notifications-title" className="font-semibold">
             Thông báo nhắc thuốc
-          </h2>
+          </h3>
           <FeedbackMessage id="notification-status" variant="info">
             {busy
               ? "Đang cập nhật..."
-              : !supported
-                ? "Trình duyệt chưa hỗ trợ Web Push. Hãy dùng Chrome/Edge trên localhost hoặc HTTPS."
-                : permission === "denied"
-                  ? "Thông báo đang bị chặn. Mở quyền của trang trong thanh địa chỉ, cho phép Thông báo rồi thử lại."
-                  : enabled
-                    ? "Đã bật thông báo trên thiết bị này."
-                    : "Chưa bật thông báo trên thiết bị này."}
+              : supported === null
+                ? "Đang kiểm tra quyền thông báo..."
+                : !supported
+                  ? "Trình duyệt hiện tại không hỗ trợ thông báo nhắc thuốc."
+                  : permission === "denied"
+                    ? "Hãy cho phép thông báo trong cài đặt trang web của trình duyệt."
+                    : enabled
+                      ? "Đã bật thông báo trên thiết bị này."
+                      : "Chưa bật thông báo trên thiết bị này."}
           </FeedbackMessage>
         </div>
         <div className="flex min-h-10 shrink-0 items-center">
