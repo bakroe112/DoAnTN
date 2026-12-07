@@ -5,8 +5,6 @@ import { FormField } from "@/src/components/ui/form-field"
 import { Input } from "@/src/components/ui/input"
 
 const fields = [
-  { key: "weight_kg", label: "Cân nặng (kg)", decimal: true },
-  { key: "height_cm", label: "Chiều cao (cm)", decimal: true },
   {
     key: "blood_pressure_systolic",
     label: "Huyết áp tâm thu (mmHg)",
@@ -17,6 +15,15 @@ const fields = [
     label: "Huyết áp tâm trương (mmHg)",
     decimal: false,
   },
+  { key: "temperature_c", label: "Nhiệt độ (°C)", decimal: true },
+  { key: "pulse_bpm", label: "Nhịp tim (nhịp/phút)", decimal: false },
+  {
+    key: "capillary_glucose_mmol_l",
+    label: "Đường huyết mao mạch (mmol/L)",
+    decimal: true,
+  },
+  { key: "weight_kg", label: "Cân nặng (kg)", decimal: true },
+  { key: "height_cm", label: "Chiều cao (cm)", decimal: true },
 ] as const
 
 export type MeasurementError = { field: keyof HealthMeasurements; message: string }
@@ -31,6 +38,9 @@ export function readHealthMeasurements(
     height_cm: null,
     blood_pressure_systolic: null,
     blood_pressure_diastolic: null,
+    temperature_c: null,
+    pulse_bpm: null,
+    capillary_glucose_mmol_l: null,
   }
   for (const { key, label, decimal } of fields) {
     const raw = String(data.get(key) ?? "").trim()
@@ -69,7 +79,7 @@ export function HealthMeasurementFields({
 }) {
   const errorId = useId()
   return (
-    <section className="space-y-4 rounded-card border bg-card p-4 sm:p-5">
+    <section className="space-y-4 px-4 py-3 sm:px-5">
       <h3 className="text-lg font-semibold">Chỉ số sức khỏe</h3>
       <div className="grid gap-4 @min-[25rem]/profile-content:grid-cols-2">
         {fields.map(({ key, label, decimal }) => (

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Video01Icon } from "@hugeicons/core-free-icons"
-import { cameraVideoDuration, cameraVideoState } from "@/lib/cameras/event-video"
+import { cameraVideoState } from "@/lib/cameras/event-video"
 import { errorMessage } from "@/lib/utils/error-message"
 import { getCameraEventVideo } from "@/lib/services/cameras"
 import type { CameraDetectionEvent } from "@/lib/types/camera"
@@ -20,32 +20,28 @@ const stateLabels = {
 
 export function CameraEventVideo({ event }: { event: CameraDetectionEvent }) {
   const state = cameraVideoState(event)
-  const duration = cameraVideoDuration(event)
   if (state !== "ready") {
-    return <span className="font-sans text-muted-foreground text-sm">- {stateLabels[state]}</span>
+    return <span className="text-meta text-muted-foreground">{stateLabels[state]}</span>
   }
 
   return (
     <Dialog>
-      <span className="inline-flex items-center gap-1.5 font-sans">
-        <DialogTrigger
-          render={
-            <IconButton
-              variant="outline"
-              size="icon-sm"
-              icon={Video01Icon}
-              label={`Xem video ${event.camera_name} lúc ${new Date(event.occurred_at).toLocaleString("vi-VN")}`}
-            />
-          }
-        />
-        {duration && <span className="tabular-nums text-sm">{duration}</span>}
-      </span>
+      <DialogTrigger
+        render={
+          <IconButton
+            variant="outline"
+            size="icon-sm"
+            icon={Video01Icon}
+            label={`Xem video ${event.camera_name} lúc ${new Date(event.occurred_at).toLocaleString("vi-VN")}`}
+          />
+        }
+      />
       <DialogContent className="max-w-3xl">
         <DialogTitle>Video phát hiện ngã - {event.camera_name}</DialogTitle>
         <DialogDescription>
           {new Date(event.occurred_at).toLocaleString("vi-VN", { hour12: false })}
           {event.track_id != null ? ` · Mã theo dõi: ${event.track_id}` : ""}
-          {duration ? ` · ${duration}` : ""}. Video được lưu trong 30 ngày.
+          . Video được lưu trong 30 ngày.
         </DialogDescription>
         <VideoPlayer eventId={event.id} />
       </DialogContent>

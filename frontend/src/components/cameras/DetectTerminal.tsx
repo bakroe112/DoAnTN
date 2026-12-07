@@ -54,10 +54,8 @@ export function DetectTerminal({
                 className="space-y-2 py-3 first:pt-0 last:pb-0"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="min-w-0 flex-1 text-sm font-semibold wrap-anywhere">
-                    {event.camera_name}
-                  </p>
                   <Badge
+                    className="mr-auto"
                     variant={
                       event.event_type === "fall" ? "destructive" : "warning"
                     }
@@ -66,17 +64,21 @@ export function DetectTerminal({
                       ? "Phát hiện té ngã"
                       : "Cần kiểm tra"}
                   </Badge>
+                  <CameraEventVideo event={event} />
                 </div>
-                <time
-                  dateTime={event.occurred_at}
-                  className="text-meta text-muted-foreground tabular-nums"
-                >
-                  {new Date(event.occurred_at).toLocaleString("vi-VN", {
-                    hour12: false,
-                  })}
-                </time>
-                {" "}
-                <CameraEventVideo event={event} />
+                <div className="flex items-center justify-between gap-2">
+                  <p className="min-w-0 text-sm font-semibold wrap-anywhere">
+                    {event.camera_name}
+                  </p>
+                  <time
+                    dateTime={event.occurred_at}
+                    className="shrink-0 text-meta text-muted-foreground tabular-nums"
+                  >
+                    {new Date(event.occurred_at).toLocaleString("vi-VN", {
+                      hour12: false,
+                    })}
+                  </time>
+                </div>
               </li>
             ))}
           </ul>

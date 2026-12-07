@@ -14,6 +14,7 @@ import { IconTile } from "@/src/components/shared/icon-tile"
 import { allergyLabels } from "./AllergyEditor"
 import { AllergySeverityDisplay } from "./AllergySeverity"
 import { conditionLabels } from "./ConditionEditor"
+import { HealthMeasurementsSummary } from "./HealthMeasurementsSummary"
 import { healthDetails, healthFieldGroups } from "./health-fields"
 
 const conditionTones = {
@@ -22,41 +23,11 @@ const conditionTones = {
   resolved: "pending",
 } as const
 
-const measurementFormat = new Intl.NumberFormat("vi-VN", {
-  maximumFractionDigits: 2,
-})
-
 export function HealthRecordView({ record }: { record: HealthRecord }) {
   const { profile, conditions } = record
-  const { weight_kg, height_cm, blood_pressure_systolic, blood_pressure_diastolic } =
-    profile
   return (
     <div className="space-y-4">
-      <ProfilePanel title="Chỉ số sức khỏe" icon={Activity01Icon}>
-        <DetailsList
-          className="sm:grid-cols-1 @min-[26rem]/profile-content:grid-cols-3"
-          items={[
-            {
-              label: "Cân nặng",
-              value: weight_kg == null ? null : `${measurementFormat.format(weight_kg)} kg`,
-              numeric: true,
-            },
-            {
-              label: "Chiều cao",
-              value: height_cm == null ? null : `${measurementFormat.format(height_cm)} cm`,
-              numeric: true,
-            },
-            {
-              label: "Huyết áp",
-              value:
-                blood_pressure_systolic == null || blood_pressure_diastolic == null
-                  ? null
-                  : `${blood_pressure_systolic}/${blood_pressure_diastolic} mmHg`,
-              numeric: true,
-            },
-          ]}
-        />
-      </ProfilePanel>
+      <HealthMeasurementsSummary measurements={profile} />
       <ProfilePanel title="Dị ứng và phản ứng thuốc" icon={MedicalFileIcon}>
         {profile.allergy_status === "known" && profile.allergies.length ? (
           <ul className="grid gap-3 @min-[28rem]/profile-content:grid-cols-2 @min-[42rem]/profile-content:grid-cols-3">

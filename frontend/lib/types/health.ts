@@ -25,6 +25,9 @@ export interface HealthMeasurements {
   height_cm: number | null
   blood_pressure_systolic: number | null
   blood_pressure_diastolic: number | null
+  temperature_c: number | null
+  pulse_bpm: number | null
+  capillary_glucose_mmol_l: number | null
 }
 
 export interface HealthProfile extends HealthMeasurements {
@@ -61,6 +64,9 @@ export const emptyHealthProfile = (elderlyId: string): HealthProfile => ({
   height_cm: null,
   blood_pressure_systolic: null,
   blood_pressure_diastolic: null,
+  temperature_c: null,
+  pulse_bpm: null,
+  capillary_glucose_mmol_l: null,
   allergy_status: "unknown",
   allergies: [],
   medical_history: "",
