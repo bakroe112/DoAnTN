@@ -4,7 +4,7 @@ import { Metadata } from "next"
 import { Suspense } from "react"
 
 export const metadata: Metadata = {
-  title: "Quản lý thuốc - ElderCare AI",
+  title: "Quản lý thuốc",
   description: "Quản lý và theo dõi thuốc cho người cao tuổi",
   robots: {
     index: false,

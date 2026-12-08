@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google"
 
 import "./globals.css"
+import { SITE_NAME, SITE_SLOGAN } from "@/lib/brand"
 import { ThemeProvider } from "@/src/layout/theme-provider"
 import { cn } from "@/lib/utils"
 import AppShell from "@/src/layout/AppShell"
@@ -21,8 +22,11 @@ const fontMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "ElderCare AI",
-  description: "AI-powered elderly care monitoring dashboard",
+  title: {
+    default: SITE_NAME,
+    template: `%s - ${SITE_NAME}`,
+  },
+  description: `${SITE_SLOGAN} Theo dõi và hỗ trợ chăm sóc người cao tuổi.`,
 }
 
 export default function RootLayout({

@@ -107,7 +107,7 @@ export default function AppSidebar({
 
   const menu = (
     <SidebarContent className="group-data-[collapsible=icon]:hidden">
-      <nav ref={attachMenu} id={WORKSPACE_NAVIGATION_ID} aria-label="Điều hướng ElderCare AI">
+      <nav ref={attachMenu} id={WORKSPACE_NAVIGATION_ID} aria-label="Điều hướng Hestia">
         <ul className="workspace-menu-list">
           {navigation.map((item) => {
             if ("href" in item) return renderLink(item)
@@ -163,7 +163,7 @@ export default function AppSidebar({
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Menu điều hướng</SheetTitle>
-            <SheetDescription>Chọn mục cần mở trong ElderCare AI.</SheetDescription>
+            <SheetDescription>Chọn mục cần mở trong Hestia.</SheetDescription>
           </SheetHeader>
           <SidebarHeader className="px-3 py-2">
             <SheetClose render={<Button variant="ghost" className={toggleClass} aria-label="Đóng menu điều hướng" />}>

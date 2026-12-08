@@ -5,6 +5,9 @@ import { usePathname, useRouter } from "next/navigation"
 import { AccountAccessProvider } from "@/lib/hooks/use-account-access"
 import { useCommunity } from "@/lib/hooks/use-community"
 import { workspaceRedirect } from "@/lib/auth/application-access"
+import { GETTING_STARTED_METADATA } from "@/lib/auth/getting-started"
+import { FirstRunGuide } from "@/src/components/getting-started/FirstRunGuide"
+import { ChatMascot } from "@/src/layout/ChatMascot"
 import Footer from "@/src/layout/Footer"
 import AppSidebar from "@/src/layout/Sidebar"
 import { SidebarInset, SidebarProvider } from "@/src/components/ui/sidebar"
@@ -62,6 +65,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
       </div>
     )
   if (destination) return <PageLoading />
+  const { user, role } = account
   return (
     <ErrorToastProvider>
       {!account.isAdmin && <NotificationHistory />}
@@ -73,6 +77,17 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
         </div>
         <Footer />
       </SidebarInset>
+      {!account.isAdmin && (
+        <ChatMascot
+          hidden={pathname === "/chat"}
+          aboveSettings={pathname === "/account"}
+          transitionTo={transitionTo}
+        />
+      )}
+      {user?.user_metadata[GETTING_STARTED_METADATA] === "pending" &&
+        (role === "owner" || role === "caregiver") && (
+          <FirstRunGuide key={user.id} userId={user.id} role={role} />
+        )}
     </ErrorToastProvider>
   )
 }

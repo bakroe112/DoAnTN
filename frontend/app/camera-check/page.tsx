@@ -4,7 +4,7 @@ import CameraCheckPage from "@/src/components/cameras/CameraCheckPage"
 import { PageLoading } from "@/src/components/ui/resource-state"
 
 export const metadata: Metadata = {
-  title: "Camera Check - ElderCare AI",
+  title: "Camera Check",
   robots: { index: false, follow: false },
 }
 

@@ -1,7 +1,14 @@
+import Image from "next/image"
 import Link from "next/link"
-import { CaduceusIcon } from "@hugeicons/core-free-icons"
-import { IconTile } from "@/src/components/shared/icon-tile"
-import { Card } from "@/src/components/ui/card"
+import { Fraunces } from "next/font/google"
+import { SITE_NAME, SITE_SLOGAN } from "@/lib/brand"
+import styles from "./AuthLayout.module.css"
+
+const brandFont = Fraunces({
+  subsets: ["latin"],
+  weight: "600",
+  display: "swap",
+})
 
 export function AuthLayout({
   title,
@@ -17,26 +24,40 @@ export function AuthLayout({
   link: string
 }) {
   return (
-    <main className="grid min-h-dvh place-items-center px-4 py-8 sm:py-12">
-      <div className="w-full max-w-md">
-        <Card className="space-y-6 p-5 shadow-md sm:p-8 [&_button[type=submit]]:min-h-11">
-          <header className="space-y-4 border-b pb-5">
-            <div className="flex items-center gap-2 text-sm font-semibold text-brand-ink">
-              <IconTile icon={CaduceusIcon} /> ElderCare AI
-            </div>
-            <h1 className="text-page-title wrap-anywhere">{title}</h1>
+    <main className={styles.layout}>
+      <div className={styles.hero}>
+        <Image
+          src="/images/auth-sunset-living-room.webp"
+          alt=""
+          fill
+          loading="eager"
+          fetchPriority="high"
+          sizes="(min-width: 64rem) max(67vw, 150svh), 100vw"
+          className={styles.photo}
+        />
+        <div className={styles.identity}>
+          <p className={`${styles.brand} ${brandFont.className}`}>{SITE_NAME}</p>
+          <p className={styles.slogan}>{SITE_SLOGAN}</p>
+        </div>
+      </div>
+      <div className={styles.panel}>
+        <div className="w-full max-w-[26rem]">
+          <header className="mb-6 text-center sm:mb-8">
+            <h1 className="text-page-title wrap-anywhere text-brand-ink">
+              {title}
+            </h1>
           </header>
           {children}
-        </Card>
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          {footer}{" "}
-          <Link
-            href={href}
-            className="font-medium text-primary-dark underline underline-offset-4 dark:text-brand-ink"
-          >
-            {link}
-          </Link>
-        </p>
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            {footer}{" "}
+            <Link
+              href={href}
+              className="font-semibold text-brand-ink underline underline-offset-4"
+            >
+              {link}
+            </Link>
+          </p>
+        </div>
       </div>
     </main>
   )

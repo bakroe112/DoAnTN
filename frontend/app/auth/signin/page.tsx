@@ -4,8 +4,8 @@ import { LoadingState } from "@/src/components/ui/resource-state"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Đăng nhập - ElderCare AI",
-  description: "Đăng nhập vào hệ thống ElderCare AI",
+  title: "Đăng nhập",
+  description: "Đăng nhập vào hệ thống Hestia",
   robots: {
     index: false,
     follow: false,

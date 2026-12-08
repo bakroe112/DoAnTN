@@ -4,8 +4,8 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 
 export const metadata: Metadata = {
-  title: "Đăng ký - ElderCare AI",
-  description: "Tạo tài khoản mới trên ElderCare AI",
+  title: "Đăng ký",
+  description: "Tạo tài khoản mới trên Hestia",
   robots: {
     index: false,
     follow: false,

@@ -49,30 +49,37 @@ export function HealthMeasurementsSummary({
   ]
 
   return (
-    <section className="@container space-y-4 px-4 py-3 sm:px-5">
+    <section className="min-w-0 space-y-4 px-4 py-3 sm:px-5">
       <PageHeader as="h3" title="Chỉ số sức khỏe" />
-      <dl className="grid grid-cols-1 gap-x-4 gap-y-5 @min-[16rem]:grid-cols-2 @min-[27rem]:grid-cols-3 @min-[55rem]:grid-cols-6">
-        {items.map(({ label, icon, value, unit }) => (
-          <div key={label} className="flex min-w-0 flex-col gap-1">
-            <dt className="flex flex-1 flex-col items-start gap-1.5 text-meta font-medium wrap-anywhere text-muted-foreground">
-              <HugeiconsIcon icon={icon} aria-hidden="true" className="size-5 text-brand-ink" />
-              {label}
-            </dt>
-            <dd className="flex flex-wrap items-baseline gap-x-1.5 wrap-anywhere">
-              {value == null ? (
-                <span className="text-meta text-muted-foreground">Chưa cập nhật</span>
-              ) : (
-                <>
-                  <span className="text-xl font-semibold text-foreground tabular-nums">
-                    {typeof value === "number" ? measurementFormat.format(value) : value}
-                  </span>{" "}
-                  <span className="text-meta text-muted-foreground">{unit}</span>
-                </>
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <div
+        role="region"
+        aria-label="Danh sách chỉ số sức khỏe"
+        tabIndex={0}
+        className="max-w-full overflow-x-auto rounded-sm pb-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
+      >
+        <dl className="grid grid-cols-[repeat(6,minmax(7.25rem,1fr))] gap-x-4">
+          {items.map(({ label, icon, value, unit }) => (
+            <div key={label} className="flex min-w-0 flex-col gap-1">
+              <dt className="flex flex-1 flex-col items-start gap-1.5 text-meta font-medium wrap-anywhere text-muted-foreground">
+                <HugeiconsIcon icon={icon} aria-hidden="true" className="size-5 text-brand-ink" />
+                {label}
+              </dt>
+              <dd className="flex flex-wrap items-baseline gap-x-1.5 wrap-anywhere">
+                {value == null ? (
+                  <span className="text-meta text-muted-foreground">Chưa cập nhật</span>
+                ) : (
+                  <>
+                    <span className="text-xl font-semibold text-foreground tabular-nums">
+                      {typeof value === "number" ? measurementFormat.format(value) : value}
+                    </span>{" "}
+                    <span className="text-meta text-muted-foreground">{unit}</span>
+                  </>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </section>
   )
 }

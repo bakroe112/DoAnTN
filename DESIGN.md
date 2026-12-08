@@ -1,8 +1,8 @@
-# ElderCare AI Design System
+# Hestia Design System
 
 ## Bản sắc và nguyên tắc
 
-ElderCare AI phục vụ người cao tuổi, người thân và thành viên chăm sóc. Một màn hình cần cho người đọc biết họ đang xem hồ sơ nào, thông tin nào cần chú ý và họ có thể làm gì tiếp theo. Dùng bố cục và thứ tự đọc để làm nổi bật thông tin trước khi tăng độ đậm hoặc thêm màu.
+Hestia phục vụ người cao tuổi, người thân và thành viên chăm sóc. Một màn hình cần cho người đọc biết họ đang xem hồ sơ nào, thông tin nào cần chú ý và họ có thể làm gì tiếp theo. Dùng bố cục và thứ tự đọc để làm nổi bật thông tin trước khi tăng độ đậm hoặc thêm màu.
 
 Đặt dữ liệu có thời hạn hoặc cần thao tác ở đầu màn hình. Phân biệt rõ giá trị, nhãn, đơn vị và trạng thái. Hiển thị nội dung tiếng Việt đúng dấu và để dữ liệu dài tự xuống dòng. Dùng chiều rộng theo nghiệp vụ. Hội thoại có chiều rộng đọc giới hạn, trong khi bảng, lịch và camera có thể dùng hết vùng làm việc.
 
@@ -14,7 +14,7 @@ ElderCare AI phục vụ người cao tuổi, người thân và thành viên ch
 
 ## Màu
 
-Vàng champagne là màu chủ đạo của ElderCare AI. Dùng cho hành động chính, liên kết, vòng focus và dấu điều hướng. Nền nội dung dùng xám ấm ở chế độ sáng và than chì ở chế độ tối. Indigo làm điểm nhấn phụ và biểu thị thông tin.
+Vàng champagne là màu chủ đạo của Hestia. Dùng cho hành động chính, liên kết, vòng focus và dấu điều hướng. Nền nội dung dùng xám ấm ở chế độ sáng và than chì ở chế độ tối. Indigo làm điểm nhấn phụ và biểu thị thông tin.
 
 | Token nhận diện | Sáng | Tối | Cách dùng |
 | --- | --- | --- | --- |

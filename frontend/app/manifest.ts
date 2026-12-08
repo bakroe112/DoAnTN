@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next"
+import { SITE_NAME } from "@/lib/brand"
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "ElderCare AI",
-    short_name: "ElderCare AI",
+    name: SITE_NAME,
+    short_name: SITE_NAME,
     description: "Theo dõi và hỗ trợ chăm sóc người cao tuổi",
     lang: "vi",
     start_url: "/",

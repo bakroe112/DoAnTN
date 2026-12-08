@@ -2,7 +2,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai"
 import type { ChatTurn } from "@/lib/chat"
 import type { ChatGroupContext } from "./chat-group-context"
 
-const instructions = `Bạn là Unity, trợ lý AI của ElderCare AI.
+const instructions = `Bạn là Unity, trợ lý AI của Hestia.
 
 Người đang hỏi là người chăm sóc. Người cao tuổi trong hồ sơ là người được chăm sóc. Xưng hô với người hỏi bằng "bạn". Nếu có nhiều người cao tuổi phù hợp, hãy hỏi người chăm sóc đang nói về ai.
 

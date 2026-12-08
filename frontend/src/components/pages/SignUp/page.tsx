@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { createClient } from "@/lib/supabase/browser"
 import { authLink, safeRedirect } from "@/lib/auth/redirect"
 import { authFeedback, type AuthFeedback } from "@/lib/auth/errors"
+import { GETTING_STARTED_METADATA } from "@/lib/auth/getting-started"
 import { AuthLayout } from "@/src/components/auth/AuthLayout"
 import { PasswordField } from "@/src/components/auth/PasswordField"
 import { LoadingButton } from "@/src/components/ui/loading-button"
@@ -66,7 +67,11 @@ export default function SignUpContainerPage() {
         password,
         options: {
           emailRedirectTo: callback.toString(),
-          data: { full_name: name.trim(), account_role: role },
+          data: {
+            full_name: name.trim(),
+            account_role: role,
+            [GETTING_STARTED_METADATA]: "pending",
+          },
         },
       })
       if (error) throw error
@@ -88,7 +93,7 @@ export default function SignUpContainerPage() {
 
   return (
     <AuthLayout
-      title="Tạo tài khoản mới"
+      title="Đăng ký"
       footer="Đã có tài khoản?"
       href={authLink("signin", redirect)}
       link="Đăng nhập"
@@ -105,7 +110,7 @@ export default function SignUpContainerPage() {
           </ButtonLink>
         </div>
       ) : (
-        <form onSubmit={submit} className="space-y-5">
+        <form onSubmit={submit} className="space-y-4">
           <div className="space-y-2">
             <AccountRolePicker
               value={role}
@@ -178,7 +183,11 @@ export default function SignUpContainerPage() {
             error={fieldError("confirm")}
           />
           <FeedbackMessage>{fieldError(undefined)}</FeedbackMessage>
-          <LoadingButton className="w-full" type="submit" pendingLabel={loading ? "Đang tạo tài khoản" : undefined}>
+          <LoadingButton
+            className="mx-auto flex w-full max-w-xs"
+            type="submit"
+            pendingLabel={loading ? "Đang tạo tài khoản" : undefined}
+          >
             Đăng ký
           </LoadingButton>
         </form>

@@ -3,7 +3,7 @@ import { Metadata } from "next"
 import { Suspense } from "react"
 
 export const metadata: Metadata = {
-  title: "Nguoi cao tuoi - ElderCare AI",
+  title: "Nguoi cao tuoi",
   robots: { index: false, follow: false },
 }
 

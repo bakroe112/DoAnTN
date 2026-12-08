@@ -6,12 +6,15 @@ import { cn } from "@/lib/utils"
 import { AccountProfile } from "@/src/components/account/AccountProfile"
 import { AccountSettings } from "@/src/components/account/AccountSettings"
 import { CaregiverAccount } from "@/src/components/caregiver/CaregiverAccount"
+import { GuideDialog } from "@/src/components/getting-started/GuideDialog"
 import { PageHeader } from "@/src/components/ui/page-header"
 import { LoadError, PageLoading } from "@/src/components/ui/resource-state"
 
 export default function AccountContainerPage() {
   const account = useCommunity()
-  const isCaregiver = account.role === "caregiver"
+  const guideRole = account.role === "owner" || account.role === "caregiver"
+    ? account.role
+    : null
 
   if (account.loading) return <PageLoading />
 
@@ -25,8 +28,8 @@ export default function AccountContainerPage() {
           <div
             className={cn(
               "grid items-start gap-5 sm:gap-6",
-              isCaregiver
-                ? "md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:grid-cols-[24rem_minmax(0,1fr)]"
+              guideRole
+                ? "md:grid-cols-[minmax(16rem,2fr)_minmax(0,3fr)] xl:grid-cols-[24rem_minmax(0,1fr)]"
                 : "max-w-sm"
             )}
           >
@@ -39,11 +42,13 @@ export default function AccountContainerPage() {
               isAdmin={account.isAdmin}
               email={account.user.email}
             />
-            {isCaregiver && (
-              <CaregiverAccount
-                key={account.user.id}
-                userId={account.user.id}
-              />
+            {guideRole && (
+              <div key={account.user.id} className="grid min-w-0 gap-5 sm:gap-6">
+                <GuideDialog role={guideRole} />
+                {guideRole === "caregiver" && (
+                  <CaregiverAccount userId={account.user.id} />
+                )}
+              </div>
             )}
           </div>
           <AccountSettings

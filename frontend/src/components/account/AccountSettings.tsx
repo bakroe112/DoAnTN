@@ -115,7 +115,7 @@ export function AccountSettings({
         <DialogHeader>
           <DialogTitle>Cài đặt</DialogTitle>
           <DialogDescription className="sr-only">
-            Tùy chỉnh ElderCare AI trên thiết bị này.
+            Tùy chỉnh Hestia trên thiết bị này.
           </DialogDescription>
         </DialogHeader>
         <Tabs.Root

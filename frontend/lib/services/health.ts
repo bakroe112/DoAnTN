@@ -1,5 +1,9 @@
 import { getServiceClient } from "./client"
-import { emptyHealthProfile, type HealthRecord } from "@/lib/types/health"
+import {
+  emptyHealthProfile,
+  type HealthMeasurements,
+  type HealthRecord,
+} from "@/lib/types/health"
 
 export const healthTextFields = [
   ["medical_history", "Tiền sử bệnh"],
@@ -47,21 +51,41 @@ export async function getHealthRecord(
 
 export async function saveHealthRecord(
   elderlyId: string,
-  record: HealthRecord
+  record: HealthRecord,
+  initialMeasurements: HealthMeasurements
 ) {
+  const { profile: current } = record
+  const measurements: Partial<HealthMeasurements> = {}
+  const keys = [
+    "weight_kg",
+    "height_cm",
+    "temperature_c",
+    "pulse_bpm",
+    "capillary_glucose_mmol_l",
+  ] as const
+  for (const key of keys) {
+    if (current[key] !== (initialMeasurements[key] ?? null)) {
+      measurements[key] = current[key]
+    }
+  }
+
+  const { blood_pressure_systolic, blood_pressure_diastolic } = current
+  //  The RPC accepts the two blood pressure values together, including when clearing them.
+  if (
+    blood_pressure_systolic !== (initialMeasurements.blood_pressure_systolic ?? null) ||
+    blood_pressure_diastolic !== (initialMeasurements.blood_pressure_diastolic ?? null)
+  ) {
+    measurements.blood_pressure_systolic = blood_pressure_systolic
+    measurements.blood_pressure_diastolic = blood_pressure_diastolic
+  }
+
   const profile = {
     ...Object.fromEntries(
-      healthTextFields.map(([key]) => [key, record.profile[key]])
+      healthTextFields.map(([key]) => [key, current[key]])
     ),
-    allergy_status: record.profile.allergy_status,
-    allergies: record.profile.allergies,
-    weight_kg: record.profile.weight_kg,
-    height_cm: record.profile.height_cm,
-    blood_pressure_systolic: record.profile.blood_pressure_systolic,
-    blood_pressure_diastolic: record.profile.blood_pressure_diastolic,
-    temperature_c: record.profile.temperature_c,
-    pulse_bpm: record.profile.pulse_bpm,
-    capillary_glucose_mmol_l: record.profile.capillary_glucose_mmol_l,
+    allergy_status: current.allergy_status,
+    allergies: current.allergies,
+    ...measurements,
   }
   const { error } = await getServiceClient().rpc("save_elderly_health", {
     p_elderly_id: elderlyId,

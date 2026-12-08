@@ -57,7 +57,7 @@ export default function SignInContainerPage() {
 
   return (
     <AuthLayout
-      title="Đăng nhập vào tài khoản của bạn"
+      title="Đăng nhập"
       footer="Chưa có tài khoản?"
       href={authLink("signup", redirect)}
       link="Đăng ký ngay"
@@ -88,7 +88,11 @@ export default function SignInContainerPage() {
           error={passwordError}
         />
         <FeedbackMessage>{formError}</FeedbackMessage>
-        <LoadingButton className="w-full" type="submit" pendingLabel={loading ? "Đang đăng nhập" : undefined}>
+        <LoadingButton
+          className="mx-auto flex w-full max-w-xs"
+          type="submit"
+          pendingLabel={loading ? "Đang đăng nhập" : undefined}
+        >
           Đăng nhập
         </LoadingButton>
       </form>

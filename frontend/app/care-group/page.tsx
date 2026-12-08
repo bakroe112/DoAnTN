@@ -2,7 +2,7 @@ import CareGroupContainerPage from "@/src/components/pages/CareGroup/page"
 import { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Nhom cham soc - ElderCare AI",
+  title: "Nhom cham soc",
   robots: { index: false, follow: false },
 }
 

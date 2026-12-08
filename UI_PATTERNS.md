@@ -1,4 +1,4 @@
-# ElderCare AI UI Patterns
+# Hestia UI Patterns
 
 ## Chọn cách hiển thị theo dữ liệu
 

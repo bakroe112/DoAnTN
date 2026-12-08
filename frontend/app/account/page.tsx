@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import AccountContainerPage from "@/src/components/pages/Account/page"
 
 export const metadata: Metadata = {
-  title: "Tài khoản - ElderCare AI",
+  title: "Tài khoản",
   robots: { index: false, follow: false },
 }
 

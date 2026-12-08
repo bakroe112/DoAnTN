@@ -29,6 +29,7 @@ export function HealthRecordForm({
   onCancel: () => void
 }) {
   const [value, setValue] = useState(record)
+  const [initialMeasurements] = useState(record.profile)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [allergyError, setAllergyError] = useState<string | null>(null)
@@ -55,10 +56,11 @@ export function HealthRecordForm({
     }
     setBusy(true)
     try {
-      await saveHealthRecord(value.profile.elderly_id, {
-        ...value,
-        profile: { ...value.profile, ...measurements },
-      })
+      await saveHealthRecord(
+        value.profile.elderly_id,
+        { ...value, profile: { ...value.profile, ...measurements } },
+        initialMeasurements
+      )
       onSaved()
     } catch (cause) {
       setError(errorMessage(cause, "Không thể lưu hồ sơ sức khỏe"))
@@ -82,7 +84,7 @@ export function HealthRecordForm({
       )}
       <fieldset disabled={busy || !canEdit} className="space-y-6">
         <HealthMeasurementFields
-          measurements={record.profile}
+          measurements={initialMeasurements}
           error={measurementError}
           onChange={() => setMeasurementError(null)}
         />

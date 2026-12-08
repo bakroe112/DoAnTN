@@ -37,7 +37,7 @@ export function CreateGroupCard({
 
   return (
     <Card className="mx-auto w-full max-w-md p-8 text-center">
-      <h2 className="text-xl font-semibold">Chào mừng đến ElderCare AI</h2>
+      <h2 className="text-xl font-semibold">Chào mừng đến Hestia</h2>
       <p className="mt-2 text-sm text-muted-foreground">
         Bạn chưa có nhóm chăm sóc đang hoạt động. Tạo nhóm để bắt đầu quản lý
         người cao tuổi.
