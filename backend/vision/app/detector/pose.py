@@ -1,4 +1,4 @@
-"""YOLO Pose lấy 17 khớp; ByteTrack giữ ID để không trộn hai người với nhau."""
+﻿"""YOLO Pose lấy 17 khớp; ByteTrack giữ ID để không trộn hai người với nhau."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -23,7 +23,7 @@ class PoseTracker:
         self.config = config
         p = config["pose"]
         if not Path(p["weights"]).is_file():
-            raise FileNotFoundError(f"Thiếu {p['weights']}. Chạy lệnh extract download-weights trước.")
+            raise FileNotFoundError(f"Thiếu {p['weights']}. Đặt trọng số YOLO Pose tại đường dẫn này.")
         self.model = YOLO(p["weights"], task="pose")
         if self.model.task != "pose":
             raise ValueError("Cần trọng số YOLO Pose, không phải YOLO detect.")
@@ -59,8 +59,8 @@ class PoseTracker:
                                             result.boxes.xyxy.cpu().numpy())]
 
 
-def iter_video_samples(path: str | Path, fps: float = 15):
-    """Lấy 5 mẫu mỗi giây từ video, giữ đúng thời gian và không lặp lại ảnh."""
+def iter_video_samples(path: str | Path, fps: float = 5):
+    """Lấy mẫu theo FPS cấu hình từ video, giữ đúng thời gian và không lặp lại ảnh."""
     cap = cv2.VideoCapture(str(path))
     try:
         if not cap.isOpened():
@@ -81,16 +81,3 @@ def iter_video_samples(path: str | Path, fps: float = 15):
             index += 1
     finally:
         cap.release()
-
-
-def verify_pose_weights(predictor, config: dict) -> str:
-    """Camera phải dùng cùng trọng số YOLO đã dùng để lấy dữ liệu train."""
-    from .data import file_sha256
-
-    expected = predictor.checkpoint.get("provenance", {}).get("pose_weights_sha256")
-    if not expected:
-        raise ValueError("Checkpoint is missing pose-weights provenance; retrain with preparation metadata.")
-    actual = file_sha256(Path(config["pose"]["weights"]))
-    if actual != expected:
-        raise ValueError("Pose weights changed since training; restore the trained YOLOv8-Pose weights.")
-    return actual

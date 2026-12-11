@@ -1,6 +1,5 @@
-ultralytics==8.3.0  // detect fall person  
-mediapipe==0.10.14  // detect pose - face - hand
-opencv-python-headless==4.10.0.84  // Image/Video/Camera Processing
-httpx==0.27.0  // send data to backend
-numpy==1.26.4  // matrix process
-python-dotenv==1.0.1  // read .env
+ultralytics
+opencv-python
+numpy
+torch
+lap>=0.5.12

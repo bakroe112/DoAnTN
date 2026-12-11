@@ -1,7 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from collections import deque
 from datetime import datetime, timezone
-from pathlib import Path
 from queue import Full
 from threading import Event, Lock, Thread
 import time
@@ -105,13 +104,9 @@ class CameraWorker:
             return
         try:
             if self.detector is None:
-                if not Path(self.settings.checkpoint).is_file():
-                    raise FileNotFoundError()
                 from vision.app.detector.fall_detector import FallDetector
-                self.detector = FallDetector(self.settings.checkpoint, self.settings.model_config)
-                logger.info("Camera model ready: version=%s threshold=%.2f sequence=%s",
-                            self.detector.predictor.checkpoint["format_version"],
-                            self.detector.predictor.threshold, self.detector.config["sequence"])
+                self.detector = FallDetector(self.settings.vision_config)
+                logger.info("Camera fall rules ready: fps=%s", self.detector.config["sequence"]["fps"])
             if self.generation != generation:
                 self.detector.reset()
                 self.generation = generation
@@ -142,7 +137,7 @@ class CameraWorker:
                         "group_id": self.camera["group_id"], "camera_name": self.camera["name"],
                         "event_type": "fall",
                         "occurred_at": occurred_at, "track_id": result.track_id,
-                        "confidence": result.event_confidence,
+                        "confidence": None,
                         "video_status": "failed",
                     }
                     if self.video_buffer:

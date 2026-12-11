@@ -1,7 +1,0 @@
-# Use the existing CUDA-enabled torch in backend/venv. Install a CUDA wheel
-# separately if setting up a fresh machine; pip's torch can be CPU-only.
-ultralytics==8.4.173
-opencv-python-headless==5.0.0.93
-numpy==2.5.3
-torch==2.11.0
-lap==0.5.12
