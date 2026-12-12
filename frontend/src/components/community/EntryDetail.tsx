@@ -62,14 +62,14 @@ export function EntryDetail({ id, editing = false }: { id: string; editing?: boo
         ) : (
           entry && (
             <>
-              <article className="space-y-5 rounded-card border bg-card p-4 sm:p-6">
+              <article className="space-y-5 card-background rounded-card border bg-card p-4 sm:p-6">
                 <p className="text-sm text-brand-ink">
                   {ENTRY_LABELS[entry.kind]} · {STATUS_LABELS[entry.status]}
                   {!entry.is_open ? " · Đã đóng / ngừng nhận việc" : ""}
                 </p>
                 <PageHeader
                   title={entry.title}
-                  description={`${entry.author_name} · ${displayTime(entry.created_at)}`}
+                  metadata={`${entry.author_name} · ${displayTime(entry.created_at)}`}
                 />
                 <p className="leading-relaxed wrap-anywhere whitespace-pre-wrap">{entry.body}</p>
                 {entry.kind !== "knowledge" && <CriteriaSummary value={entry.criteria} />}

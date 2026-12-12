@@ -128,7 +128,7 @@ export default function MedicationCalendar({
             : "Không có lịch uống thuốc trong khoảng đang xem."}
         </p>
       )}
-      <div className="overflow-hidden rounded-card border bg-card">
+      <div className="overflow-hidden card-background rounded-card border bg-card">
         <FullCalendar
           {...medicationCalendarOptions}
           initialDate={initial.date}

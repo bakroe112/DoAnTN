@@ -60,7 +60,7 @@ export function OwnerTransferDetails({
   return (
     <section
       className={
-        hasDetails ? "space-y-3 rounded-card border p-3 text-sm" : undefined
+        hasDetails ? "space-y-3 card-background rounded-card border bg-card p-3 text-sm" : undefined
       }
       aria-label="Thông tin chuyển khoản"
     >

@@ -11,7 +11,6 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
-  SheetDescription,
   SheetFooter,
 } from "@/src/components/ui/sheet"
 import { NotificationHistoryList } from "./NotificationHistoryList"
@@ -44,9 +43,6 @@ export function NotificationHistoryPanel({
       >
         <SheetHeader className="border-b px-5 pr-14">
           <SheetTitle>Lịch sử thông báo</SheetTitle>
-          <SheetDescription>
-            Các lần nhắc uống thuốc của bạn, mới nhất trước.
-          </SheetDescription>
         </SheetHeader>
         <div className="flex items-center justify-between gap-2 px-5 py-3 text-sm">
           <span className="text-muted-foreground">

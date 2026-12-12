@@ -5,6 +5,7 @@ import { useCommunity } from "@/lib/hooks/use-community"
 import { cn } from "@/lib/utils"
 import { AccountProfile } from "@/src/components/account/AccountProfile"
 import { AccountSettings } from "@/src/components/account/AccountSettings"
+import { SupportRequestDialog } from "@/src/components/account/SupportRequestDialog"
 import { CaregiverAccount } from "@/src/components/caregiver/CaregiverAccount"
 import { GuideDialog } from "@/src/components/getting-started/GuideDialog"
 import { PageHeader } from "@/src/components/ui/page-header"
@@ -44,7 +45,10 @@ export default function AccountContainerPage() {
             />
             {guideRole && (
               <div key={account.user.id} className="grid min-w-0 gap-5 sm:gap-6">
-                <GuideDialog role={guideRole} />
+                <div className="flex flex-wrap gap-3">
+                  <GuideDialog role={guideRole} />
+                  {account.identity?.active && <SupportRequestDialog />}
+                </div>
                 {guideRole === "caregiver" && (
                   <CaregiverAccount userId={account.user.id} />
                 )}

@@ -45,7 +45,6 @@ export function CommunityFeed({ directory = false }: { directory?: boolean }) {
       <div className={cn("workspace space-y-5", directory ? "max-w-6xl" : "lg:max-w-[70%]")}>
         <PageHeader
           title={directory ? "Tìm người chăm sóc" : "Bảng tin cộng đồng"}
-          description={directory ? "Tìm hồ sơ đã duyệt theo khu vực, kỹ năng và lịch chăm sóc." : undefined}
           actions={
             <div className="flex flex-wrap items-center gap-2">
               {directory && <DirectoryFilters value={filters} onChange={updateFilters} />}
@@ -63,7 +62,7 @@ export function CommunityFeed({ directory = false }: { directory?: boolean }) {
           }
         />
         {!directory && (
-          <div className="rounded-card border bg-card">
+          <div className="card-background rounded-card border bg-card">
             <div
               role="group"
               aria-label="Hiển thị bài đăng"
@@ -125,7 +124,7 @@ export function CommunityFeed({ directory = false }: { directory?: boolean }) {
           <ul
             role="list"
             aria-label={directory ? "Hồ sơ người chăm sóc" : "Bài đăng cộng đồng"}
-            className={directory ? "grid items-start gap-4 lg:grid-cols-2" : "divide-y rounded-card border bg-card"}
+            className={directory ? "grid items-start gap-4 lg:grid-cols-2" : "divide-y card-background rounded-card border bg-card"}
           >
             {entries.data.map((entry) => (
               <li key={entry.id} className="min-w-0">

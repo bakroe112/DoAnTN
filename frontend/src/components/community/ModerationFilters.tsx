@@ -22,7 +22,7 @@ export function ModerationFilters({
 }) {
   const set = (key: keyof ModerationFilter, next: string) => onChange({ ...value, [key]: next })
   return (
-    <div className="space-y-3 rounded-card border bg-card p-4">
+    <div className="space-y-3 card-background rounded-card border bg-card p-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <FormField label="Loại nội dung">
           <NativeSelect value={value.kind} onChange={(e) => set("kind", e.target.value)}>

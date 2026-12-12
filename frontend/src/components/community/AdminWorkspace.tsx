@@ -13,9 +13,15 @@ import { EntryReview } from "./EntryReview"
 import { CommunityGate, Pagination } from "./CommunityShared"
 import { AdminAccounts } from "./AdminAccounts"
 import { AdminReports } from "./AdminReports"
+import { AdminSupportRequests } from "./AdminSupportRequests"
 import { ModerationFilters, INITIAL_MODERATION_FILTER } from "./ModerationFilters"
 
-const tabs = { content: "Duyệt nội dung", accounts: "Tài khoản", reports: "Báo cáo vi phạm" }
+const tabs = {
+  content: "Duyệt nội dung",
+  accounts: "Tài khoản",
+  reports: "Báo cáo vi phạm",
+  support: "Yêu cầu hỗ trợ",
+}
 export function AdminWorkspace({ tab = "content" }: { tab?: AdminTab }) {
   const account = useCommunity()
   const [filters, setFilters] = useState(INITIAL_MODERATION_FILTER)
@@ -29,8 +35,7 @@ export function AdminWorkspace({ tab = "content" }: { tab?: AdminTab }) {
     <CommunityGate account={account}>
       <div className="workspace max-w-6xl space-y-5">
         <PageHeader
-          title="Quản trị hệ thống"
-          description="Quản lý tài khoản, duyệt nội dung và xử lý báo cáo từ cộng đồng."
+          title={tab === "support" ? tabs.support : "Quản trị hệ thống"}
           actions={
             account.isAdmin && tab === "content" ? (
               <ButtonLink href="/admin/new">Viết bài chia sẻ</ButtonLink>
@@ -46,6 +51,8 @@ export function AdminWorkspace({ tab = "content" }: { tab?: AdminTab }) {
                 <AdminAccounts />
               ) : tab === "reports" ? (
                 <AdminReports />
+              ) : tab === "support" ? (
+                <AdminSupportRequests />
               ) : (
                 <div className="space-y-4">
                   <ModerationFilters

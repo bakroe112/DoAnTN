@@ -84,7 +84,7 @@ export function NotificationSettings({ userId }: { userId: string }) {
 
   return (
     <section
-      className="space-y-3 rounded-card border bg-card p-4"
+      className="space-y-3 card-background rounded-card border bg-card p-4"
       aria-labelledby="notifications-title"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">

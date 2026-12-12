@@ -8,7 +8,11 @@ function Star({ filled }: { filled: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={filled ? "text-brand-ink" : "text-muted-foreground"}
+      className={
+        filled
+          ? "text-[color:color-mix(in_srgb,var(--danger-ink)_72%,var(--foreground))] dark:text-[color:color-mix(in_srgb,var(--danger-ink)_77%,var(--card))]"
+          : "text-muted-foreground"
+      }
     >
       {filled ? "✦" : "✧"}
     </span>
@@ -26,14 +30,11 @@ export function AllergySeverityDisplay({ value }: { value?: AllergySeverity }) {
           <Star key={level} filled={value != null && level <= value} />
         ))}
       </span>
-      <span>
-        {value ? (
-          <>
-          </>
-        ) : (
-          "Chưa đánh giá"
-        )}
-      </span>
+      {value != null ? (
+        <span className="sr-only">Mức độ nghiêm trọng: {value}/5 sao</span>
+      ) : (
+        <span>Chưa đánh giá</span>
+      )}
     </p>
   )
 }
@@ -62,7 +63,7 @@ export function AllergySeverityPicker({
                 className="peer sr-only"
               />
               <span className="sr-only">{level} sao</span>
-              <span className="grid size-10 place-items-center rounded-lg text-2xl leading-none peer-checked:bg-brand-soft peer-focus-visible:outline-2 peer-focus-visible:outline-brand-ink peer-disabled:opacity-50 hover:bg-surface-secondary">
+              <span className="grid size-10 place-items-center rounded-lg text-2xl leading-none peer-checked:bg-danger-soft peer-focus-visible:outline-2 peer-focus-visible:outline-brand-ink peer-disabled:opacity-50 hover:bg-surface-secondary">
                 <Star filled={value != null && level <= value} />
               </span>
             </label>

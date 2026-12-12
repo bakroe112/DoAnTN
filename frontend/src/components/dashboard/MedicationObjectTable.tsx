@@ -22,7 +22,6 @@ export function MedicationObjectTable({
           reportNumber(items.reduce((sum, item) => sum + item.values[index], 0))
         )
       }
-      description="Các lượt ghi nhận trong khoảng ngày đã chọn (UTC+7)."
       detail={(item) => <MedicationGroupDetails group={item} />}
     />
   )

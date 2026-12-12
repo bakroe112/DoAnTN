@@ -81,10 +81,11 @@
 }
 
 .preview {
+  composes: card-background from global;
   padding: 0.875rem;
   border: 1px solid var(--border);
   border-radius: var(--card-radius);
-  background: var(--background);
+  background-color: var(--card);
 }
 
 .slots {

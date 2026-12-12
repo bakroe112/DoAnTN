@@ -12,7 +12,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@/src/components/ui/dialog"
 import { ElderlyFormFields, initialElderlyForm } from "./ElderlyFormFields"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
@@ -97,9 +96,6 @@ export function ElderlyFormDialog(props: Props) {
               ? "Sửa thông tin người cao tuổi"
               : "Thêm người cao tuổi"}
           </DialogTitle>
-          <DialogDescription>
-            Thông tin người cao tuổi trong nhóm chăm sóc
-          </DialogDescription>
         </DialogHeader>
         {props.open && (
           <ElderlyForm

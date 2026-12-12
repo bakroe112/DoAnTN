@@ -61,13 +61,8 @@ export function EntryForm({ initial, profile = false }: { initial?: CommunityEnt
                   ? "Chỉnh sửa bài đăng"
                   : "Viết bài mới"
           }
-          description={
-            adminEditing
-              ? "Giữ nguyên tác giả. Lưu thay đổi sẽ đưa nội dung về chờ duyệt trước khi xuất bản lại."
-              : "Nội dung cần được admin duyệt trước khi xuất hiện trong tìm kiếm và bảng tin."
-          }
         />
-        <form onSubmit={save} className="space-y-5 rounded-card border bg-card p-4 sm:p-6">
+        <form onSubmit={save} className="space-y-5 card-background rounded-card border bg-card p-4 sm:p-6">
           {!profile && (
             <FormField label="Loại bài">
               <NativeSelect

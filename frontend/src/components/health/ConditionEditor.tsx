@@ -59,7 +59,7 @@ export function ConditionEditor({
       {conditions.map((condition, index) => (
         <fieldset
           key={condition.id}
-          className="grid gap-3 rounded-card border p-4 sm:grid-cols-2"
+          className="grid gap-3 card-background rounded-card border bg-card p-4 sm:grid-cols-2"
         >
           <FormField label="Tên bệnh *">
             <Input

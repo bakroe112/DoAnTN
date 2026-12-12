@@ -39,7 +39,7 @@ export function AdminAccounts() {
       ) : resource.error ? (
         <LoadError message={resource.error} retry={resource.refresh} />
       ) : resource.data?.length ? (
-        <ul className="divide-y rounded-card border bg-card">
+        <ul className="divide-y card-background rounded-card border bg-card">
           {resource.data.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="min-w-0">

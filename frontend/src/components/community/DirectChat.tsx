@@ -88,7 +88,6 @@ export function DirectChat({
     <section className={styles.thread} aria-label={`Hội thoại với ${peer}`}>
       <ConversationHeader
         title={peer}
-        description="Tin nhắn riêng"
         leading={<ConversationAvatar name={peer} className="size-12 text-sm" />}
       />
       {own && (

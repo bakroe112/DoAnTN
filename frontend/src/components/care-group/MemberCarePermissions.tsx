@@ -11,7 +11,6 @@ import { Badge } from "@/src/components/ui/badge"
 import {
   PersistentDialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -97,9 +96,6 @@ export function MemberCarePermissions({
             <HugeiconsIcon icon={UserGroupIcon} size={22} aria-hidden="true" />
           </span>
           <DialogTitle className="text-xl">Quyền chăm sóc</DialogTitle>
-          <DialogDescription>
-            Chọn những công việc thành viên được phép quản lý trong nhóm.
-          </DialogDescription>
         </DialogHeader>
         <form
           onSubmit={(e) => {

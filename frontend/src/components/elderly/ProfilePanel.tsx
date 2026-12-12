@@ -32,7 +32,7 @@ export function ProfilePanel({
   "aria-label": label,
 }: {
   title: ReactNode
-  icon: ComponentProps<typeof HugeiconsIcon>["icon"]
+  icon?: ComponentProps<typeof HugeiconsIcon>["icon"]
   children: ReactNode
   className?: string
   bodyClassName?: string
@@ -42,7 +42,7 @@ export function ProfilePanel({
   return (
     <section aria-label={label} className={cn(styles.panel, className)}>
       <Heading className={styles.panelTitle}>
-        <HugeiconsIcon icon={icon} aria-hidden="true" />
+        {icon && <HugeiconsIcon icon={icon} aria-hidden="true" />}
         <span>{title}</span>
       </Heading>
       <div className={cn(styles.panelBody, bodyClassName)}>{children}</div>

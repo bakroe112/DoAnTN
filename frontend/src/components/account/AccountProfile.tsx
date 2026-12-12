@@ -76,11 +76,11 @@ export function AccountProfile({
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Chỉnh sửa hồ sơ</DialogTitle>
-              <DialogDescription>
-                {isAdmin
-                  ? "Cập nhật ảnh đại diện, họ tên và số điện thoại."
-                  : "Thành viên cùng nhóm chăm sóc có thể xem họ tên và số điện thoại của bạn."}
-              </DialogDescription>
+              {!isAdmin && (
+                <DialogDescription>
+                  Thành viên cùng nhóm chăm sóc có thể xem họ tên và số điện thoại của bạn.
+                </DialogDescription>
+              )}
             </DialogHeader>
             <AccountForm
               profile={profile}

@@ -99,7 +99,7 @@ export function CommentThread({
       id="binh-luan"
       tabIndex={-1}
       aria-label="Bình luận"
-      className="scroll-mt-20 space-y-4 rounded-card border bg-card p-4 sm:p-6"
+      className="scroll-mt-20 space-y-4 card-background rounded-card border bg-card p-4 sm:p-6"
     >
       <h2 className="text-lg font-semibold">Bình luận ({resource.data?.total ?? 0})</h2>
       {!readOnly && (

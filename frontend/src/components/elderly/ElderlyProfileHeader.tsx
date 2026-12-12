@@ -72,10 +72,10 @@ export function ElderlyProfileHeader({
       <PageHeader
         as={as}
         title={profile.full_name}
-        description={
+        metadata={
           profile.date_of_birth
             ? `Ngày sinh ${profile.date_of_birth.split("-").reverse().join("/")}`
-            : "Hồ sơ người cao tuổi"
+            : undefined
         }
         leading={
           onAvatarSaved ? (
@@ -119,7 +119,7 @@ export function ElderlyProfileHeader({
           ) : actions
         }
         className={styles.identity}
-        descriptionClassName="tabular-nums"
+        metadataClassName="tabular-nums"
       />
       <FeedbackMessage variant={feedback?.variant}>
         {feedback?.message}

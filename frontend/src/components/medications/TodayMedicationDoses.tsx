@@ -75,7 +75,7 @@ export function TodayMedicationDoses({ doses, now, onRecord }: Props) {
       <PageHeader
         as="h3"
         title="Lịch uống hôm nay"
-        description={
+        metadata={
           doses.length > 0
             ? `${pending.length} liều cần ghi nhận · Giờ Việt Nam`
             : undefined

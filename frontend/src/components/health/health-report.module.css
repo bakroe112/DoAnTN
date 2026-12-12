@@ -1,4 +1,5 @@
 .report {
+  composes: card-background from global;
   --report-line: color-mix(in srgb, var(--foreground) 24%, var(--border));
   --report-muted: var(--supporting-ink);
   --report-tint: var(--surface-secondary);
@@ -6,7 +7,7 @@
   padding: clamp(0.875rem, 3.5vw, 2rem);
   border: 1px solid var(--report-line);
   border-radius: var(--card-radius);
-  background: var(--card);
+  background-color: var(--card);
   color: var(--foreground);
   font-size: 0.875rem;
   line-height: 1.5;

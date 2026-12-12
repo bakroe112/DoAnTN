@@ -11,7 +11,6 @@ import {
   Sheet,
   SheetClose,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -163,7 +162,6 @@ export default function AppSidebar({
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Menu điều hướng</SheetTitle>
-            <SheetDescription>Chọn mục cần mở trong Hestia.</SheetDescription>
           </SheetHeader>
           <SidebarHeader className="px-3 py-2">
             <SheetClose render={<Button variant="ghost" className={toggleClass} aria-label="Đóng menu điều hướng" />}>

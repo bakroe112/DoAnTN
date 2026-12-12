@@ -9,7 +9,6 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
-  SheetDescription,
   SheetTrigger,
 } from "@/src/components/ui/sheet"
 import { ReportTable } from "./ReportTable"
@@ -22,7 +21,6 @@ export function ReportObjectTable<T extends { id: string; name: string }>({
   values,
   totals,
   detail,
-  description,
   search = true,
 }: {
   caption: string
@@ -32,7 +30,6 @@ export function ReportObjectTable<T extends { id: string; name: string }>({
   values: (item: T) => ReactNode[]
   totals?: (items: T[]) => ReactNode[]
   detail: (item: T) => ReactNode
-  description: string
   search?: boolean
 }) {
   const [query, setQuery] = useState("")
@@ -98,7 +95,6 @@ export function ReportObjectTable<T extends { id: string; name: string }>({
             <SheetTitle className="pr-8 break-words">
               {selected.name}
             </SheetTitle>
-            <SheetDescription>{description}</SheetDescription>
           </SheetHeader>
           <div
             key={selected.id}

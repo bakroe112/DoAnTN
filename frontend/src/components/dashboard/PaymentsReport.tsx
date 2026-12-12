@@ -26,11 +26,6 @@ export function PaymentsReport({
     <ReportSection
       id="payments-report"
       title="Thanh toán"
-      description={
-        isOwner
-          ? "Các khoản đã ghi nhận thanh toán trong nhóm, theo ngày thanh toán. Không bao gồm lương phải trả, hóa đơn hoặc công nợ."
-          : "Chỉ hiển thị các khoản đã ghi nhận thanh toán dành cho bạn trong nhóm, theo ngày thanh toán. Không phải bảng tính lương hoặc công nợ."
-      }
       resource={resource}
       empty={!data?.recordCount}
     >

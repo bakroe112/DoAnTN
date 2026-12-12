@@ -84,11 +84,11 @@ export function BankAccountDialog({
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>
-            {removing
-              ? `${account?.bank_name} · ${account?.account_number}`
-              : "Bạn có thể chọn lại tài khoản này ở bất kỳ nhóm chăm sóc nào của mình."}
-          </DialogDescription>
+          {removing && (
+            <DialogDescription>
+              {account?.bank_name} · {account?.account_number}
+            </DialogDescription>
+          )}
         </DialogHeader>
         <form className="space-y-4" onSubmit={submit}>
           {!removing && (

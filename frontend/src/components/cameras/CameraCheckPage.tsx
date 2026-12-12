@@ -24,7 +24,6 @@ export default function CameraCheckPage() {
     <div className="workspace space-y-4">
       <PageHeader
         title="Theo dõi camera"
-        description="Theo dõi camera và các dấu hiệu cần kiểm tra trong nhóm chăm sóc."
       />
       {auth.loading || group.loading ? (
         <PageLoading />

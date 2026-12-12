@@ -21,7 +21,6 @@ export function TaskObjectTable({ report }: { report: TodoReport }) {
         reportPercent(report.recordCount, report.recordCount),
         reportNumber(items.reduce((sum, item) => sum + item.highPriority, 0)),
       ]}
-      description="Công việc cá nhân trong khoảng ngày lên lịch đã chọn. Trạng thái phản ánh hiện tại."
       detail={(item) => <TaskGroupDetails group={item} />}
     />
   )

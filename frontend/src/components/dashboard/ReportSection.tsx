@@ -11,17 +11,15 @@ import styles from "./dashboard.module.css"
 export function ReportHeading({
   id,
   title,
-  description,
   nested,
 }: {
   id: string
   title: string
-  description?: string
   nested?: boolean
 }) {
   const Heading = nested ? "h3" : "h2"
   return (
-    <div className="space-y-1 border-b border-border pb-3">
+    <div className="border-b border-border pb-3">
       <Heading
         id={id}
         className={
@@ -30,11 +28,6 @@ export function ReportHeading({
       >
         {title}
       </Heading>
-      {description && (
-        <p className="max-w-[70ch] text-sm text-muted-foreground">
-          {description}
-        </p>
-      )}
     </div>
   )
 }
@@ -42,7 +35,6 @@ export function ReportHeading({
 export function ReportSection<T>({
   id,
   title,
-  description,
   resource,
   empty,
   children,
@@ -50,7 +42,6 @@ export function ReportSection<T>({
 }: {
   id: string
   title: string
-  description?: string
   resource: ReportResource<T>
   empty: boolean
   children: ReactNode
@@ -59,12 +50,7 @@ export function ReportSection<T>({
   const error = resource.error || resource.refreshError
   return (
     <section aria-labelledby={id} className="min-w-0 space-y-4">
-      <ReportHeading
-        id={id}
-        title={title}
-        description={description}
-        nested={nested}
-      />
+      <ReportHeading id={id} title={title} nested={nested} />
       {resource.loading ? (
         <PageLoading />
       ) : error ? (

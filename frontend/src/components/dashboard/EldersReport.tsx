@@ -73,7 +73,6 @@ export function EldersReport({
               reportNumber(person.takenCount),
             ]}
             totals={healthTotals}
-            description="Sức khỏe hiện tại và lịch sử uống thuốc toàn bộ. Số lần uống chỉ tính các lượt Taken."
             detail={(person) => <ElderHealthDetails person={person} />}
           />
         </>

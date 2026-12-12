@@ -12,7 +12,7 @@ export function CameraManagement({ cameras, busy, onEdit, onToggle, onDelete }: 
   onToggle: (camera: Camera) => void; onDelete: (camera: Camera) => void
 }) {
   return (
-    <details className="rounded-card border bg-card px-4 py-3">
+    <details className="card-background rounded-card border bg-card px-4 py-3">
       <summary className="cursor-pointer text-sm font-medium">Quản lý camera ({cameras.length})</summary>
       <ul className="mt-3 divide-y">
         {!cameras.length && <li className="py-2 text-sm text-muted-foreground">Chưa thêm camera nào.</li>}

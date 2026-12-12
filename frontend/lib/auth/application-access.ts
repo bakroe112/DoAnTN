@@ -1,7 +1,12 @@
 import type { AccountRole } from "../types/caregiver"
 
 export type ApplicationRole = AccountRole | "admin"
-export const ADMIN_PAGES = { content: "/admin", accounts: "/admin/accounts", reports: "/admin/reports" } as const
+export const ADMIN_PAGES = {
+  content: "/admin",
+  accounts: "/admin/accounts",
+  reports: "/admin/reports",
+  support: "/admin/support",
+} as const
 export type AdminTab = keyof typeof ADMIN_PAGES
 
 export function applicationRole(isAdmin: boolean, accountRole?: AccountRole): ApplicationRole | null {

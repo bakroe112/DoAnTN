@@ -4,7 +4,7 @@ import { useState } from "react"
 import { communityWrite } from "@/lib/services/community/entries"
 import { useCommunityAction } from "@/lib/hooks/use-community"
 import { Button } from "@/src/components/ui/button"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/src/components/ui/dialog"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/src/components/ui/dialog"
 import { FormField } from "@/src/components/ui/form-field"
 import { Textarea } from "@/src/components/ui/textarea"
 import { ActionError } from "./CommunityShared"
@@ -28,7 +28,6 @@ export function ReportButton({ id, kind }: { id: string; kind: "entry" | "commen
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Báo cáo nội dung</DialogTitle>
-            <DialogDescription>Admin sẽ xem nội dung và lý do bạn gửi để xử lý.</DialogDescription>
           </DialogHeader>
           <form
             className="space-y-3"

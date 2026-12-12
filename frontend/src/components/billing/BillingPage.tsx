@@ -26,14 +26,13 @@ export default function BillingPage() {
     <div className={cn("workspace space-y-5", styles.workspace)}>
       <PageHeader
         title="Thanh toán chăm sóc"
-        className="card-heading rounded-card border px-4 py-5 sm:px-6"
+        className="card-background rounded-card border bg-card px-4 py-5 sm:px-6"
         leading={
           <IconTile
             icon={Invoice01Icon}
             className="size-11 sm:size-14 [&>svg]:size-6"
           />
         }
-        description="Theo dõi tiền chăm sóc và các khoản thêm đã thanh toán."
         actions={
           !auth.loading &&
           !group.loading &&

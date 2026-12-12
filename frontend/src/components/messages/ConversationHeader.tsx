@@ -3,20 +3,20 @@ import { PageHeader } from "@/src/components/ui/page-header"
 
 export function ConversationHeader({
   title,
-  description,
+  metadata,
   leading,
 }: {
   title: string
-  description: string
+  metadata?: string
   leading: ReactNode
 }) {
   return (
     <PageHeader
       as="h2"
       title={title}
-      description={description}
+      metadata={metadata}
       leading={leading}
-      className="card-heading rounded-card border p-3 sm:p-4"
+      className="card-background rounded-card border bg-card p-3 sm:p-4"
     />
   )
 }

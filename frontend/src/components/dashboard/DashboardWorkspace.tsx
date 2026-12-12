@@ -107,7 +107,7 @@ export function DashboardWorkspace({
     ),
   }
   return (
-    <div className="min-w-0 space-y-5">
+    <div className="min-w-0 space-y-4">
       <DashboardFilters
         groupSelector={groupSelector}
         filter={filter}

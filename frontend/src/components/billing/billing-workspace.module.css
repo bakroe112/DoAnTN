@@ -24,14 +24,6 @@
   gap: 1rem;
 }
 
-.workspace [data-slot="metric-card"] {
-  background: var(--card);
-}
-
-.workspace [data-slot="metric-card"] dt {
-  color: var(--foreground);
-}
-
 @container billing-workspace (min-width: 29rem) {
   .workspace [data-slot="metric-grid"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));

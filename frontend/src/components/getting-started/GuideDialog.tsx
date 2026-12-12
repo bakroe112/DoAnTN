@@ -2,9 +2,8 @@
 
 import { useState } from "react"
 import { BookOpen01Icon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
 import type { AccountRole } from "@/lib/types/caregiver"
-import { Button } from "@/src/components/ui/button"
+import { ShortcutButton } from "@/src/components/shared/shortcut-button"
 import {
   Dialog,
   DialogContent,
@@ -35,20 +34,8 @@ export function GuideDialog({
   return (
     <Dialog open={open ?? replaying} onOpenChange={changeOpen}>
       {open === undefined && (
-        <DialogTrigger
-          render={
-            <Button
-              variant="outline"
-              className="h-auto min-h-24 w-28 flex-col gap-2 justify-self-start rounded-card bg-card px-3 py-4 text-center whitespace-normal"
-            />
-          }
-        >
-          <HugeiconsIcon
-            icon={BookOpen01Icon}
-            aria-hidden="true"
-            className="size-7 text-brand-ink"
-          />
-          <span>Hướng dẫn</span>
+        <DialogTrigger render={<ShortcutButton icon={BookOpen01Icon} />}>
+          Hướng dẫn
         </DialogTrigger>
       )}
       <DialogContent className="max-w-5xl motion-reduce:animate-none">

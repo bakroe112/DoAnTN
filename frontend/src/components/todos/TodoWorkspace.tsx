@@ -98,7 +98,7 @@ export function TodoWorkspace({ userId }: { userId: string }) {
   return (
     <div className={cn("workspace max-w-7xl space-y-5", styles.workspace)}>
       <PageHeader
-        className="card-heading rounded-card border px-4 py-5 sm:px-6"
+        className="card-background rounded-card border bg-card px-4 py-5 sm:px-6"
         leading={
           <IconTile
             icon={TaskDaily01Icon}
@@ -106,7 +106,6 @@ export function TodoWorkspace({ userId }: { userId: string }) {
           />
         }
         title="Công việc"
-        description="Danh sách cá nhân, chỉ bạn có thể xem và quản lý."
         actions={
           <Button disabled={disabled} onClick={() => edit(null)}>
             <HugeiconsIcon icon={Add01Icon} aria-hidden="true" />

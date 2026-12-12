@@ -3,7 +3,7 @@
 import { useResource } from "@/lib/hooks/use-resource"
 import { accountDetails } from "@/lib/services/community/admin"
 import { displayTime, CARE_SKILLS } from "@/lib/community/constants"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/src/components/ui/dialog"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/src/components/ui/dialog"
 import { DetailsList } from "@/src/components/ui/details-list"
 import { LoadingState, LoadError } from "@/src/components/ui/resource-state"
 import { ProfileAvatar } from "../account/ProfileAvatar"
@@ -23,7 +23,6 @@ export function AccountInfoDialog({ accountId, onClose }: { accountId: string | 
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Thông tin tài khoản</DialogTitle>
-          <DialogDescription>Thông tin liên hệ, trạng thái và hồ sơ nghề nghiệp của tài khoản.</DialogDescription>
         </DialogHeader>
         {resource.loading ? (
           <LoadingState />

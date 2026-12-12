@@ -37,14 +37,14 @@ export default function CareGroupContainerPage() {
     <div className={cn("workspace space-y-5", styles.workspace)}>
       <PageHeader
         title="Quản lý nhóm chăm sóc"
-        className="card-heading rounded-card border px-4 py-5 sm:px-6"
+        className="card-background rounded-card border bg-card px-4 py-5 sm:px-6"
         leading={
           <IconTile
             icon={UserGroupIcon}
             className="size-11 sm:size-14 [&>svg]:size-6"
           />
         }
-        description={
+        metadata={
           <>
             <span className="font-semibold text-foreground">
               {group.currentGroup.name}

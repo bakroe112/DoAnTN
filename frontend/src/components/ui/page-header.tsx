@@ -3,21 +3,21 @@ import { cn } from "@/lib/utils"
 
 export function PageHeader({
   title,
-  description,
+  metadata,
   actions,
   leading,
   className,
   titleClassName,
-  descriptionClassName,
+  metadataClassName,
   as: Heading = "h1",
 }: {
   title: ReactNode
-  description?: ReactNode
+  metadata?: ReactNode
   actions?: ReactNode
   leading?: ReactNode
   className?: string
   titleClassName?: string
-  descriptionClassName?: string
+  metadataClassName?: string
   as?: "h1" | "h2" | "h3"
 }) {
   return (
@@ -37,14 +37,14 @@ export function PageHeader({
         >
           {title}
         </Heading>
-        {description && (
+        {metadata && (
           <p
             className={cn(
               "text-body max-w-[70ch] wrap-anywhere text-muted-foreground",
-              descriptionClassName
+              metadataClassName
             )}
           >
-            {description}
+            {metadata}
           </p>
         )}
       </div>

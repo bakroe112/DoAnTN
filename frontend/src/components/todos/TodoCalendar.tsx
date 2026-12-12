@@ -148,7 +148,7 @@ export default function TodoCalendar({
             Không có công việc phù hợp trong khoảng lịch đang xem.
           </p>
         )}
-        <div className="overflow-hidden rounded-card border bg-card">
+        <div className="overflow-hidden card-background rounded-card border bg-card">
           <FullCalendar
             ref={ref}
             {...todoCalendarOptions}

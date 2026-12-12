@@ -13,7 +13,6 @@ import { errorMessage } from "@/lib/utils/error-message"
 import {
   PersistentDialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/src/components/ui/dialog"
@@ -92,9 +91,6 @@ export function PaymentFormDialog({
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Ghi nhận thanh toán</DialogTitle>
-          <DialogDescription>
-            Lưu khoản tiền đã thanh toán cho caregiver. Số tiền tính bằng VND.
-          </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           <fieldset disabled={busy || paymentRecorded} className="space-y-4">

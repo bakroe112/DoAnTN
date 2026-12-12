@@ -6,7 +6,6 @@ import { errorMessage } from "@/lib/utils/error-message"
 import {
   PersistentDialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/src/components/ui/dialog"
@@ -56,9 +55,6 @@ export function ReceiptUploadDialog({
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Tải biên lai thanh toán</DialogTitle>
-          <DialogDescription>
-            Đính kèm một biên lai cho khoản thanh toán đã ghi nhận.
-          </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           <ReceiptFileField

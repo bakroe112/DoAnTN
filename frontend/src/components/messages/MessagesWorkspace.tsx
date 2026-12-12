@@ -27,7 +27,6 @@ export function MessagesWorkspace({
     >
       <ConversationHeader
         title={groupName}
-        description="Tin nhắn nhóm"
         leading={
           <span className="grid size-12 shrink-0 place-items-center rounded-full border bg-surface-secondary text-brand-ink">
             <HugeiconsIcon

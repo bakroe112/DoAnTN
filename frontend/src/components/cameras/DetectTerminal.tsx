@@ -21,7 +21,7 @@ export function DetectTerminal({
   return (
     <section
       aria-labelledby="detect-terminal-heading"
-      className="min-w-0 overflow-hidden rounded-card border bg-card"
+      className="min-w-0 overflow-hidden card-background rounded-card border bg-card"
     >
       <div className="space-y-1 border-b px-4 py-3">
         <h2 id="detect-terminal-heading" className="text-lg font-semibold">

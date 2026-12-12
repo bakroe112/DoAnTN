@@ -17,7 +17,7 @@ export function CreateAccount({ onCreated }: { onCreated: () => void }) {
   const [success, setSuccess] = useState(false)
   const action = useCommunityAction()
   return (
-    <details className="rounded-card border bg-card p-4">
+    <details className="card-background rounded-card border bg-card p-4">
       <summary className="cursor-pointer font-semibold">Tạo tài khoản</summary>
       <form
         className="mt-4 space-y-3"

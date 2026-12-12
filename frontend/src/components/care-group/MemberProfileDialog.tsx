@@ -10,7 +10,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
   DialogClose,
 } from "@/src/components/ui/dialog"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
@@ -62,9 +61,6 @@ export function MemberProfileDialog({
       <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Thông tin thành viên</DialogTitle>
-          <DialogDescription>
-            Hồ sơ và thông tin liên hệ trong nhóm chăm sóc.
-          </DialogDescription>
         </DialogHeader>
         {profile ? (
           <div className="flex flex-col items-center gap-3">

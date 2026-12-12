@@ -47,7 +47,6 @@ export function PaymentObjectTable({ report }: { report: PaymentReport }) {
             reportWork(workTotal(items, unit))
           ),
         ]}
-        description="Các khoản đã nhận và khối lượng công đã thanh toán trong khoảng ngày thanh toán đã chọn."
         detail={(item) => <PaymentGroupDetails group={item} />}
       />
     </div>

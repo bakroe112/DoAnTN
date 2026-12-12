@@ -93,7 +93,7 @@ export function ChatWorkspace({
     <section className={styles.thread} aria-label="Hội thoại với Unity">
       <ConversationHeader
         title="Unity"
-        description={groupName}
+        metadata={groupName}
         leading={<ChatAvatar className="size-12" />}
       />
       <ChatMessages turns={conversation.turns} pending={pending} />

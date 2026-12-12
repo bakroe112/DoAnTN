@@ -40,9 +40,7 @@ export function TodoCalendarDetail({
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Chi tiết công việc</DialogTitle>
-          <DialogDescription>
-            Đánh dấu, sửa hoặc xóa công việc cá nhân. Giờ UTC+7.
-          </DialogDescription>
+          <DialogDescription>Giờ UTC+7</DialogDescription>
         </DialogHeader>
         <ul>
           <TodoItem

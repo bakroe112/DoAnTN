@@ -38,7 +38,7 @@ export function InvitationList({
             key={invitation.id}
             role="article"
             aria-label={invitation.email}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border p-3"
+            className="flex flex-wrap items-center justify-between gap-3 card-background rounded-card border border-border bg-card p-3"
           >
             <div className="min-w-0">
               <p className="text-sm font-medium break-all">

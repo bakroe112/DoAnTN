@@ -5,7 +5,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@/src/components/ui/dialog"
 import { Button } from "@/src/components/ui/button"
 import { Skeleton } from "@/src/components/ui/skeleton"
@@ -53,7 +52,6 @@ export function ElderlyDetailDialog({
           <DialogTitle>
             {profile?.full_name ?? "Chi tiết người cao tuổi"}
           </DialogTitle>
-          <DialogDescription>Hồ sơ trong nhóm chăm sóc</DialogDescription>
         </DialogHeader>
         {loading ? (
           <Skeleton className="h-48" />

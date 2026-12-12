@@ -20,7 +20,7 @@ export function CertificateList({
         <p className="text-sm text-muted-foreground">Chưa bổ sung chứng chỉ.</p>
       )}
       {certificates.map((certificate) => (
-        <div key={certificate.id} className="space-y-2 rounded-card border p-3">
+        <div key={certificate.id} className="space-y-2 card-background rounded-card border bg-card p-3">
           <p className="font-medium break-words">{certificate.name}</p>
           {certificate.issuer && (
             <p className="text-sm text-muted-foreground">

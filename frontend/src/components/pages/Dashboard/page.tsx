@@ -6,9 +6,8 @@ import { CreateGroupCard } from "@/src/components/care-group/CreateGroupCard"
 import { GroupSelector } from "@/src/components/care-group/GroupState"
 import { DashboardWorkspace } from "@/src/components/dashboard/DashboardWorkspace"
 import styles from "@/src/components/dashboard/dashboard.module.css"
-import { AnalyticsUpIcon, ArrowRight01Icon } from "@hugeicons/core-free-icons"
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { IconTile } from "@/src/components/shared/icon-tile"
 import { cn } from "@/lib/utils"
 import { PageLoading, LoadError } from "@/src/components/ui/resource-state"
 import { ButtonLink } from "@/src/components/ui/button-link"
@@ -28,28 +27,23 @@ export default function DashboardContainerPage() {
       value={group.currentGroupId}
       onChange={group.switchGroup}
       showSingle
-      className="grid gap-2 [&>select]:w-full"
+      className={styles.groupSelector}
     />
   )
 
   if (auth.loading || group.loading) return <PageLoading />
   return (
-    <div className={cn("workspace space-y-5", styles.workspace)}>
+    <div className={cn("workspace space-y-4", styles.workspace)}>
       <PageHeader
-        className="card-heading rounded-card border px-4 py-5 sm:px-6"
-        leading={
-          <IconTile
-            icon={AnalyticsUpIcon}
-            className="size-11 sm:size-14 [&>svg]:size-6"
-          />
-        }
+        className={styles.pageHeader}
         title="Tổng quan"
-        description="Theo dõi công việc, hồ sơ chăm sóc, thuốc và thanh toán."
         actions={
-          isOwner &&
-          !group.error &&
-          !group.refreshError && (
-            <ButtonLink href="/elderly" variant="outline">
+          isOwner && !group.error && !group.refreshError && (
+            <ButtonLink
+              href="/elderly"
+              variant="primary-outline"
+              className={styles.headerAction}
+            >
               Quản lý người cao tuổi
               <HugeiconsIcon icon={ArrowRight01Icon} aria-hidden="true" />
             </ButtonLink>

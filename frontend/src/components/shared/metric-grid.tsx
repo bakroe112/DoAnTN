@@ -33,12 +33,9 @@ export function MetricGrid({
         <Card
           key={item.label}
           data-slot="metric-card"
-          className={cn(
-            "space-y-2 p-4 sm:p-5",
-            item.tone === "brand" && "bg-brand-soft"
-          )}
+          className="space-y-2 p-4 sm:p-5"
         >
-          <dt className="flex items-center gap-2 text-sm font-medium wrap-anywhere text-muted-foreground">
+          <dt className="flex items-center gap-2 text-sm font-medium wrap-anywhere text-foreground">
             {item.icon && (
               <IconTile
                 icon={item.icon}
@@ -50,10 +47,7 @@ export function MetricGrid({
           </dt>
           <dd className="space-y-1">
             <p
-              className={cn(
-                "text-2xl font-semibold tracking-tight wrap-anywhere tabular-nums",
-                item.tone === "brand" && "text-brand-ink"
-              )}
+              className="text-2xl font-semibold tracking-tight wrap-anywhere tabular-nums"
             >
               {item.value}
             </p>

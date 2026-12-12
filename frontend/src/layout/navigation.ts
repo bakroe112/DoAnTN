@@ -34,6 +34,7 @@ export const ADMIN_NAVIGATION: readonly NavigationItem[] = [
   { label: "Duyệt nội dung", href: "/admin" },
   { label: "Tài khoản", href: "/admin/accounts" },
   { label: "Báo cáo vi phạm", href: "/admin/reports" },
+  { label: "Yêu cầu hỗ trợ", href: "/admin/support" },
   { label: "Tài khoản của tôi", href: "/account" },
 ]
 

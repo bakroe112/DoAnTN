@@ -28,7 +28,6 @@ export function TasksReport({
       <ReportHeading
         id="tasks-report"
         title="Công việc của tôi"
-        description="Thống kê công việc cá nhân của bạn theo trạng thái hiện tại."
       />
       {overdue.loading ? (
         <PageLoading />
@@ -52,7 +51,6 @@ export function TasksReport({
         nested
         id="tasks-period-report"
         title="Trong khoảng ngày đã chọn"
-        description="Lọc theo ngày lên lịch. Số quá hạn bao gồm công việc đã đánh dấu trễ hạn."
         resource={resource}
         empty={!data?.recordCount}
       >

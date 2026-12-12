@@ -1,8 +1,6 @@
 import {
   Activity01Icon,
-  Alert02Icon,
   BookOpen01Icon,
-  MedicalFileIcon,
   Note01Icon,
 } from "@hugeicons/core-free-icons"
 import type { HealthRecord } from "@/lib/types/health"
@@ -10,7 +8,6 @@ import { ProfilePanel } from "@/src/components/elderly/ProfilePanel"
 import styles from "@/src/components/elderly/profile-panel.module.css"
 import { Badge } from "@/src/components/ui/badge"
 import { DetailsList } from "@/src/components/ui/details-list"
-import { IconTile } from "@/src/components/shared/icon-tile"
 import { allergyLabels } from "./AllergyEditor"
 import { AllergySeverityDisplay } from "./AllergySeverity"
 import { conditionLabels } from "./ConditionEditor"
@@ -28,27 +25,21 @@ export function HealthRecordView({ record }: { record: HealthRecord }) {
   return (
     <div className="space-y-4">
       <HealthMeasurementsSummary measurements={profile} />
-      <ProfilePanel title="Dị ứng và phản ứng thuốc" icon={MedicalFileIcon}>
+      <ProfilePanel title="Dị ứng và phản ứng thuốc">
         {profile.allergy_status === "known" && profile.allergies.length ? (
           <ul className="grid gap-3 @min-[28rem]/profile-content:grid-cols-2 @min-[42rem]/profile-content:grid-cols-3">
             {profile.allergies.map((allergy, index) => (
               <li
                 key={index}
-                className="grid min-w-0 grid-cols-[3rem_minmax(0,1fr)] items-start gap-2.5 rounded-card border border-border bg-background p-2.5 wrap-anywhere"
+                className="min-w-0 space-y-1 card-background rounded-card border border-border bg-card p-2.5 wrap-anywhere"
               >
-                <IconTile
-                  icon={Alert02Icon}
-                  className="size-12 rounded-lg bg-linear-to-br from-brand-soft to-card"
-                />
-                <div className="space-y-1">
-                  <h4 className="font-semibold text-foreground">
-                    {allergy.name}
-                  </h4>
-                  <p className="text-sm whitespace-pre-wrap text-muted-foreground">
-                    {allergy.reaction || "Chưa cập nhật phản ứng"}
-                  </p>
-                  <AllergySeverityDisplay value={allergy.severity} />
-                </div>
+                <h4 className="font-semibold text-foreground">
+                  {allergy.name}
+                </h4>
+                <p className="text-sm whitespace-pre-wrap text-muted-foreground">
+                  {allergy.reaction || "Chưa cập nhật phản ứng"}
+                </p>
+                <AllergySeverityDisplay value={allergy.severity} />
               </li>
             ))}
           </ul>
