@@ -7,9 +7,8 @@ import {
   DialogTitle,
 } from "@/src/components/ui/dialog"
 import { Button } from "@/src/components/ui/button"
-import { Skeleton } from "@/src/components/ui/skeleton"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
-import { LoadError } from "@/src/components/ui/resource-state"
+import { LoadError, LoadingState } from "@/src/components/ui/resource-state"
 
 const fields = [
   ["gender", "Giới tính"],
@@ -54,7 +53,7 @@ export function ElderlyDetailDialog({
           </DialogTitle>
         </DialogHeader>
         {loading ? (
-          <Skeleton className="h-48" />
+          <LoadingState className="min-h-48">Đang tải hồ sơ</LoadingState>
         ) : error ? (
           <LoadError message={error} retry={retry} />
         ) : !profile ? (

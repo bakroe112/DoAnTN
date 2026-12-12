@@ -2,17 +2,14 @@
 
 import dynamic from "next/dynamic"
 import type { ComponentProps } from "react"
-import { Skeleton } from "@/src/components/ui/skeleton"
+import { LoadingState } from "@/src/components/ui/resource-state"
 import { CalendarBoundary } from "@/src/components/todos/TodoCalendarLoader"
 import type AppointmentCalendar from "./AppointmentCalendar"
 
 const Calendar = dynamic(() => import("./AppointmentCalendar"), {
   ssr: false,
   loading: () => (
-    <Skeleton
-      className="h-[650px] rounded-card"
-      aria-label="Đang tải lịch hẹn"
-    />
+    <LoadingState className="h-[650px]">Đang tải lịch hẹn</LoadingState>
   ),
 })
 

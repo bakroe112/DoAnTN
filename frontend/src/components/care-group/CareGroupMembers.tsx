@@ -8,8 +8,7 @@ import { cn } from "@/lib/utils"
 import { ProfilePanel } from "@/src/components/elderly/ProfilePanel"
 import { Button } from "@/src/components/ui/button"
 import { PageHeader } from "@/src/components/ui/page-header"
-import { LoadError } from "@/src/components/ui/resource-state"
-import { Skeleton } from "@/src/components/ui/skeleton"
+import { LoadError, LoadingState } from "@/src/components/ui/resource-state"
 import { ElderlyAssignmentsPanel } from "./ElderlyAssignmentsPanel"
 import { InviteSection } from "./InviteSection"
 import { MemberList } from "./MemberList"
@@ -68,7 +67,7 @@ export function CareGroupMembers({
         />
         <div hidden={assignmentOpen} className="mt-4">
           {details.loading ? (
-            <Skeleton className="h-20" />
+            <LoadingState className="min-h-20">Đang tải thành viên</LoadingState>
           ) : details.membersError ? (
             <LoadError message={details.membersError} retry={details.refresh} />
           ) : (

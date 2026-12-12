@@ -8,11 +8,10 @@ import { createClient } from "@/lib/supabase/browser"
 import { errorMessage } from "@/lib/utils/error-message"
 import { LoadingButton } from "@/src/components/ui/loading-button"
 import { Card } from "@/src/components/ui/card"
-import { Skeleton } from "@/src/components/ui/skeleton"
 import { InvitationStatus } from "@/src/components/invitation/InvitationStatus"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { ButtonLink } from "@/src/components/ui/button-link"
-import { LoadError } from "@/src/components/ui/resource-state"
+import { LoadError, LoadingState } from "@/src/components/ui/resource-state"
 import { PageHeader } from "@/src/components/ui/page-header"
 
 export default function InvitationContainerPage() {
@@ -38,9 +37,9 @@ export default function InvitationContainerPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-6">
+    <div className="flex min-h-dvh items-center justify-center p-6">
       {invitation.state === "loading" ? (
-        <Skeleton className="h-64 w-full max-w-md" />
+        <LoadingState className="w-full max-w-md">Đang tải lời mời</LoadingState>
       ) : invitation.state === "error" ? (
         <LoadError
           message={invitation.error ?? "Không thể tải lời mời"}

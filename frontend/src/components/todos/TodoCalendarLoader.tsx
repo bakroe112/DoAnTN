@@ -2,17 +2,13 @@
 
 import dynamic from "next/dynamic"
 import { Component, type ComponentProps, type ReactNode } from "react"
-import { LoadError } from "@/src/components/ui/resource-state"
-import { Skeleton } from "@/src/components/ui/skeleton"
+import { LoadError, LoadingState } from "@/src/components/ui/resource-state"
 import type TodoCalendar from "./TodoCalendar"
 
 const Calendar = dynamic(() => import("./TodoCalendar"), {
   ssr: false,
   loading: () => (
-    <Skeleton
-      className="h-[650px] rounded-card"
-      aria-label="Đang tải lịch công việc"
-    />
+    <LoadingState className="h-[650px]">Đang tải lịch công việc</LoadingState>
   ),
 })
 

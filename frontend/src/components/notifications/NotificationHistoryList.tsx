@@ -1,5 +1,4 @@
-import { SkeletonList } from "@/src/components/ui/skeleton"
-import { LoadError, EmptyState } from "@/src/components/ui/resource-state"
+import { LoadError, EmptyState, LoadingState } from "@/src/components/ui/resource-state"
 import { formatMedicationDateTime } from "@/lib/medication-doses"
 import type { AppNotification } from "@/lib/notifications/history"
 import { cn } from "@/lib/utils"
@@ -22,10 +21,10 @@ export function NotificationHistoryList({
   onSelect,
 }: Props) {
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
+    <div className={cn("min-h-0 flex-1 overflow-y-auto px-5 pb-5", loading && "flex flex-col")}>
       {error && <LoadError className="mb-4" message={error} retry={onRetry} />}
       {loading ? (
-        <SkeletonList className="space-y-3" itemClassName="h-28 rounded-card" />
+        <LoadingState className="min-h-28 flex-1">Đang tải thông báo</LoadingState>
       ) : !items.length && !error ? (
         <EmptyState
           className="py-14 text-center"

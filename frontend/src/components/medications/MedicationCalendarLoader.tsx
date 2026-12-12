@@ -2,17 +2,13 @@
 
 import dynamic from "next/dynamic"
 import { Component, type ComponentProps, type ReactNode } from "react"
-import { LoadError } from "@/src/components/ui/resource-state"
-import { Skeleton } from "@/src/components/ui/skeleton"
+import { LoadError, LoadingState } from "@/src/components/ui/resource-state"
 import type MedicationCalendar from "./MedicationCalendar"
 
 const Calendar = dynamic(() => import("./MedicationCalendar"), {
   ssr: false,
   loading: () => (
-    <Skeleton
-      className="h-[650px] rounded-card"
-      aria-label="Đang tải lịch uống thuốc"
-    />
+    <LoadingState className="h-[650px]">Đang tải lịch uống thuốc</LoadingState>
   ),
 })
 

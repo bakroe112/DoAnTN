@@ -4,7 +4,7 @@ import dynamic from "next/dynamic"
 import { AnalyticsUpIcon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Card } from "@/src/components/ui/card"
-import { Skeleton } from "@/src/components/ui/skeleton"
+import { LoadingState } from "@/src/components/ui/resource-state"
 import styles from "./dashboard.module.css"
 
 export interface ReportChartProps {
@@ -18,7 +18,7 @@ export interface ReportChartProps {
 const CanvasChart = dynamic(() => import("./ReportCanvasChart"), {
   ssr: false,
   loading: () => (
-    <Skeleton className="h-72 w-full" aria-label="Đang tải biểu đồ" />
+    <LoadingState className="h-full">Đang tải biểu đồ</LoadingState>
   ),
 })
 export function ReportChart(props: ReportChartProps) {

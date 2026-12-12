@@ -2,7 +2,6 @@ import type { ComponentProps, ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import { Button } from "./button"
 import { HeartbeatTrace } from "./heartbeat-loader"
-import { Skeleton } from "./skeleton"
 import { Callout } from "../shared/callout"
 
 export function LoadError({
@@ -31,12 +30,7 @@ export function LoadError({
 }
 
 export function PageLoading() {
-  return (
-    <div role="status" aria-label="Đang tải" className="space-y-4 p-6">
-      <Skeleton className="h-8 w-48" />
-      <Skeleton className="h-40" />
-    </div>
-  )
+  return <LoadingState className="min-h-56 flex-1" />
 }
 
 export function LoadingState({
@@ -48,7 +42,11 @@ export function LoadingState({
   return (
     <p
       role="status"
-      className={cn("grid place-items-center", compact ? "py-1 text-brand-ink" : "px-2 py-4", className)}
+      className={cn(
+        "grid min-w-0 place-items-center",
+        compact ? "py-1 text-brand-ink" : "p-2",
+        className
+      )}
       {...props}
     >
       <span className="sr-only">{children}</span>

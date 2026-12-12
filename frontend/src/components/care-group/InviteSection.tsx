@@ -15,9 +15,8 @@ import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
 import { Label } from "@/src/components/ui/label"
 import { InvitationList } from "./InvitationList"
-import { Skeleton } from "@/src/components/ui/skeleton"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
-import { LoadError } from "@/src/components/ui/resource-state"
+import { LoadError, LoadingState } from "@/src/components/ui/resource-state"
 
 export function InviteSection({
   groupId,
@@ -139,7 +138,7 @@ export function InviteSection({
         </div>
       )}
       {loading ? (
-        <Skeleton className="h-20" />
+        <LoadingState className="min-h-20">Đang tải danh sách lời mời</LoadingState>
       ) : loadError ? (
         <LoadError message={loadError} retry={onRefresh} />
       ) : (

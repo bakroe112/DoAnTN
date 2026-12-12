@@ -17,8 +17,3 @@
 .archived {
   --card-heading-tint: var(--surface-secondary);
 }
-
-.skeleton {
-  block-size: 22rem;
-  border-radius: var(--card-radius);
-}

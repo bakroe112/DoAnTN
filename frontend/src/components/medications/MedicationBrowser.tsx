@@ -9,8 +9,7 @@ import { emptyListFilters, emptyLogFilters } from "@/lib/medication-filters"
 import type { MedicationGrouping } from "@/lib/medication-groups"
 import { Input } from "@/src/components/ui/input"
 import { TabNavigation } from "@/src/components/ui/tab-navigation"
-import { LoadError } from "@/src/components/ui/resource-state"
-import { SkeletonList } from "@/src/components/ui/skeleton"
+import { LoadError, LoadingState } from "@/src/components/ui/resource-state"
 import { MedicationBrowserFilters } from "./MedicationBrowserFilters"
 import { MedicationViewToggle } from "./MedicationViewToggle"
 import { MedicationCalendarLoader } from "./MedicationCalendarLoader"
@@ -18,7 +17,6 @@ import { MedicationList } from "./MedicationList"
 import { MedicationLogView } from "./MedicationLogView"
 import { MedicationWeek } from "./MedicationWeek"
 import { TodayMedicationDoses } from "./TodayMedicationDoses"
-import styles from "./medication-card.module.css"
 
 type Props = Omit<
   ComponentProps<typeof MedicationList>,
@@ -163,14 +161,9 @@ export function MedicationBrowser({
         {error ? (
           <LoadError message={error} retry={() => void listProps.onChanged()} />
         ) : loading ? (
-          <SkeletonList
-            className={
-              tab === "list" && !calendar ? styles.grid : "grid gap-4 lg:grid-cols-2"
-            }
-            itemClassName={
-              tab === "list" && !calendar ? styles.skeleton : "h-64 rounded-card"
-            }
-          />
+          <LoadingState className={calendar && tab === "list" ? "h-[650px]" : "min-h-64"}>
+            {tab === "logs" ? "Đang tải lịch sử uống thuốc" : "Đang tải lịch uống thuốc"}
+          </LoadingState>
         ) : tab === "logs" ? (
           <MedicationLogView logs={logs} filters={logFilters} onReset={reset} />
         ) : calendar ? (
