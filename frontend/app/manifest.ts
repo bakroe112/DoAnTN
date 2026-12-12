@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
 import { SITE_NAME } from "@/lib/brand"
+import { DASHBOARD_PATH } from "@/lib/auth/application-access"
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -8,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: SITE_NAME,
     description: "Theo dõi và hỗ trợ chăm sóc người cao tuổi",
     lang: "vi",
-    start_url: "/",
+    start_url: DASHBOARD_PATH,
     scope: "/",
     display: "standalone",
     background_color: "#f7f6f3",

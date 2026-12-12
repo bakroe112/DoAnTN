@@ -1,4 +1,5 @@
 import { Card } from "@/src/components/ui/card"
+import { DASHBOARD_PATH } from "@/lib/auth/application-access"
 import { ButtonLink } from "@/src/components/ui/button-link"
 
 const messages = {
@@ -28,7 +29,7 @@ export function InvitationStatus({
       <h1 className="text-xl font-semibold">{title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{message}</p>
       {children}
-      <ButtonLink href="/" variant="outline" className="mt-6">
+      <ButtonLink href={DASHBOARD_PATH} variant="outline" className="mt-6">
         Về Dashboard
       </ButtonLink>
     </Card>

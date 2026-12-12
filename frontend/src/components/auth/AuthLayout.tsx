@@ -1,7 +1,10 @@
 import Image from "next/image"
 import Link from "next/link"
 import { Fraunces } from "next/font/google"
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
 import { SITE_NAME, SITE_SLOGAN } from "@/lib/brand"
+import { ButtonLink } from "@/src/components/ui/button-link"
 import styles from "./AuthLayout.module.css"
 
 const brandFont = Fraunces({
@@ -42,6 +45,10 @@ export function AuthLayout({
       </div>
       <div className={styles.panel}>
         <div className="w-full max-w-[26rem]">
+          <ButtonLink href="/" variant="ghost" className="mb-3 min-h-11 text-brand-ink">
+            <HugeiconsIcon icon={ArrowLeft01Icon} aria-hidden="true" />
+            Về trang chủ
+          </ButtonLink>
           <header className="mb-6 text-center sm:mb-8">
             <h1 className="text-page-title wrap-anywhere text-brand-ink">
               {title}

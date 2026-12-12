@@ -15,7 +15,7 @@ const INVITATION_PREFIX = "/invitation/"
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
-  if (PUBLIC_PWA_FILES.has(pathname)) return NextResponse.next()
+  if (pathname === "/" || PUBLIC_PWA_FILES.has(pathname)) return NextResponse.next()
 
   //  Cho phep public routes
   if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) {

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
+import { usePathname } from "next/navigation"
 
 import { findScrollTarget, type ScrollAxis } from "./wheel-scroll-target"
 
@@ -19,7 +20,10 @@ type ScrollAnimation = {
 }
 
 export function SmoothWheelScroll() {
+  const isPublicHome = usePathname() === "/"
+
   useEffect(() => {
+    if (isPublicHome) return
     const listeners = new AbortController()
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
     let animation: ScrollAnimation | undefined
@@ -154,7 +158,7 @@ export function SmoothWheelScroll() {
       listeners.abort()
       stop()
     }
-  }, [])
+  }, [isPublicHome])
 
   return null
 }

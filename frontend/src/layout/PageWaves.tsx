@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
 
 const LINE_COUNT = 7
@@ -34,6 +35,7 @@ function drawWaves(context: CanvasRenderingContext2D, width: number, height: num
 }
 
 export function PageWaves() {
+  const isPublicHome = usePathname() === "/"
   const ref = useRef<HTMLCanvasElement>(null)
   const { resolvedTheme } = useTheme()
 
@@ -58,7 +60,9 @@ export function PageWaves() {
     const observer = new ResizeObserver(resize)
     observer.observe(canvas)
     return () => observer.disconnect()
-  }, [resolvedTheme])
+  }, [isPublicHome, resolvedTheme])
+
+  if (isPublicHome) return null
 
   return (
     <div className="page-waves" aria-hidden="true">

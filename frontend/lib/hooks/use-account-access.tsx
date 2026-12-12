@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, type ReactNode } from "react"
 import { usePathname } from "next/navigation"
 import { communityIdentity } from "../services/community/entries"
-import { applicationRole } from "../auth/application-access"
+import { applicationRole, DASHBOARD_PATH } from "../auth/application-access"
 import { useCurrentProfile } from "./use-current-profile"
 import { useResource } from "./use-resource"
 
@@ -37,7 +37,7 @@ function useResolvedAccount() {
     hasDisplayIdentity: Boolean(displayIdentity),
     role,
     isAdmin: role === "admin",
-    homeHref: role === "admin" ? "/admin" : "/",
+    homeHref: role === "admin" ? "/admin" : DASHBOARD_PATH,
     loading: account.loading || identity.loading,
     error: account.error ?? identity.error ?? identity.refreshError,
     refreshIdentity,

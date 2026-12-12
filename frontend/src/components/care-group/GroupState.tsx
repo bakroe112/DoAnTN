@@ -1,4 +1,5 @@
 import { Tick02Icon, UserGroupIcon } from "@hugeicons/core-free-icons"
+import { DASHBOARD_PATH } from "@/lib/auth/application-access"
 import { HugeiconsIcon } from "@hugeicons/react"
 import type { CareGroup } from "@/lib/types/care-group"
 import { useId } from "react"
@@ -15,7 +16,7 @@ export function NoGroups() {
       <EmptyState
         description="Bạn chưa có nhóm chăm sóc đang hoạt động."
         action={
-          <ButtonLink href="/" variant="outline" className="mt-2">
+          <ButtonLink href={DASHBOARD_PATH} variant="outline" className="mt-2">
             Về Dashboard
           </ButtonLink>
         }

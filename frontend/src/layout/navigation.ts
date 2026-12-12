@@ -1,3 +1,5 @@
+import { DASHBOARD_PATH } from "@/lib/auth/application-access"
+
 type NavigationLink = { label: string; href: string }
 type NavigationGroup = { label: string; items: readonly NavigationLink[] }
 type NavigationItem = NavigationLink | NavigationGroup
@@ -6,7 +8,7 @@ export type NavigationDirection = "forward" | "backward"
 export const WORKSPACE_NAVIGATION_ID = "workspace-navigation"
 
 export const USER_NAVIGATION: readonly NavigationItem[] = [
-  { label: "Tổng quan", href: "/" },
+  { label: "Tổng quan", href: DASHBOARD_PATH },
   { label: "Công việc", href: "/todos" },
   { label: "Người cao tuổi", href: "/elderly" },
   { label: "Quản lý thuốc", href: "/medications" },

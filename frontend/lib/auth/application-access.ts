@@ -1,6 +1,7 @@
 import type { AccountRole } from "../types/caregiver"
 
 export type ApplicationRole = AccountRole | "admin"
+export const DASHBOARD_PATH = "/dashboard"
 export const ADMIN_PAGES = {
   content: "/admin",
   accounts: "/admin/accounts",
@@ -17,7 +18,7 @@ export function applicationRole(isAdmin: boolean, accountRole?: AccountRole): Ap
 export function workspaceRedirect(pathname: string, isAdmin: boolean): string | null {
   if (pathname === "/account") return null
   const adminPath = pathname === "/admin" || pathname.startsWith("/admin/")
-  if (!isAdmin) return adminPath ? "/" : null
+  if (!isAdmin) return adminPath ? DASHBOARD_PATH : null
   if (adminPath) return null
   const legacyDetail = pathname.match(/^\/community\/([0-9a-f-]{36})$/i)
   return legacyDetail ? `/admin/content/${legacyDetail[1]}` : "/admin"

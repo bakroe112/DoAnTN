@@ -22,9 +22,10 @@ const AUTH_PATH_PREFIX = "/auth"
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const isAuthPage = pathname.startsWith(AUTH_PATH_PREFIX) || pathname.startsWith("/invitation/")
+  const isStandalonePage =
+    pathname === "/" || pathname.startsWith(AUTH_PATH_PREFIX) || pathname.startsWith("/invitation/")
 
-  if (isAuthPage) {
+  if (isStandalonePage) {
     return <>{children}</>
   }
 
