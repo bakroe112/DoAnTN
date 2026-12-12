@@ -16,8 +16,8 @@ const Calendar = dynamic(() => import("./TodoCalendar"), {
   ),
 })
 
-class CalendarBoundary extends Component<
-  { children: ReactNode },
+export class CalendarBoundary extends Component<
+  { children: ReactNode; label: string },
   { failed: boolean; attempt: number }
 > {
   state = { failed: false, attempt: 0 }
@@ -28,7 +28,7 @@ class CalendarBoundary extends Component<
     if (this.state.failed)
       return (
         <LoadError
-          message="Không thể hiển thị lịch công việc."
+          message={this.props.label}
           retry={() =>
             this.setState(({ attempt }) => ({
               failed: false,
@@ -43,7 +43,7 @@ class CalendarBoundary extends Component<
 
 export function TodoCalendarLoader(props: ComponentProps<typeof TodoCalendar>) {
   return (
-    <CalendarBoundary>
+    <CalendarBoundary label="Không thể hiển thị lịch công việc.">
       <Calendar {...props} />
     </CalendarBoundary>
   )

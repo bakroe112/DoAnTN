@@ -57,15 +57,19 @@ async function rememberDose(payload) {
   }
 }
 
-function medicationUrl(value) {
+function notificationUrl(value, kind) {
+  const pathname = kind === "appointment" ? "/todos" : "/medications"
   try {
     const url = new URL(value, self.location.origin)
-    if (url.origin === self.location.origin && url.pathname === "/medications")
+    if (url.origin === self.location.origin && url.pathname === pathname)
       return url.href
   } catch {
-    //  Invalid payload navigation falls back to the medication page.
+    //  Invalid payload navigation falls back to the corresponding workspace.
   }
-  return new URL("/medications", self.location.origin).href
+  return new URL(
+    kind === "appointment" ? "/todos?tab=appointments" : pathname,
+    self.location.origin
+  ).href
 }
 
 self.addEventListener("push", (event) => {
@@ -97,7 +101,11 @@ self.addEventListener("push", (event) => {
         icon: "/favicon.ico",
         tag: payload.doseId,
         renotify: false,
-        data: { url: medicationUrl(payload.url), userId: payload.userId },
+        data: {
+          url: notificationUrl(payload.url, payload.kind),
+          kind: payload.kind,
+          userId: payload.userId,
+        },
       })
     })()
   )
@@ -108,7 +116,10 @@ self.addEventListener("notificationclick", (event) => {
   event.waitUntil(
     (async () => {
       if ((await currentOwner()) !== event.notification.data?.userId) return
-      const target = medicationUrl(event.notification.data?.url)
+      const target = notificationUrl(
+        event.notification.data?.url,
+        event.notification.data?.kind
+      )
       const windows = await self.clients.matchAll({
         type: "window",
         includeUncontrolled: true,

@@ -38,7 +38,7 @@ const timeFormat = {
   hour12: false,
 } as const
 
-export const todoCalendarOptions: CalendarOptions = {
+export const workCalendarOptions: CalendarOptions = {
   plugins: [themePlugin, dayGridPlugin, timeGridPlugin, interactionPlugin],
   locale: viLocale,
   firstDay: 1,
@@ -67,5 +67,9 @@ export const todoCalendarOptions: CalendarOptions = {
   eventMaxStack: 3,
   moreLinkClick: "popover",
   scrollTime: "06:00:00",
+}
+
+export const todoCalendarOptions: CalendarOptions = {
+  ...workCalendarOptions,
   eventContent: renderTodo,
 }

@@ -5,7 +5,7 @@ import { IconButton } from "@/src/components/ui/icon-button"
 import { useRouter } from "next/navigation"
 import { useNotificationHistory } from "@/lib/hooks/use-notification-history"
 import { safeRedirect } from "@/lib/auth/redirect"
-import type { MedicationNotification } from "@/lib/notifications/history"
+import type { AppNotification } from "@/lib/notifications/history"
 import {
   Sheet,
   SheetContent,
@@ -29,10 +29,15 @@ export function NotificationHistoryPanel({
   const history = useNotificationHistory(userId, open)
   const unread = history.items.filter((item) => !item.read_at).length
 
-  async function select(item: MedicationNotification) {
-    if (!item.read_at && !(await history.markRead(item.id))) return
+  async function select(item: AppNotification) {
+    if (!item.read_at && !(await history.markRead(item))) return
     onOpenChange(false)
-    router.push(safeRedirect(item.url))
+    const href = safeRedirect(item.url)
+    if (item.kind === "appointment" && window.location.pathname === "/todos") {
+      window.history.pushState(null, "", href)
+    } else {
+      router.push(href)
+    }
   }
 
   return (

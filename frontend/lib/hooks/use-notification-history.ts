@@ -4,11 +4,11 @@ import { useCallback, useEffect, useState } from "react"
 import {
   getNotificationHistory,
   markNotificationsRead,
-  type MedicationNotification,
+  type AppNotification,
 } from "@/lib/notifications/history"
 
 export function useNotificationHistory(userId: string, open: boolean) {
-  const [items, setItems] = useState<MedicationNotification[]>([])
+  const [items, setItems] = useState<AppNotification[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -52,15 +52,15 @@ export function useNotificationHistory(userId: string, open: boolean) {
     }
   }, [userId, open, revision])
 
-  async function markRead(id?: string) {
+  async function markRead(target?: AppNotification) {
     if (busy) return false
     setBusy(true)
     setActionError(null)
     try {
-      const readAt = await markNotificationsRead(userId, id)
+      const readAt = await markNotificationsRead(userId, target)
       setItems((current) =>
         current.map((item) =>
-          !id || item.id === id
+          !target || (item.id === target.id && item.kind === target.kind)
             ? { ...item, read_at: item.read_at ?? readAt }
             : item
         )
@@ -68,6 +68,7 @@ export function useNotificationHistory(userId: string, open: boolean) {
       return true
     } catch {
       setActionError("Không thể đánh dấu đã đọc. Vui lòng thử lại.")
+      refresh()
       return false
     } finally {
       setBusy(false)

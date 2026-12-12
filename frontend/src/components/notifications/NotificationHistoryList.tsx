@@ -1,16 +1,16 @@
 import { SkeletonList } from "@/src/components/ui/skeleton"
 import { LoadError, EmptyState } from "@/src/components/ui/resource-state"
 import { formatMedicationDateTime } from "@/lib/medication-doses"
-import type { MedicationNotification } from "@/lib/notifications/history"
+import type { AppNotification } from "@/lib/notifications/history"
 import { cn } from "@/lib/utils"
 
 interface Props {
-  items: MedicationNotification[]
+  items: AppNotification[]
   loading: boolean
   error: string | null
   busy: boolean
   onRetry: () => void
-  onSelect: (item: MedicationNotification) => void
+  onSelect: (item: AppNotification) => void
 }
 
 export function NotificationHistoryList({
@@ -30,14 +30,14 @@ export function NotificationHistoryList({
         <EmptyState
           className="py-14 text-center"
           title="Chưa có thông báo"
-          description="Các lần nhắc uống thuốc sẽ được lưu tại đây."
+          description="Thông báo nhắc uống thuốc và lịch hẹn sẽ được lưu tại đây."
         />
       ) : (
         <ul className="space-y-3" aria-label="Lịch sử thông báo">
           {items.map((item) => {
             const date = formatMedicationDateTime(item.scheduled_time)
             return (
-              <li key={item.id}>
+              <li key={`${item.kind}:${item.id}`}>
                 <button
                   type="button"
                   disabled={busy}

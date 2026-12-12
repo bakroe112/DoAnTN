@@ -1,7 +1,7 @@
 "use client"
 
-import { useCallback, useState } from "react"
-import { Add01Icon, TaskDaily01Icon } from "@hugeicons/core-free-icons"
+import { useCallback, useState, type ReactNode } from "react"
+import { Add01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { useTodos } from "@/lib/hooks/use-todos"
 import { useTodoClock } from "@/lib/hooks/use-todo-clock"
@@ -15,12 +15,11 @@ import type {
   TodoFilter,
 } from "@/lib/types/todo"
 import { Button } from "@/src/components/ui/button"
-import { ConfirmDialog } from "@/src/components/ui/confirm-dialog"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
-import { PageHeader } from "@/src/components/ui/page-header"
 import { LoadError, PageLoading } from "@/src/components/ui/resource-state"
-import { IconTile } from "@/src/components/shared/icon-tile"
+import { WorkPageHeader } from "./WorkPageHeader"
 import { TodoCalendarLoader } from "./TodoCalendarLoader"
+import { TodoDeleteDialog } from "./TodoDeleteDialog"
 import { TodoFormDialog } from "./TodoFormDialog"
 import { TodoList } from "./TodoList"
 import { TodoProgress } from "./TodoProgress"
@@ -29,7 +28,7 @@ import { TodoViewMode } from "./TodoViewMode"
 import { useErrorToast } from "@/src/components/notifications/error-toasts"
 import styles from "./todo-workspace.module.css"
 
-export function TodoWorkspace({ userId }: { userId: string }) {
+export function TodoWorkspace({ userId, navigation }: { userId: string; navigation: ReactNode }) {
   const now = useTodoClock()
   const today = todoToday(now)
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
@@ -97,15 +96,7 @@ export function TodoWorkspace({ userId }: { userId: string }) {
 
   return (
     <div className={cn("workspace max-w-7xl space-y-5", styles.workspace)}>
-      <PageHeader
-        className="card-background rounded-card border bg-card px-4 py-5 sm:px-6"
-        leading={
-          <IconTile
-            icon={TaskDaily01Icon}
-            className="size-11 sm:size-14 [&>svg]:size-6"
-          />
-        }
-        title="Công việc"
+      <WorkPageHeader
         actions={
           <Button disabled={disabled} onClick={() => edit(null)}>
             <HugeiconsIcon icon={Add01Icon} aria-hidden="true" />
@@ -113,102 +104,96 @@ export function TodoWorkspace({ userId }: { userId: string }) {
           </Button>
         }
       />
-      <div className={styles.controls}>
-        <TodoToolbar
-          date={date}
-          filter={filter}
-          disabled={todos.busy}
-          onDate={setSelectedDate}
-          onToday={() => setSelectedDate(null)}
-          onFilter={setFilter}
-        />
-        {!todos.loading && !todos.error && todos.data && (
-          <TodoProgress todos={todos.data.daily} date={date} />
+      {navigation}
+      <div id="work-panel-tasks" role="tabpanel" aria-labelledby="work-tab-tasks" className="space-y-5">
+        <div className={styles.controls}>
+          <TodoToolbar
+            date={date}
+            filter={filter}
+            disabled={todos.busy}
+            onDate={setSelectedDate}
+            onToday={() => setSelectedDate(null)}
+            onFilter={setFilter}
+          />
+          {!todos.loading && !todos.error && todos.data && (
+            <TodoProgress todos={todos.data.daily} date={date} />
+          )}
+        </div>
+        <TodoViewMode value={mode} disabled={todos.busy} onChange={setMode} />
+        {todos.loading ? (
+          <PageLoading />
+        ) : todos.error ? (
+          <LoadError message={todos.error} retry={todos.refresh} />
+        ) : (
+          todos.data && (
+            <>
+              {todos.refreshError && (
+                <LoadError message={todos.refreshError} retry={todos.refresh} />
+              )}
+              <FeedbackMessage variant="success">{todos.message}</FeedbackMessage>
+              {mode === "list" && (
+                <TodoList
+                  rows={rows}
+                  filter={filter}
+                  now={now}
+                  disabled={disabled}
+                  refreshing={todos.refreshing}
+                  onRefresh={todos.refresh}
+                  onToggle={toggle}
+                  onEdit={edit}
+                  onDelete={remove}
+                />
+              )}
+            </>
+          )
+        )}
+        {mode === "calendar" && (
+          <TodoCalendarLoader
+            todos={todos.data?.calendar ?? []}
+            date={date}
+            filter={filter}
+            now={now}
+            disabled={disabled}
+            loading={todos.loading || todos.refreshing}
+            position={position}
+            onPositionChange={onPositionChange}
+            onRangeChange={onRangeChange}
+            onRefresh={todos.refresh}
+            onToggle={toggle}
+            onEdit={edit}
+            onDelete={remove}
+            onCreate={(day, time) => {
+              todos.clearFeedback()
+              setSelectedDate(day)
+              setEditor({ todo: null, date: day, time })
+            }}
+          />
+        )}
+        {editor && (
+          <TodoFormDialog
+            todo={editor.todo}
+            date={editor.date ?? date}
+            dueTime={editor.time}
+            busy={todos.busy}
+            error={todos.mutationError}
+            onClose={() => setEditor(null)}
+            onSave={(draft) =>
+              editor.todo
+                ? todos.update(editor.todo.id, draft)
+                : todos.create(draft)
+            }
+          />
+        )}
+        {deleting && (
+          <TodoDeleteDialog
+            todo={deleting}
+            busy={todos.busy}
+            error={todos.mutationError}
+            onClose={() => setDeleting(null)}
+            onDelete={todos.remove}
+          />
         )}
       </div>
-      <TodoViewMode value={mode} disabled={todos.busy} onChange={setMode} />
-      {todos.loading ? (
-        <PageLoading />
-      ) : todos.error ? (
-        <LoadError message={todos.error} retry={todos.refresh} />
-      ) : (
-        todos.data && (
-          <>
-            {todos.refreshError && (
-              <LoadError message={todos.refreshError} retry={todos.refresh} />
-            )}
-            <FeedbackMessage variant="success">{todos.message}</FeedbackMessage>
-            {mode === "list" && (
-              <TodoList
-                rows={rows}
-                filter={filter}
-                now={now}
-                disabled={disabled}
-                refreshing={todos.refreshing}
-                onRefresh={todos.refresh}
-                onToggle={toggle}
-                onEdit={edit}
-                onDelete={remove}
-              />
-            )}
-          </>
-        )
-      )}
-      {mode === "calendar" && (
-        <TodoCalendarLoader
-          todos={todos.data?.calendar ?? []}
-          date={date}
-          filter={filter}
-          now={now}
-          disabled={disabled}
-          loading={todos.loading || todos.refreshing}
-          position={position}
-          onPositionChange={onPositionChange}
-          onRangeChange={onRangeChange}
-          onRefresh={todos.refresh}
-          onToggle={toggle}
-          onEdit={edit}
-          onDelete={remove}
-          onCreate={(day, time) => {
-            todos.clearFeedback()
-            setSelectedDate(day)
-            setEditor({ todo: null, date: day, time })
-          }}
-        />
-      )}
-      {editor && (
-        <TodoFormDialog
-          todo={editor.todo}
-          date={editor.date ?? date}
-          dueTime={editor.time}
-          busy={todos.busy}
-          error={todos.mutationError}
-          onClose={() => setEditor(null)}
-          onSave={(draft) =>
-            editor.todo
-              ? todos.update(editor.todo.id, draft)
-              : todos.create(draft)
-          }
-        />
-      )}
-      {deleting && (
-        <ConfirmDialog
-          open
-          onOpenChange={(open) => {
-            if (!open && !todos.busy) setDeleting(null)
-          }}
-          title="Xóa công việc?"
-          description={<>Bạn muốn xóa “{deleting.title}”?</>}
-          confirmLabel="Xóa công việc"
-          busy={todos.busy}
-          error={todos.mutationError}
-          onConfirm={() => {
-            void todos.remove(deleting.id).then((saved) => {
-              if (saved) setDeleting(null)
-            })
-          }}
-        />
-      )}
     </div>
   )
 }

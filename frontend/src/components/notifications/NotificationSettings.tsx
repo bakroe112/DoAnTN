@@ -90,7 +90,7 @@ export function NotificationSettings({ userId }: { userId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1 basis-36 space-y-1">
           <h3 id="notifications-title" className="font-semibold">
-            Thông báo nhắc thuốc
+            Thông báo nhắc thuốc và lịch hẹn
           </h3>
           <FeedbackMessage id="notification-status" variant="info">
             {busy
@@ -98,7 +98,7 @@ export function NotificationSettings({ userId }: { userId: string }) {
               : supported === null
                 ? "Đang kiểm tra quyền thông báo..."
                 : !supported
-                  ? "Trình duyệt hiện tại không hỗ trợ thông báo nhắc thuốc."
+                  ? "Trình duyệt hiện tại không hỗ trợ thông báo đẩy."
                   : permission === "denied"
                     ? "Hãy cho phép thông báo trong cài đặt trang web của trình duyệt."
                     : enabled

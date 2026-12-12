@@ -4,17 +4,19 @@ import { Button } from "@/src/components/ui/button"
 
 export function TodoViewMode({
   value,
-  disabled,
+  disabled = false,
   onChange,
+  label = "Chế độ hiển thị công việc",
 }: {
   value: "list" | "calendar"
-  disabled: boolean
+  disabled?: boolean
   onChange: (value: "list" | "calendar") => void
+  label?: string
 }) {
   return (
     <div
       role="group"
-      aria-label="Chế độ hiển thị công việc"
+      aria-label={label}
       className="grid grid-cols-2 gap-1 rounded-card border bg-card p-1 sm:inline-grid"
     >
       {(["list", "calendar"] as const).map((mode) => (
