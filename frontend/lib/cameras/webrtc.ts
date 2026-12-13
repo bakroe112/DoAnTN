@@ -20,7 +20,7 @@ export function watchVideoFrames(
     if (stopped || signal.aborted) return
     const now = performance.now()
     const frames = video.getVideoPlaybackQuality?.().totalVideoFrames
-    const advancing = frames === undefined ? video.currentTime > lastTime : frames > lastFrames
+    const advancing = video.currentTime > lastTime || (frames !== undefined && frames > lastFrames)
     lastFrames = frames ?? 0
     lastTime = video.currentTime
     if (document.visibilityState === "hidden") {

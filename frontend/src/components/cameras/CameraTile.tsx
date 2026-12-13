@@ -14,7 +14,7 @@ export function CameraTile({ camera, paused, className }: { camera: Camera; paus
   const container = useRef<HTMLElement>(null)
   const [time, setTime] = useState("")
   const showErrorToast = useErrorToast()
-  const { video, live: streamLive, failed: streamFailed, message: streamMessage, retry } = useCameraStream(camera.id, camera.updated_at, !paused)
+  const { video, canvas, mode, live: streamLive, failed: streamFailed, message: streamMessage, retry } = useCameraStream(camera.id, camera.updated_at, !paused)
   const detections = useCameraDetections(camera.id, camera.updated_at, !paused && streamLive)
   useEffect(() => {
     const tick = () => setTime(new Date().toLocaleString("vi-VN", { hour12: false }))
@@ -32,7 +32,7 @@ export function CameraTile({ camera, paused, className }: { camera: Camera; paus
     try {
       if (container.current?.requestFullscreen) {
         await container.current.requestFullscreen()
-      } else if (fullscreenVideo?.webkitEnterFullscreen) {
+      } else if (mode === "video" && fullscreenVideo?.webkitEnterFullscreen) {
         fullscreenVideo.webkitEnterFullscreen()
       } else {
         showErrorToast("Không thể phóng lớn camera", "Trình duyệt này chưa hỗ trợ chế độ toàn màn hình.")
@@ -45,7 +45,9 @@ export function CameraTile({ camera, paused, className }: { camera: Camera; paus
     <article ref={container} data-camera-id={camera.id} aria-label={camera.name}
       className={cn("group relative isolate aspect-video overflow-hidden bg-muted dark:bg-stone-900", className)}>
       <video ref={video} autoPlay muted playsInline aria-label={`Video ${camera.name}`}
-        className={cn("h-full w-full object-contain bg-black", !live && "invisible")} />
+        className={cn("absolute inset-0 h-full w-full object-contain bg-black", (!live || mode !== "video") && "invisible")} />
+      <canvas ref={canvas} role="img" aria-label={`Hình ảnh camera ${camera.name}`}
+        className={cn("absolute inset-0 h-full w-full object-contain bg-black", (!live || mode !== "frames") && "invisible")} />
       {live && detections.fresh && detections.data && <CameraDetectionOverlay data={detections.data} />}
       {!live && <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-muted-foreground">
         <HugeiconsIcon icon={CctvCameraIcon} className="size-8 opacity-40" />
@@ -53,7 +55,7 @@ export function CameraTile({ camera, paused, className }: { camera: Camera; paus
         {!paused && <button type="button" onClick={retry} className="text-xs underline underline-offset-4">Kết nối lại</button>}
       </div>}
       <span className={cn("absolute left-3 top-3 rounded-full px-2 py-1 text-meta font-medium",
-        live ? "bg-success-soft text-success-ink" : "bg-card text-muted-foreground")}>{live ? "Đang phát" : "Chưa phát"}</span>
+        live ? "bg-success-soft text-success-ink" : "bg-card text-muted-foreground")}>{live ? (mode === "frames" ? streamMessage : "Đang phát") : "Chưa phát"}</span>
       <button type="button" aria-label={`Phóng lớn ${camera.name}`} onClick={fullscreen}
         className="absolute right-2 top-2 rounded-lg bg-black/40 p-2 text-white hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-primary">
         <HugeiconsIcon icon={Maximize01Icon} className="size-4" />

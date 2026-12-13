@@ -9,6 +9,7 @@ const cameraMessages = new Set([
   "Camera không tồn tại hoặc bạn không có quyền xem",
   "Camera đang tắt",
   "Camera đang kết nối lại, vui lòng thử lại",
+  "Chưa có hình ảnh mới từ camera.",
   "Camera yêu cầu tài khoản hoặc mật khẩu khác. Kiểm tra thông tin đăng nhập camera.",
   "Không tìm thấy luồng camera. Kiểm tra đường dẫn trong URL RTSP.",
   "Nguồn camera chưa cung cấp video. Kiểm tra IP, cổng, đường dẫn và tài khoản.",

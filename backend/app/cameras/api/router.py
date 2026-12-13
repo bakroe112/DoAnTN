@@ -1,4 +1,5 @@
 import os
+import time
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -113,6 +114,22 @@ async def live_detections(camera_id: UUID, request: Request, identity=Depends(ca
     payload = worker.detection_snapshot() if worker else {
         "status": "starting", "message": "Đang khởi động nhận diện", "age_seconds": None, "tracks": []}
     return JSONResponse(payload, headers={"Cache-Control": "no-store"})
+
+
+@router.get("/cameras/{camera_id}/frame")
+async def live_frame(camera_id: UUID, request: Request, identity=Depends(camera_identity)):
+    store, token, _ = identity
+    camera = await store.camera(camera_id, token)
+    await store.authorize(camera["group_id"], token)
+    if not camera["enabled"]:
+        raise HTTPException(409, "Camera đang tắt")
+    worker = request.app.state.camera_manager.workers.get(str(camera_id))
+    frame = None
+    if worker and worker.camera["updated_at"] == camera["updated_at"] and worker.video_buffer:
+        frame = worker.video_buffer.latest_frame(time.monotonic())
+    if frame is None:
+        raise HTTPException(503, "Chưa có hình ảnh mới từ camera.")
+    return Response(frame, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
 
 @router.post("/cameras/{camera_id}/webrtc")

@@ -52,6 +52,12 @@ class CameraVideoBuffer:
                 self.frames.clear()
                 self.size, self.last_sample = 0, None
 
+    def latest_frame(self, now):
+        with self.lock:
+            if self.frames and now - self.frames[-1][0] <= 2:
+                return self.frames[-1][1]
+            return None
+
     def add(self, frame, timestamp, generation):
         # Sampling follows capture time, never the model's inference frequency.
         with self.lock:

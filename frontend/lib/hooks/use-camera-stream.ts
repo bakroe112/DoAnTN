@@ -1,52 +1,49 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { openCameraFrames } from "@/lib/cameras/https-frames"
 import { openCameraStream } from "@/lib/cameras/webrtc"
 import { errorMessage } from "@/lib/utils/error-message"
 
+const connecting = { mode: null, failed: false, message: "Đang kết nối..." } as const
+const videoLive = { mode: "video", failed: false, message: "Trực tiếp" } as const
+const framesLive = { mode: "frames", failed: false, message: "Hình ảnh cập nhật" } as const
+
 export function useCameraStream(id: string, revision: string, active: boolean) {
   const video = useRef<HTMLVideoElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
   const [attempt, setAttempt] = useState(0)
-  const [state, setState] = useState({ live: false, failed: false, message: "Đang kết nối..." })
+  const [state, setState] = useState<{ mode: "video" | "frames" | null; failed: boolean; message: string }>(connecting)
   useEffect(() => {
-    if (!active || !video.current) return
-    let disposed = false
-    let timer: ReturnType<typeof setTimeout> | undefined
-    let timeout: ReturnType<typeof setTimeout> | undefined
-    let controller = new AbortController()
-    let failures = 0
-    const retry = (message = "Mất kết nối. Đang kết nối lại...") => {
-      if (disposed || timer) return
-      clearTimeout(timeout)
-      controller.abort()
-      setState({ live: false, failed: true, message })
-      timer = setTimeout(() => {
-        timer = undefined
-        void connect()
-      }, Math.min(15000, 1000 * 2 ** Math.min(failures++, 4)))
+    const videoElement = video.current
+    const canvasElement = canvas.current
+    if (!active || !videoElement || !canvasElement) return
+
+    const webrtc = new AbortController()
+    const frames = new AbortController()
+    setState(connecting)
+    const fallback = () => {
+      if (webrtc.signal.aborted) return
+      clearTimeout(deadline)
+      webrtc.abort()
+      setState({ mode: null, failed: false, message: "Đang tải hình ảnh camera..." })
+      openCameraFrames(id, canvasElement, frames.signal, () => setState(framesLive), (error) => {
+        setState({ mode: null, failed: true, message: errorMessage(error, "Không thể tải hình ảnh camera. Đang thử lại...") })
+      })
     }
-    const connect = async () => {
-      controller = new AbortController()
-      setState({ live: false, failed: false, message: "Đang kết nối..." })
-      timeout = setTimeout(() => retry(), 25000)
-      try {
-        await openCameraStream(id, video.current!, controller.signal, () => {
-          clearTimeout(timeout)
-          failures = 0
-          if (!disposed) setState({ live: true, failed: false, message: "Trực tiếp" })
-        }, retry)
-      } catch (error) {
-        if (!disposed && !controller.signal.aborted)
-          retry(errorMessage(error, "Không thể phát camera. Đang kết nối lại..."))
-      }
-    }
-    void connect()
+    const deadline = setTimeout(fallback, 15000)
+    void openCameraStream(id, videoElement, webrtc.signal, () => {
+      if (webrtc.signal.aborted) return
+      clearTimeout(deadline)
+      setState(videoLive)
+    }, fallback).catch(fallback)
     return () => {
-      disposed = true
-      clearTimeout(timer)
-      clearTimeout(timeout)
-      controller.abort()
+      clearTimeout(deadline)
+      webrtc.abort()
+      frames.abort()
     }
   }, [id, revision, active, attempt])
-  return { video, ...state, live: active && state.live, retry: () => setAttempt((value) => value + 1) }
+
+  return { video, canvas, ...state, live: active && state.mode !== null,
+    retry: () => setAttempt((value) => value + 1) }
 }

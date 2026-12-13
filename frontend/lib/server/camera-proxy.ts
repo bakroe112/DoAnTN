@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { readCameraError } from "@/lib/cameras/errors"
 
-const SAFE_PATH = /^(?:cameras(?:\/(?:test|[0-9a-f-]{36}(?:\/(?:webrtc|detections))?))?|camera-events(?:\/[0-9a-f-]{36}\/video)?)$/i
+const SAFE_PATH = /^(?:cameras(?:\/(?:test|[0-9a-f-]{36}(?:\/(?:webrtc|detections|frame))?))?|camera-events(?:\/[0-9a-f-]{36}\/video)?)$/i
 
 function sameOrigin(request: Request) {
   const origin = request.headers.get("origin")
