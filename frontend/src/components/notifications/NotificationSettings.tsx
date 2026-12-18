@@ -90,7 +90,7 @@ export function NotificationSettings({ userId }: { userId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1 basis-36 space-y-1">
           <h3 id="notifications-title" className="font-semibold">
-            Thông báo nhắc thuốc và lịch hẹn
+            Thông báo trình duyệt
           </h3>
           <FeedbackMessage id="notification-status" variant="info">
             {busy

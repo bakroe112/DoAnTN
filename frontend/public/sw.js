@@ -58,7 +58,9 @@ async function rememberDose(payload) {
 }
 
 function notificationUrl(value, kind) {
-  const pathname = kind === "appointment" ? "/todos" : "/medications"
+  const pathname = kind === "fall"
+    ? "/camera-check"
+    : kind === "appointment" ? "/todos" : "/medications"
   try {
     const url = new URL(value, self.location.origin)
     if (url.origin === self.location.origin && url.pathname === pathname)

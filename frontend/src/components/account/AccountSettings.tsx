@@ -11,6 +11,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react"
 import { useTheme } from "next-themes"
 import { NotificationSettings } from "@/src/components/notifications/NotificationSettings"
+import { FallAlertSettings } from "@/src/components/notifications/FallAlertSettings"
 import { PasswordUpdateForm } from "@/src/components/auth/PasswordUpdateForm"
 import { Button } from "@/src/components/ui/button"
 import {
@@ -172,6 +173,7 @@ export function AccountSettings({
             <Tabs.Panel value="notifications" className="min-w-0 space-y-3">
               <h2 className="font-semibold">{sections.notifications.label}</h2>
               <NotificationSettings userId={userId} />
+              <FallAlertSettings key={userId} userId={userId} />
             </Tabs.Panel>
           )}
         </Tabs.Root>

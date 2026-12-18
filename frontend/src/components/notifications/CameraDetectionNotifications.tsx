@@ -37,7 +37,7 @@ function CameraAlerts({
   )
 
   return events.map((event) => {
-    const title = event.event_type === "fall" ? "Fall Detect" : "Cần kiểm tra"
+    const title = event.event_type === "fall" ? "Cảnh báo té ngã" : "Cần kiểm tra"
     return (
       <NotificationToast
         key={`${userId}:${event.id}`}
