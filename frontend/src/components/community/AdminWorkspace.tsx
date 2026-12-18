@@ -14,7 +14,7 @@ import { CommunityGate, Pagination } from "./CommunityShared"
 import { AdminAccounts } from "./AdminAccounts"
 import { AdminReports } from "./AdminReports"
 import { AdminSupportRequests } from "./AdminSupportRequests"
-import { ModerationFilters, INITIAL_MODERATION_FILTER } from "./ModerationFilters"
+import { ModerationFilters, INITIAL_MODERATION_FILTER, type ModerationFilter } from "./ModerationFilters"
 
 const tabs = {
   content: "Duyệt nội dung",
@@ -22,9 +22,17 @@ const tabs = {
   reports: "Báo cáo vi phạm",
   support: "Yêu cầu hỗ trợ",
 }
-export function AdminWorkspace({ tab = "content" }: { tab?: AdminTab }) {
+export function AdminWorkspace({
+  tab,
+  initialReviewStatus = "all",
+  reportId,
+}: {
+  tab: AdminTab
+  initialReviewStatus?: "all" | "pending"
+  reportId?: string
+}) {
   const account = useCommunity()
-  const [filters, setFilters] = useState(INITIAL_MODERATION_FILTER)
+  const [filters, setFilters] = useState<ModerationFilter>({ ...INITIAL_MODERATION_FILTER, reviewStatus: initialReviewStatus })
   const [page, setPage] = useState(0)
   const resource = useResource(
     account.isAdmin && tab === "content" ? JSON.stringify({ ...filters, moderation: true, page }) : null,
@@ -35,7 +43,7 @@ export function AdminWorkspace({ tab = "content" }: { tab?: AdminTab }) {
     <CommunityGate account={account}>
       <div className="workspace max-w-6xl space-y-5">
         <PageHeader
-          title={tab === "support" ? tabs.support : "Quản trị hệ thống"}
+          title={tabs[tab]}
           actions={
             account.isAdmin && tab === "content" ? (
               <ButtonLink href="/admin/new">Viết bài chia sẻ</ButtonLink>
@@ -50,7 +58,7 @@ export function AdminWorkspace({ tab = "content" }: { tab?: AdminTab }) {
               {tab === "accounts" ? (
                 <AdminAccounts />
               ) : tab === "reports" ? (
-                <AdminReports />
+                <AdminReports key={reportId ?? "all"} reportId={reportId} />
               ) : tab === "support" ? (
                 <AdminSupportRequests />
               ) : (

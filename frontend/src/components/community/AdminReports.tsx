@@ -2,6 +2,8 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { ADMIN_PAGES } from "@/lib/auth/application-access"
+import { ButtonLink } from "@/src/components/ui/button-link"
 import { listReports } from "@/lib/services/community/admin"
 import { communityWrite } from "@/lib/services/community/entries"
 import { useResource } from "@/lib/hooks/use-resource"
@@ -11,13 +13,14 @@ import { EmptyState, LoadError, LoadingState } from "@/src/components/ui/resourc
 import { ConfirmDialog } from "@/src/components/ui/confirm-dialog"
 import { Pagination, ActionError } from "./CommunityShared"
 
-export function AdminReports() {
+export function AdminReports({ reportId }: { reportId?: string }) {
   const [page, setPage] = useState(0)
-  const resource = useResource(JSON.stringify({ page }), listReports, "Không thể tải báo cáo")
+  const resource = useResource(JSON.stringify({ page, reportId }), listReports, "Không thể tải báo cáo")
   const action = useCommunityAction()
   const [change, setChange] = useState<{ id: string; status: string } | null>(null)
   return (
     <section className="space-y-4">
+      {reportId && <ButtonLink href={ADMIN_PAGES.reports} variant="outline">Xem tất cả báo cáo</ButtonLink>}
       <p className="text-sm text-muted-foreground">
         Xem nội dung bị báo cáo và ngữ cảnh trước khi quyết định. Xóa nội dung giữ lại dấu vết xử lý.
       </p>
@@ -64,10 +67,10 @@ export function AdminReports() {
           </article>
         ))
       ) : (
-        <EmptyState description="Không có báo cáo chờ xử lý." />
+        <EmptyState description={reportId ? "Báo cáo này không còn trong hàng chờ xử lý." : "Không có báo cáo chờ xử lý."} />
       )}
       <ActionError error={action.error} />
-      <Pagination page={page} hasNext={resource.data?.length === 20} onChange={setPage} />
+      {!reportId && <Pagination page={page} hasNext={resource.data?.length === 20} onChange={setPage} />}
       <ConfirmDialog
         open={Boolean(change)}
         onOpenChange={(v) => {

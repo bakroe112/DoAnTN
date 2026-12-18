@@ -4,7 +4,10 @@ import { SESSION_EXPIRED_MESSAGE } from "@/lib/utils/error-message"
 import { workspaceApiAllowed, workspaceRedirect } from "@/lib/auth/application-access"
 
 //  Routes khong can auth
-const PUBLIC_PATHS = ["/auth/signin", "/auth/signup", "/auth/callback", "/auth/blocked"]
+const PUBLIC_PATHS = [
+  "/auth/signin", "/auth/signup", "/auth/callback", "/auth/blocked",
+  "/auth/forgot-password", "/auth/reset-password",
+]
 const PUBLIC_PWA_FILES = new Set([
   "/sw.js",
   "/manifest.webmanifest",

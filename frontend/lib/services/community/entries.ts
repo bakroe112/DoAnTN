@@ -13,6 +13,7 @@ const SAFE_FEEDBACK = new Set([
   "Trạng thái hoặc lý do duyệt không hợp lệ",
   "Vui lòng nhập lý do kiểm duyệt (tối đa 2000 ký tự).",
   "Nội dung đã thay đổi. Vui lòng tải lại trước khi kiểm duyệt.",
+  "Ảnh bài đăng không hợp lệ hoặc chưa tải lên.",
 ])
 
 export type CommunityAction =

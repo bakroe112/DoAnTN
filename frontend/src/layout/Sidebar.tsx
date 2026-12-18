@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { useCallback, useLayoutEffect, useRef } from "react"
 import { ArrowDown01Icon, Menu01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
+import { ADMIN_DASHBOARD_PATH } from "@/lib/auth/application-access"
 import { useCommunity } from "@/lib/hooks/use-community"
 import { Button } from "@/src/components/ui/button"
 import {
@@ -142,7 +143,7 @@ export default function AppSidebar({
   const toggleIconClass = "size-6 rotate-90 transition-transform duration-200 group-aria-expanded/menu-toggle:rotate-0 motion-reduce:transition-none"
   if (isMobile) {
     const triggerPosition =
-      ["/elderly", "/medications", "/chat", "/messages"].includes(pathname) ||
+      [ADMIN_DASHBOARD_PATH, "/elderly", "/medications", "/chat", "/messages"].includes(pathname) ||
       pathname.startsWith("/messages/")
         ? "absolute top-2 left-4"
         : "fixed bottom-4 left-4"

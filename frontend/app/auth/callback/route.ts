@@ -1,40 +1,47 @@
-import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
-import { NextRequest, NextResponse } from "next/server"
-import { safeRedirect, authLink } from "@/lib/auth/redirect"
+import type { NextRequest } from "next/server"
+import { authLink, safeRedirect } from "@/lib/auth/redirect"
+import { isRecentRecovery, RECOVERY_COOKIE, RECOVERY_MAX_AGE } from "@/lib/auth/password-recovery"
+import { createClient } from "@/lib/supabase/server"
+
+function redirectTo(location: string) {
+  return new Response(null, {
+    status: 303,
+    headers: { Location: location, "Cache-Control": "no-store" },
+  })
+}
 
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = new URL(request.url)
+  const { searchParams, protocol } = request.nextUrl
   const code = searchParams.get("code")
   const next = safeRedirect(searchParams.get("next"))
+  const recovery = searchParams.get("flow") === "recovery"
 
   if (code) {
-    const cookieStore = await cookies()
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll()
-          },
-          setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value, options }) => {
-              cookieStore.set(name, value, options)
-            })
-          },
-        },
-      }
-    )
-
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
+    const supabase = await createClient()
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code)
 
     if (!error) {
-      return NextResponse.redirect(`${origin}${next}`)
+      if (!recovery) {
+        return redirectTo(next)
+      }
+      const { data: verified } = await supabase.auth.getClaims(data.session.access_token)
+      if (verified?.claims.session_id && isRecentRecovery(verified.claims.amr)) {
+        const cookieStore = await cookies()
+        cookieStore.set(RECOVERY_COOKIE, verified.claims.session_id, {
+          httpOnly: true,
+          sameSite: "lax",
+          secure: protocol === "https:",
+          path: "/",
+          maxAge: RECOVERY_MAX_AGE,
+        })
+        return redirectTo(authLink("reset-password", next))
+      }
     }
   }
 
-  return NextResponse.redirect(
-    `${origin}${authLink("signin", next)}&error=auth_callback_failed`
-  )
+  if (recovery) {
+    return redirectTo(`${authLink("forgot-password", next)}&error=recovery_failed`)
+  }
+  return redirectTo(`${authLink("signin", next)}&error=auth_callback_failed`)
 }

@@ -1,4 +1,16 @@
 import { AdminWorkspace } from "@/src/components/community/AdminWorkspace"
-export default function Page() {
-  return <AdminWorkspace tab="reports" />
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ report?: string | string[] }>
+}) {
+  const { report } = await searchParams
+  const reportId =
+    typeof report === "string" &&
+    /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(report)
+      ? report
+      : undefined
+
+  return <AdminWorkspace tab="reports" reportId={reportId} />
 }

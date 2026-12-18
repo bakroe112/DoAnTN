@@ -1,4 +1,5 @@
-import { AdminWorkspace } from "@/src/components/community/AdminWorkspace"
+import { AdminDashboard } from "@/src/components/admin-dashboard/AdminDashboard"
+
 export default function Page() {
-  return <AdminWorkspace />
+  return <AdminDashboard />
 }

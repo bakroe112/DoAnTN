@@ -35,9 +35,12 @@ export async function proxyCamera(request: Request, path: string): Promise<Respo
     if (body && new TextEncoder().encode(body).length > 65536) {
       return Response.json({ error: "Yêu cầu quá lớn" }, { status: 413 })
     }
+    const isFrame = path.endsWith("/frame")
+    const timeout = AbortSignal.timeout(isFrame ? 50000 : 30000)
     const upstream = await fetch(target, {
-      method: request.method, body, cache: "no-store", signal: AbortSignal.timeout(30000),
+      method: request.method, body, cache: "no-store", signal: AbortSignal.any([request.signal, timeout]),
       headers: { Authorization: `Bearer ${session.access_token}`,
+        Accept: request.headers.get("accept") ?? "*/*",
         "Content-Type": request.headers.get("content-type") ?? "application/json" },
     })
     if (!upstream.ok) {
@@ -46,7 +49,8 @@ export async function proxyCamera(request: Request, path: string): Promise<Respo
     }
     return new Response(upstream.status === 204 ? null : upstream.body, {
       status: upstream.status,
-      headers: { "Content-Type": upstream.headers.get("content-type") ?? "application/json", "Cache-Control": "no-store" },
+      headers: { "Content-Type": upstream.headers.get("content-type") ?? "application/json",
+        "Cache-Control": isFrame ? "no-store, no-transform" : "no-store" },
     })
   } catch {
     return Response.json({ error: "Dịch vụ camera chưa sẵn sàng. Vui lòng thử lại sau." }, { status: 503 })

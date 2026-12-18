@@ -133,7 +133,7 @@ export function AssignmentWorkspace({
               disabled={busy || !changes.length}
               onClick={handleDeploy}
             >
-              {busy ? "Đang lưu phân công..." : "Deploy"}
+              {busy ? "Đang lưu phân công..." : "Xác nhận"}
             </Button>
           </footer>
         </>

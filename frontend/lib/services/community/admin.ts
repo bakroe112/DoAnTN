@@ -18,7 +18,7 @@ export async function accountDetails(target: string): Promise<ManagedAccountDeta
 }
 export async function adminEditEntry(
   entryId: string,
-  payload: { title: string; body: string; criteria: CareCriteria },
+  payload: { title: string; body: string; criteria: CareCriteria; image_path?: string | null },
   reason: string
 ) {
   const { data, error } = await getServiceClient().rpc("community_admin_edit", { entry_id: entryId, payload, reason })
@@ -29,14 +29,16 @@ export async function adminEditEntry(
   return data as { id: string }
 }
 export async function listReports(key: string): Promise<CommunityReport[]> {
-  const { page } = JSON.parse(key)
-  const { data, error } = await getServiceClient()
+  const { page, reportId } = JSON.parse(key)
+  const query = getServiceClient()
     .from("community_reports")
     .select("*")
     .eq("status", "pending")
     .order("created_at")
     .order("id")
-    .range(page * 20, page * 20 + 19)
+  const { data, error } = await (reportId
+    ? query.eq("id", reportId)
+    : query.range(page * 20, page * 20 + 19))
   if (error) throw error
   return data ?? []
 }

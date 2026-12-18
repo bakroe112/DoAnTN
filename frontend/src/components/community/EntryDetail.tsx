@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { ADMIN_PAGES } from "@/lib/auth/application-access"
 import { useCommunity, useCommunityAction } from "@/lib/hooks/use-community"
 import { useResource } from "@/lib/hooks/use-resource"
 import { getEntry, listEntries, communityWrite } from "@/lib/services/community/entries"
@@ -19,6 +20,7 @@ import { ReportButton } from "./ReportButton"
 import { EntryReview } from "./EntryReview"
 import { Recommendations } from "./Recommendations"
 import { CriteriaSummary } from "./CriteriaSummary"
+import { EntryImage } from "./EntryImage"
 
 export function EntryDetail({ id, editing = false }: { id: string; editing?: boolean }) {
   const account = useCommunity()
@@ -52,7 +54,7 @@ export function EntryDetail({ id, editing = false }: { id: string; editing?: boo
   return (
     <CommunityGate account={account}>
       <div className="workspace max-w-5xl space-y-5">
-        <ButtonLink variant="outline" href={account.isAdmin ? "/admin" : "/community"}>
+        <ButtonLink variant="outline" href={account.isAdmin ? ADMIN_PAGES.content : "/community"}>
           {account.isAdmin ? "Về quản trị nội dung" : "Về bảng tin"}
         </ButtonLink>
         {resource.loading ? (
@@ -72,6 +74,7 @@ export function EntryDetail({ id, editing = false }: { id: string; editing?: boo
                   metadata={`${entry.author_name} · ${displayTime(entry.created_at)}`}
                 />
                 <p className="leading-relaxed wrap-anywhere whitespace-pre-wrap">{entry.body}</p>
+                {entry.image_path && <EntryImage path={entry.image_path} alt={`Ảnh đính kèm: ${entry.title}`} />}
                 {entry.kind !== "knowledge" && <CriteriaSummary value={entry.criteria} />}
                 {entry.review_note && (
                   <p className="rounded-lg bg-warning-soft p-3 text-sm text-warning-ink">

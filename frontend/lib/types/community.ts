@@ -21,6 +21,7 @@ export interface CommunityEntry {
   body: string
   author_name: string
   avatar_url: string
+  image_path?: string | null
   criteria: CareCriteria
   status: ReviewStatus
   is_open: boolean

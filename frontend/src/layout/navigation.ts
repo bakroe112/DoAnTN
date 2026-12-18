@@ -1,4 +1,4 @@
-import { DASHBOARD_PATH } from "@/lib/auth/application-access"
+import { ADMIN_DASHBOARD_PATH, ADMIN_PAGES, DASHBOARD_PATH } from "@/lib/auth/application-access"
 
 type NavigationLink = { label: string; href: string }
 type NavigationGroup = { label: string; items: readonly NavigationLink[] }
@@ -33,10 +33,11 @@ export const USER_NAVIGATION: readonly NavigationItem[] = [
 ]
 
 export const ADMIN_NAVIGATION: readonly NavigationItem[] = [
-  { label: "Duyệt nội dung", href: "/admin" },
-  { label: "Tài khoản", href: "/admin/accounts" },
-  { label: "Báo cáo vi phạm", href: "/admin/reports" },
-  { label: "Yêu cầu hỗ trợ", href: "/admin/support" },
+  { label: "Tổng quan", href: ADMIN_DASHBOARD_PATH },
+  { label: "Duyệt nội dung", href: ADMIN_PAGES.content },
+  { label: "Tài khoản", href: ADMIN_PAGES.accounts },
+  { label: "Báo cáo vi phạm", href: ADMIN_PAGES.reports },
+  { label: "Yêu cầu hỗ trợ", href: ADMIN_PAGES.support },
   { label: "Tài khoản của tôi", href: "/account" },
 ]
 
@@ -44,9 +45,10 @@ export function activeNavigationHref(
   pathname: string,
   navigation: readonly NavigationItem[]
 ) {
+  const activePath = pathname === "/admin/new" ? ADMIN_PAGES.content : pathname
   return navigation
     .flatMap((item) => "items" in item ? item.items : [item])
-    .filter(({ href }) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`)))
+    .filter(({ href }) => activePath === href || (href !== "/" && activePath.startsWith(`${href}/`)))
     .sort((first, second) => second.href.length - first.href.length)[0]?.href
 }
 

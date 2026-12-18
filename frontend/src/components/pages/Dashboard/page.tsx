@@ -1,6 +1,7 @@
 "use client"
 
 import { useCareGroup } from "@/lib/hooks/use-care-group"
+import { useAccountAccess } from "@/lib/hooks/use-account-access"
 import { useCurrentUser } from "@/lib/hooks/use-current-user"
 import { CreateGroupCard } from "@/src/components/care-group/CreateGroupCard"
 import { GroupSelector } from "@/src/components/care-group/GroupState"
@@ -16,6 +17,7 @@ import { PageHeader } from "@/src/components/ui/page-header"
 export default function DashboardContainerPage() {
   const group = useCareGroup()
   const auth = useCurrentUser()
+  const { role } = useAccountAccess()
   const isOwner = Boolean(
     auth.user &&
     group.currentGroup &&
@@ -56,7 +58,7 @@ export default function DashboardContainerPage() {
         <LoadError message={group.refreshError} retry={group.refresh} />
       )}
       {(!auth.user || auth.error) && groupSelector}
-      {!group.currentGroup && !group.error && (
+      {role === "owner" && !group.currentGroup && !group.error && (
         <CreateGroupCard
           onCreated={(id) => {
             group.switchGroup(id)

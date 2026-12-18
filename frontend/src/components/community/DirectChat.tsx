@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { SentIcon } from "@hugeicons/core-free-icons"
+import { useAccountAccess } from "@/lib/hooks/use-account-access"
 import {
   useCommunityAction,
   useCommunityRealtime,
@@ -35,6 +36,7 @@ export function DirectChat({
 }) {
   const [page, setPage] = useState(0)
   const [body, setBody] = useState("")
+  const { role } = useAccountAccess()
   const action = useCommunityAction()
   const conversation = useResource(
     id,
@@ -90,7 +92,7 @@ export function DirectChat({
         title={peer}
         leading={<ConversationAvatar name={peer} className="size-12 text-sm" />}
       />
-      {own && (
+      {own && role === "owner" && (
         <div className="mt-2">
           <ChatInvitation
             conversationId={id}

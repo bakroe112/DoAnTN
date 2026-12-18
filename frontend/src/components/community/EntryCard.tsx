@@ -8,6 +8,7 @@ import { CARE_SKILLS, ENTRY_LABELS, STATUS_LABELS, displayPrice, displayTime } f
 import { Card } from "@/src/components/ui/card"
 import { ButtonLink } from "@/src/components/ui/button-link"
 import { ContactButton } from "./ContactButton"
+import { EntryImage } from "./EntryImage"
 import { ProfileAvatar } from "../account/ProfileAvatar"
 
 export function EntryCard({
@@ -49,6 +50,7 @@ export function EntryCard({
             </Link>
           </h2>
           <p className="text-body line-clamp-5 wrap-anywhere whitespace-pre-wrap">{entry.body}</p>
+          {entry.image_path && <EntryImage path={entry.image_path} alt={`Ảnh đính kèm: ${entry.title}`} cover />}
           {entry.kind !== "knowledge" && <EntryCarePreview entry={entry} />}
           {(canComment || canContact) && (
             <div className="-ml-2 flex flex-wrap items-start gap-x-2 gap-y-1">
@@ -94,6 +96,7 @@ export function EntryCard({
         </p>
       </div>
       <p className="line-clamp-3 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap">{entry.body}</p>
+      {entry.image_path && <EntryImage path={entry.image_path} alt={`Ảnh đính kèm: ${entry.title}`} cover />}
       {entry.kind !== "knowledge" && <EntryCarePreview entry={entry} />}
       {entry.score !== undefined && (
         <div className="rounded-lg bg-success-soft p-3 text-sm text-success-ink">

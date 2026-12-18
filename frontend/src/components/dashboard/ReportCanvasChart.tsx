@@ -38,6 +38,7 @@ export default function ReportCanvasChart({
   ranges,
   series,
   money,
+  hideLegend,
 }: ReportChartProps) {
   const { resolvedTheme } = useTheme()
   const [palette, setPalette] = useState(fallbackPalette)
@@ -63,6 +64,7 @@ export default function ReportCanvasChart({
     animation: false as const,
     plugins: {
       legend: {
+        display: !hideLegend,
         position: "bottom" as const,
         labels: { color: palette.text, boxWidth: 12, padding: 16 },
       },

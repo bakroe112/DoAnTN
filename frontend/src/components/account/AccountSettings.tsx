@@ -4,12 +4,14 @@ import { useSyncExternalStore } from "react"
 import { Tabs } from "@base-ui/react/tabs"
 import {
   ComputerIcon,
+  Shield01Icon,
   Notification01Icon,
   Settings01Icon,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { useTheme } from "next-themes"
 import { NotificationSettings } from "@/src/components/notifications/NotificationSettings"
+import { PasswordUpdateForm } from "@/src/components/auth/PasswordUpdateForm"
 import { Button } from "@/src/components/ui/button"
 import {
   Dialog,
@@ -23,6 +25,7 @@ import { Switch } from "@/src/components/ui/switch"
 
 const sections = {
   appearance: { hash: "#settings", label: "Giao diện", icon: ComputerIcon },
+  security: { hash: "#security", label: "Bảo mật", icon: Shield01Icon },
   notifications: {
     hash: "#notification-settings",
     label: "Thông báo",
@@ -40,6 +43,7 @@ function subscribeToHash(onChange: () => void) {
 function readSettingsSection(): Section | null {
   const hash = window.location.hash
   if (hash === sections.appearance.hash) return "appearance"
+  if (hash === sections.security.hash) return "security"
   if (hash === sections.notifications.hash) return "notifications"
   return null
 }
@@ -88,8 +92,8 @@ export function AccountSettings({
       ? "appearance"
       : requestedSection
   const availableSections: Section[] = admin
-    ? ["appearance"]
-    : ["appearance", "notifications"]
+    ? ["appearance", "security"]
+    : ["appearance", "security", "notifications"]
 
   return (
     <Dialog
@@ -122,7 +126,7 @@ export function AccountSettings({
           orientation="vertical"
           value={activeSection ?? "appearance"}
           onValueChange={(value) => {
-            if (value === "appearance" || value === "notifications") {
+            if (value === "appearance" || value === "security" || value === "notifications") {
               setSettingsSection(value)
             }
           }}
@@ -159,6 +163,10 @@ export function AccountSettings({
           <Tabs.Panel value="appearance" className="min-w-0 space-y-3">
             <h2 className="font-semibold">{sections.appearance.label}</h2>
             <AppearanceSettings />
+          </Tabs.Panel>
+          <Tabs.Panel value="security" className="min-w-0 space-y-3">
+            <h2 className="font-semibold">Đổi mật khẩu</h2>
+            <PasswordUpdateForm />
           </Tabs.Panel>
           {!admin && (
             <Tabs.Panel value="notifications" className="min-w-0 space-y-3">

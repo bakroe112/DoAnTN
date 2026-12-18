@@ -55,7 +55,7 @@ class CameraVideoBuffer:
     def latest_frame(self, now):
         with self.lock:
             if self.frames and now - self.frames[-1][0] <= 2:
-                return self.frames[-1][1]
+                return self.frames[-1]
             return None
 
     def add(self, frame, timestamp, generation):

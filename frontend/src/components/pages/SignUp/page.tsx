@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { createClient } from "@/lib/supabase/browser"
 import { authLink, safeRedirect } from "@/lib/auth/redirect"
 import { authFeedback, type AuthFeedback } from "@/lib/auth/errors"
+import { passwordChecks } from "@/lib/auth/password"
 import { GETTING_STARTED_METADATA } from "@/lib/auth/getting-started"
 import { AuthLayout } from "@/src/components/auth/AuthLayout"
 import { PasswordField } from "@/src/components/auth/PasswordField"
@@ -32,11 +33,7 @@ export default function SignUpContainerPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<SignUpFeedback | null>(null)
   const [success, setSuccess] = useState(false)
-  const checks = [
-    [password.length >= 8, "Ít nhất 8 ký tự"],
-    [/[A-Z]/.test(password), "Ít nhất 1 chữ hoa"],
-    [/[0-9]/.test(password), "Ít nhất 1 chữ số"],
-  ] as const
+  const checks = passwordChecks(password)
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()

@@ -15,6 +15,7 @@ export function PasswordField({
   disabled,
   newPassword,
   error,
+  description,
 }: {
   id?: string
   label?: string
@@ -23,6 +24,7 @@ export function PasswordField({
   disabled: boolean
   newPassword?: boolean
   error?: string
+  description?: string
 }) {
   const [visible, setVisible] = useState(false)
   return (
@@ -39,7 +41,7 @@ export function PasswordField({
           autoComplete={newPassword ? "new-password" : "current-password"}
           className="pr-10"
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${id}-error` : undefined}
+          aria-describedby={error ? `${id}-error` : description ? `${id}-description` : undefined}
         />
         <IconButton
           type="button"
@@ -52,6 +54,7 @@ export function PasswordField({
         />
       </div>
       <FeedbackMessage id={`${id}-error`}>{error}</FeedbackMessage>
+      {description && <p id={`${id}-description`} className="text-sm text-muted-foreground">{description}</p>}
     </div>
   )
 }

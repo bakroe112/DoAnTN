@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
+import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { createClient } from "@/lib/supabase/browser"
 import { authLink, safeRedirect } from "@/lib/auth/redirect"
@@ -63,6 +64,11 @@ export default function SignInContainerPage() {
       link="Đăng ký ngay"
     >
       <form onSubmit={submit} className="space-y-5">
+        {params.get("password") === "updated" && (
+          <FeedbackMessage variant="success">
+            Mật khẩu đã được đặt lại. Bạn có thể đăng nhập bằng mật khẩu mới.
+          </FeedbackMessage>
+        )}
         <div className="space-y-2">
           <FormField className="space-y-2" label="Email" htmlFor="email">
             <Input
@@ -87,6 +93,14 @@ export default function SignInContainerPage() {
           disabled={loading}
           error={passwordError}
         />
+        <div className="text-right">
+          <Link
+            href={authLink("forgot-password", redirect)}
+            className="text-sm font-semibold text-brand-ink underline underline-offset-4"
+          >
+            Quên mật khẩu?
+          </Link>
+        </div>
         <FeedbackMessage>{formError}</FeedbackMessage>
         <LoadingButton
           className="mx-auto flex w-full max-w-xs"

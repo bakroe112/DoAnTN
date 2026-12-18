@@ -1,9 +1,11 @@
+import asyncio
 import os
+import struct
 import time
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 
 from ..storage.store import camera_identity
 from ..stream.sources import source_cipher, source_url
@@ -11,6 +13,8 @@ from .models import CreateCamera, TestCamera, UpdateCamera
 
 
 router = APIRouter(prefix="/api", tags=["Cameras"])
+FRAME_STREAM_TYPE = "application/vnd.hestia.camera-frames"
+FRAME_STREAM_SECONDS = 40
 
 
 def encrypt_source(source, settings):
@@ -123,13 +127,35 @@ async def live_frame(camera_id: UUID, request: Request, identity=Depends(camera_
     await store.authorize(camera["group_id"], token)
     if not camera["enabled"]:
         raise HTTPException(409, "Camera đang tắt")
-    worker = request.app.state.camera_manager.workers.get(str(camera_id))
-    frame = None
-    if worker and worker.camera["updated_at"] == camera["updated_at"] and worker.video_buffer:
-        frame = worker.video_buffer.latest_frame(time.monotonic())
-    if frame is None:
+    workers = request.app.state.camera_manager.workers
+    worker = workers.get(str(camera_id))
+    if not worker or worker.camera["updated_at"] != camera["updated_at"] or not worker.video_buffer:
         raise HTTPException(503, "Chưa có hình ảnh mới từ camera.")
-    return Response(frame, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+    sample = worker.video_buffer.latest_frame(time.monotonic())
+    if sample is None:
+        raise HTTPException(503, "Chưa có hình ảnh mới từ camera.")
+    headers = {"Cache-Control": "no-store, no-transform"}
+    if request.headers.get("accept") != FRAME_STREAM_TYPE:
+        return Response(sample[1], media_type="image/jpeg", headers=headers)
+
+    async def frames():
+        deadline = time.monotonic() + FRAME_STREAM_SECONDS
+        last_timestamp = None
+        while time.monotonic() < deadline:
+            if workers.get(str(camera_id)) is not worker or worker.stop_event.is_set():
+                return
+            current = worker.video_buffer.latest_frame(time.monotonic())
+            if current is None:
+                return
+            timestamp, jpeg = current
+            if timestamp != last_timestamp:
+                last_timestamp = timestamp
+                yield struct.pack("!I", len(jpeg)) + jpeg
+            await asyncio.sleep(.04)
+        # An empty record tells the client to renew the authorized request.
+        yield struct.pack("!I", 0)
+
+    return StreamingResponse(frames(), media_type=FRAME_STREAM_TYPE, headers=headers)
 
 
 @router.post("/cameras/{camera_id}/webrtc")

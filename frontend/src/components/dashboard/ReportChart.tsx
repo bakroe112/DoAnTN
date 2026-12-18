@@ -1,6 +1,7 @@
 "use client"
 
 import dynamic from "next/dynamic"
+import type { ReactNode } from "react"
 import { AnalyticsUpIcon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Card } from "@/src/components/ui/card"
@@ -14,6 +15,7 @@ export interface ReportChartProps {
   ranges?: string[]
   series: { label: string; values: number[] }[]
   money?: boolean
+  hideLegend?: boolean
 }
 const CanvasChart = dynamic(() => import("./ReportCanvasChart"), {
   ssr: false,
@@ -21,7 +23,7 @@ const CanvasChart = dynamic(() => import("./ReportCanvasChart"), {
     <LoadingState className="h-full">Đang tải biểu đồ</LoadingState>
   ),
 })
-export function ReportChart(props: ReportChartProps) {
+export function ReportChart({ children, ...props }: ReportChartProps & { children?: ReactNode }) {
   return (
     <Card className={styles.card}>
       <h3 className={styles.cardTitle}>
@@ -32,6 +34,7 @@ export function ReportChart(props: ReportChartProps) {
         <div className="relative h-72 min-w-0">
           <CanvasChart {...props} />
         </div>
+        {children}
       </div>
     </Card>
   )

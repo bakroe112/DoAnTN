@@ -16,6 +16,8 @@ import { CareCriteriaFields } from "./CareCriteriaFields"
 import { CommunityGate, ActionError } from "./CommunityShared"
 import { UserFacingError } from "@/lib/utils/error-message"
 import { adminEditEntry } from "@/lib/services/community/admin"
+import { removeUnusedEntryImage, uploadEntryImage } from "@/lib/services/community/images"
+import { EntryImageField } from "./EntryImageField"
 
 export function EntryForm({ initial, profile = false }: { initial?: CommunityEntry; profile?: boolean }) {
   const account = useCommunity()
@@ -27,6 +29,7 @@ export function EntryForm({ initial, profile = false }: { initial?: CommunityEnt
   const [criteria, setCriteria] = useState(initial?.criteria?.region ? initial.criteria : emptyCriteria())
   const [submit, setSubmit] = useState(true)
   const [reason, setReason] = useState("")
+  const [image, setImage] = useState<File | null | undefined>(undefined)
   const adminEditing = account.isAdmin && Boolean(initial?.id)
   async function save(e: React.FormEvent) {
     e.preventDefault()
@@ -37,9 +40,20 @@ export function EntryForm({ initial, profile = false }: { initial?: CommunityEnt
       if (kind !== "knowledge" && !criteria.schedule_negotiable && !criteria.slots.length)
         throw new UserFacingError("Chọn ít nhất một ca chăm sóc hoặc tick Có thể trao đổi lịch.")
       if (adminEditing && !reason.trim()) throw new UserFacingError("Vui lòng nhập lý do chỉnh sửa.")
-      const result = adminEditing
-        ? await adminEditEntry(initial!.id, { title, body, criteria }, reason)
-        : await communityWrite("save_entry", { id: initial?.id, kind, title, body, criteria, submit })
+      if (!account.user) throw new UserFacingError("Vui lòng đăng nhập lại.")
+      const uploaded = image ? await uploadEntryImage(account.user.id, image) : null
+      const payload = { title, body, criteria, ...(image !== undefined && { image_path: uploaded }) }
+      let result: { id: string }
+      try {
+        result = adminEditing
+          ? await adminEditEntry(initial!.id, payload, reason)
+          : await communityWrite("save_entry", { ...payload, id: initial?.id, kind, submit })
+      } catch (error) {
+        if (uploaded) void removeUnusedEntryImage(uploaded).catch(() => {})
+        throw error
+      }
+      if (image !== undefined && initial?.image_path?.startsWith(`${account.user.id}/`))
+        void removeUnusedEntryImage(initial.image_path).catch(() => {})
       router.push(`${account.isAdmin ? "/admin/content" : "/community"}/${result.id}`)
     })
   }
@@ -84,6 +98,7 @@ export function EntryForm({ initial, profile = false }: { initial?: CommunityEnt
           <FormField label="Nội dung">
             <Textarea required rows={8} maxLength={20000} value={body} onChange={(e) => setBody(e.target.value)} />
           </FormField>
+          <EntryImageField original={initial?.image_path} file={image} onChange={setImage} disabled={action.busy} />
           {kind === "request" && (
             <p className="text-sm text-muted-foreground">
               Chỉ viết những thông tin về người cần chăm sóc mà bạn muốn chia sẻ với thành viên trên bảng tin.
