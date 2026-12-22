@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr"
+import { isAuthRetryableFetchError } from "@supabase/supabase-js"
 import { NextResponse, type NextRequest } from "next/server"
 import { SESSION_EXPIRED_MESSAGE } from "@/lib/utils/error-message"
-import { workspaceApiAllowed, workspaceRedirect } from "@/lib/auth/application-access"
+import { DASHBOARD_PATH, workspaceApiAllowed, workspaceRedirect } from "@/lib/auth/application-access"
 
 //  Routes khong can auth
 const PUBLIC_PATHS = [
@@ -18,18 +19,29 @@ const INVITATION_PREFIX = "/invitation/"
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
-  if (pathname === "/" || PUBLIC_PWA_FILES.has(pathname)) return NextResponse.next()
+  if (PUBLIC_PWA_FILES.has(pathname)) return NextResponse.next()
 
   //  Cho phep public routes
   if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) {
     return NextResponse.next()
   }
 
-  //  Cho phep xem trang invitation khong can auth
+  const home = pathname === "/"
   const invitation = pathname.startsWith(INVITATION_PREFIX)
 
   //  Kiem tra auth
   let response = NextResponse.next({ request })
+  const sessionHeaders = new Headers()
+  if (home) sessionHeaders.set("Cache-Control", "private, no-store")
+
+  function finish(result = response) {
+    if (result !== response) {
+      response.cookies.getAll().forEach((cookie) => result.cookies.set(cookie))
+    }
+    sessionHeaders.forEach((value, name) => result.headers.set(name, value))
+    return result
+  }
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -38,10 +50,11 @@ export async function middleware(request: NextRequest) {
         getAll() {
           return request.cookies.getAll()
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet, headers) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
           response = NextResponse.next({ request })
           cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options))
+          Object.entries(headers).forEach(([name, value]) => sessionHeaders.set(name, value))
         },
       },
     }
@@ -49,10 +62,15 @@ export async function middleware(request: NextRequest) {
 
   const {
     data: { user },
+    error: authError,
   } = await supabase.auth.getUser()
 
+  if (isAuthRetryableFetchError(authError)) {
+    return finish(NextResponse.json({ error: "Không thể xác nhận phiên đăng nhập. Vui lòng thử lại." }, { status: 503 }))
+  }
+
   if (!user) {
-    if (invitation) return response
+    if (home || invitation) return finish()
     const redirectUrl = request.nextUrl.clone()
     redirectUrl.pathname = "/auth/signin"
     redirectUrl.search = ""
@@ -60,8 +78,7 @@ export async function middleware(request: NextRequest) {
     const unauthorized = pathname.startsWith("/api/")
       ? NextResponse.json({ error: SESSION_EXPIRED_MESSAGE }, { status: 401 })
       : NextResponse.redirect(redirectUrl)
-    response.cookies.getAll().forEach((cookie) => unauthorized.cookies.set(cookie))
-    return unauthorized
+    return finish(unauthorized)
   }
 
   const identity = await supabase.rpc("community_identity")
@@ -69,27 +86,23 @@ export async function middleware(request: NextRequest) {
     const blocked = pathname.startsWith("/api/")
       ? NextResponse.json({ error: "Tài khoản đã bị khóa" }, { status: 403 })
       : NextResponse.redirect(new URL("/auth/blocked", request.url))
-    response.cookies.getAll().forEach((cookie) => blocked.cookies.set(cookie))
-    return blocked
+    return finish(blocked)
   }
   if (identity.error)
-    return NextResponse.json({ error: "Không thể xác nhận quyền truy cập. Vui lòng thử lại." }, { status: 503 })
+    return finish(NextResponse.json({ error: "Không thể xác nhận quyền truy cập. Vui lòng thử lại." }, { status: 503 }))
   const isAdmin = identity.data?.is_admin === true
   if (pathname.startsWith("/api/")) {
     if (!workspaceApiAllowed(pathname, isAdmin)) {
       const denied = NextResponse.json({ error: "Chức năng không thuộc vai trò tài khoản của bạn." }, { status: 403 })
-      response.cookies.getAll().forEach((cookie) => denied.cookies.set(cookie))
-      return denied
+      return finish(denied)
     }
   } else {
-    const destination = workspaceRedirect(pathname, isAdmin)
+    const destination = workspaceRedirect(pathname, isAdmin) ?? (home ? DASHBOARD_PATH : null)
     if (destination) {
-      const redirected = NextResponse.redirect(new URL(destination, request.url))
-      response.cookies.getAll().forEach((cookie) => redirected.cookies.set(cookie))
-      return redirected
+      return finish(NextResponse.redirect(new URL(destination, request.url)))
     }
   }
-  return response
+  return finish()
 }
 
 export const config = {

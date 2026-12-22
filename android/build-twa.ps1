@@ -31,9 +31,21 @@ try {
         Invoke-Bubblewrap init "--manifest=$origin/manifest.webmanifest"
     }
 
-    $config = Get-Content -Raw -LiteralPath $configFile | ConvertFrom-Json
+    $configJson = Get-Content -Raw -LiteralPath $configFile -Encoding UTF8
+    $config = $configJson | ConvertFrom-Json
     if ($config.host -ne ([uri]$origin).Authority) {
         throw "The existing Bubblewrap project targets $($config.host). Use its origin or initialize a separate project."
+    }
+
+    if ($config.startUrl -eq '/') {
+        $config.startUrl = '/dashboard'
+        [System.IO.File]::WriteAllText($configFile, ($config | ConvertTo-Json -Depth 32))
+        try {
+            Invoke-Bubblewrap update
+        } catch {
+            [System.IO.File]::WriteAllText($configFile, $configJson)
+            throw
+        }
     }
 
     Invoke-Bubblewrap build
