@@ -56,6 +56,7 @@ export interface ElderlyProfile {
   avatar_url: string
   health_conditions: string
   emergency_contact: string
+  emergency_contact_phone: string | null
   created_at: string
   updated_at: string
 }
@@ -97,6 +98,7 @@ export type CreateElderlyPayload = {
   notes?: string
   avatar_url?: string
   emergency_contact?: string
+  emergency_contact_phone?: string
 }
 
 //  Payload khi cap nhat elderly profile

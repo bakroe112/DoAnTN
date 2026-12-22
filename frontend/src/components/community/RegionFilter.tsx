@@ -4,46 +4,9 @@ import { useId, useState, type RefObject } from "react"
 import { Autocomplete } from "@base-ui/react/autocomplete"
 import { ArrowDown01Icon, Cancel01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
+import { CARE_REGIONS } from "@/lib/community/constants"
 import { cn } from "@/lib/utils"
 import { Input } from "@/src/components/ui/input"
-
-//  Danh mục cấp tỉnh theo Quyết định 19/2025/QĐ-TTg.
-const regions = [
-  "Hà Nội",
-  "Cao Bằng",
-  "Tuyên Quang",
-  "Điện Biên",
-  "Lai Châu",
-  "Sơn La",
-  "Lào Cai",
-  "Thái Nguyên",
-  "Lạng Sơn",
-  "Quảng Ninh",
-  "Bắc Ninh",
-  "Phú Thọ",
-  "Hải Phòng",
-  "Hưng Yên",
-  "Ninh Bình",
-  "Thanh Hóa",
-  "Nghệ An",
-  "Hà Tĩnh",
-  "Quảng Trị",
-  "Huế",
-  "Đà Nẵng",
-  "Quảng Ngãi",
-  "Gia Lai",
-  "Khánh Hòa",
-  "Đắk Lắk",
-  "Lâm Đồng",
-  "Đồng Nai",
-  "Hồ Chí Minh",
-  "Tây Ninh",
-  "Đồng Tháp",
-  "Vĩnh Long",
-  "An Giang",
-  "Cần Thơ",
-  "Cà Mau",
-].sort(new Intl.Collator("vi").compare)
 
 const controlClass = "grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:-outline-offset-2"
 
@@ -67,7 +30,7 @@ export function RegionFilter({
     <div className={cn("min-w-0 text-sm", !hideLabel && "space-y-1.5")}>
       <label htmlFor={id} className={hideLabel ? "sr-only" : "block font-medium"}>Khu vực</label>
       <Autocomplete.Root
-        items={regions}
+        items={CARE_REGIONS}
         value={value}
         locale="en"
         filter={showAll ? null : undefined}

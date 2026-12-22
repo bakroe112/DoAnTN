@@ -9,12 +9,12 @@ import {
 import { Button } from "@/src/components/ui/button"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { LoadError, LoadingState } from "@/src/components/ui/resource-state"
+import { emergencyContactDetails } from "./EmergencyContactDetails"
 
 const fields = [
   ["gender", "Giới tính"],
   ["phone", "Điện thoại"],
   ["address", "Địa chỉ"],
-  ["emergency_contact", "Liên lạc khẩn cấp"],
   ["daily_habits", "Thói quen hàng ngày"],
   ["notes", "Ghi chú"],
 ] as const
@@ -79,6 +79,7 @@ export function ElderlyDetailDialog({
                     ? (genders[profile[key]] ?? profile[key])
                     : profile[key],
               })),
+              ...emergencyContactDetails(profile),
             ]}
           />
         )}

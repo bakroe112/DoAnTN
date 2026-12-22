@@ -1,7 +1,7 @@
 "use client"
 
 import type { CareCriteria } from "@/lib/types/community"
-import { CARE_SKILLS, SHIFTS, WEEKDAYS } from "@/lib/community/constants"
+import { CARE_REGIONS, CARE_SKILLS, SHIFTS, WEEKDAYS } from "@/lib/community/constants"
 import { FormField } from "@/src/components/ui/form-field"
 import { Input } from "@/src/components/ui/input"
 import { NativeSelect } from "@/src/components/ui/native-select"
@@ -33,12 +33,15 @@ export function CareCriteriaFields({
       </legend>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label="Tỉnh / thành phố">
-          <Input
-            required
-            maxLength={100}
-            value={value.region}
-            onChange={(e) => set("region", e.target.value)}
-          />
+          <NativeSelect required value={value.region} onChange={(e) => set("region", e.target.value)}>
+            <option value="" disabled>Chọn tỉnh / thành phố</option>
+            {value.region && !CARE_REGIONS.includes(value.region) && (
+              <option value={value.region}>{value.region} (đã lưu)</option>
+            )}
+            {CARE_REGIONS.map((region) => (
+              <option key={region} value={region}>{region}</option>
+            ))}
+          </NativeSelect>
         </FormField>
         <FormField label="Địa bàn ưu tiên (phường/xã)">
           <Input

@@ -7,6 +7,7 @@ import type {
   ElderlyProfile,
 } from "@/lib/types/care-group"
 import { errorMessage } from "@/lib/utils/error-message"
+import { dialablePhone } from "@/lib/emergency-contact"
 import {
   PersistentDialog,
   DialogContent,
@@ -37,6 +38,7 @@ function ElderlyForm({
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [nameError, setNameError] = useState<string | null>(null)
+  const [phoneError, setPhoneError] = useState<string | null>(null)
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -46,12 +48,19 @@ function ElderlyForm({
       setNameError("Vui lòng nhập họ tên.")
       return
     }
+    const contactPhone = data.emergency_contact_phone.trim()
+    if (contactPhone && !dialablePhone(contactPhone)) {
+      setPhoneError("Vui lòng nhập số điện thoại liên hệ khẩn cấp hợp lệ.")
+      return
+    }
     setSaving(true)
     try {
       const payload = {
         ...data,
         full_name: data.full_name.trim(),
         date_of_birth: data.date_of_birth || null,
+        emergency_contact: data.emergency_contact.trim(),
+        emergency_contact_phone: contactPhone,
       }
       await onSubmit(elderly ? payload : { ...payload, care_group_id: groupId })
       onOpenChange(false)
@@ -68,8 +77,10 @@ function ElderlyForm({
         <ElderlyFormFields
           data={data}
           nameError={nameError}
+          phoneError={phoneError}
           onChange={(next) => {
             if (next.full_name !== data.full_name) setNameError(null)
+            if (next.emergency_contact_phone !== data.emergency_contact_phone) setPhoneError(null)
             setData(next)
           }}
         />

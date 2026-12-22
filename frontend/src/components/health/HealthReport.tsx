@@ -2,6 +2,7 @@ import type { ElderlyProfile } from "@/lib/types/care-group"
 import type { HealthRecord } from "@/lib/types/health"
 import type { Medication } from "@/lib/types/medication"
 import { personalDetails } from "@/src/components/elderly/elderly-profile-details"
+import { emergencyContactDetails } from "@/src/components/elderly/EmergencyContactDetails"
 import { DetailsList } from "@/src/components/ui/details-list"
 import { allergyLabels } from "./AllergyEditor"
 import { conditionLabels } from "./ConditionEditor"
@@ -49,7 +50,7 @@ export function HealthReport({
           className={styles.demographics}
           items={[
             ...personalDetails(profile),
-            { label: "Liên hệ khẩn cấp", value: profile.emergency_contact },
+            ...emergencyContactDetails(profile, print),
           ]}
         />
         <p className={styles.source}>

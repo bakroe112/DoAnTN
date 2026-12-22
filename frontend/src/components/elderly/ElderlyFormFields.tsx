@@ -1,4 +1,5 @@
 import type { ElderlyProfile } from "@/lib/types/care-group"
+import { emergencyContact } from "@/lib/emergency-contact"
 import { Input } from "@/src/components/ui/input"
 import { Textarea } from "@/src/components/ui/textarea"
 import { NativeSelect } from "@/src/components/ui/native-select"
@@ -6,6 +7,7 @@ import { FormField } from "@/src/components/ui/form-field"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 
 export function initialElderlyForm(profile?: ElderlyProfile | null) {
+  const contact = emergencyContact(profile)
   return {
     full_name: profile?.full_name ?? "",
     date_of_birth: profile?.date_of_birth ?? "",
@@ -14,7 +16,8 @@ export function initialElderlyForm(profile?: ElderlyProfile | null) {
     address: profile?.address ?? "",
     daily_habits: profile?.daily_habits ?? "",
     notes: profile?.notes ?? "",
-    emergency_contact: profile?.emergency_contact ?? "",
+    emergency_contact: contact.name,
+    emergency_contact_phone: contact.phone,
   }
 }
 
@@ -24,7 +27,6 @@ const fields = [
   ["full_name", "Họ tên *", "text"],
   ["date_of_birth", "Ngày sinh", "date"],
   ["phone", "Điện thoại", "tel"],
-  ["emergency_contact", "Liên lạc khẩn cấp", "text"],
 ] as const
 const textareas = [
   ["address", "Địa chỉ"],
@@ -36,10 +38,12 @@ export function ElderlyFormFields({
   data,
   onChange,
   nameError,
+  phoneError,
 }: {
   data: FormData
   onChange: (data: FormData) => void
   nameError?: string | null
+  phoneError?: string | null
 }) {
   return (
     <div className="space-y-4">
@@ -64,6 +68,25 @@ export function ElderlyFormFields({
           </div>
         )
       })}
+      <fieldset className="space-y-3">
+        <legend className="mb-2 text-sm font-semibold">Liên hệ khẩn cấp</legend>
+        <FormField label="Tên người liên hệ">
+          <Input
+            value={data.emergency_contact}
+            onChange={(event) => onChange({ ...data, emergency_contact: event.target.value })}
+          />
+        </FormField>
+        <FormField label="Số điện thoại liên hệ khẩn cấp">
+          <Input
+            type="tel"
+            value={data.emergency_contact_phone}
+            aria-invalid={phoneError ? true : undefined}
+            aria-describedby={phoneError ? "emergency-contact-phone-error" : undefined}
+            onChange={(event) => onChange({ ...data, emergency_contact_phone: event.target.value })}
+          />
+        </FormField>
+        <FeedbackMessage id="emergency-contact-phone-error">{phoneError}</FeedbackMessage>
+      </fieldset>
       <FormField className="space-y-2" label="Giới tính" htmlFor="gender">
         <NativeSelect
           id="gender"

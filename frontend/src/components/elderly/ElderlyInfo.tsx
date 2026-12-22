@@ -16,6 +16,7 @@ import { Button } from "@/src/components/ui/button"
 import { DetailsList } from "@/src/components/ui/details-list"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { ElderlyFormDialog } from "./ElderlyFormDialog"
+import { emergencyContactDetails } from "./EmergencyContactDetails"
 import { personalDetails } from "./elderly-profile-details"
 import { ProfilePanel, ProfileSectionHeader } from "./ProfilePanel"
 import styles from "./profile-panel.module.css"
@@ -74,10 +75,7 @@ export function ElderlyInfo({
         </ProfilePanel>
         <div className="min-w-0 space-y-4">
           <ProfilePanel title="Liên hệ khẩn cấp" icon={Call02Icon}>
-            <p className="text-body font-medium wrap-anywhere whitespace-pre-wrap tabular-nums">
-              {profile.emergency_contact?.trim() ||
-                "Chưa cập nhật liên hệ khẩn cấp."}
-            </p>
+            <DetailsList layout="list" className={styles.fields} items={emergencyContactDetails(profile)} />
           </ProfilePanel>
           <ProfilePanel title="Sinh hoạt và ghi chú" icon={Note01Icon}>
             <DetailsList

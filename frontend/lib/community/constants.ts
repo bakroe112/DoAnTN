@@ -31,6 +31,44 @@ export const SHIFTS: Record<string, string> = {
   night: "Đêm 22–06h hôm sau",
 }
 export const WEEKDAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"]
+//  Danh mục cấp tỉnh theo Quyết định 19/2025/QĐ-TTg.
+export const CARE_REGIONS = [
+  "Hà Nội",
+  "Cao Bằng",
+  "Tuyên Quang",
+  "Điện Biên",
+  "Lai Châu",
+  "Sơn La",
+  "Lào Cai",
+  "Thái Nguyên",
+  "Lạng Sơn",
+  "Quảng Ninh",
+  "Bắc Ninh",
+  "Phú Thọ",
+  "Hải Phòng",
+  "Hưng Yên",
+  "Ninh Bình",
+  "Thanh Hóa",
+  "Nghệ An",
+  "Hà Tĩnh",
+  "Quảng Trị",
+  "Huế",
+  "Đà Nẵng",
+  "Quảng Ngãi",
+  "Gia Lai",
+  "Khánh Hòa",
+  "Đắk Lắk",
+  "Lâm Đồng",
+  "Đồng Nai",
+  "Hồ Chí Minh",
+  "Tây Ninh",
+  "Đồng Tháp",
+  "Vĩnh Long",
+  "An Giang",
+  "Cần Thơ",
+  "Cà Mau",
+].sort(new Intl.Collator("vi").compare)
+
 export function emptyCriteria(): CareCriteria {
   return {
     region: "", district: "", skills: [], years: 0, from: "", to: "", slots: [],

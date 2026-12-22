@@ -138,8 +138,8 @@ export default function AppSidebar({
     </SidebarContent>
   )
 
-  const toggleBase = "group/menu-toggle size-10 border-0 !bg-transparent"
-  const toggleClass = `${toggleBase} text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-sidebar-ring`
+  const toggleBase = "group/menu-toggle size-10 border-0"
+  const toggleClass = `${toggleBase} !bg-transparent text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-sidebar-ring`
   const toggleIconClass = "size-6 rotate-90 transition-transform duration-200 group-aria-expanded/menu-toggle:rotate-0 motion-reduce:transition-none"
   if (isMobile) {
     const triggerPosition =
