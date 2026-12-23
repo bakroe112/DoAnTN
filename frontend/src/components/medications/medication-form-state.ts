@@ -34,8 +34,10 @@ export const newPhase = (
 
 export function useMedicationForm(
   medication: Medication | null | undefined,
-  elderlyId: string
+  elderlyId: string,
+  addPackage: boolean
 ) {
+  const plan = medication?.plans.find((p) => !p.valid_until)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [formData, setFormData] = useState<CreateMedicationPayload>(() => ({
@@ -48,9 +50,11 @@ export function useMedicationForm(
     facility: medication?.facility ?? "",
     prescribed_on: medication?.prescribed_on ?? null,
     condition_ids: medication?.condition_ids ?? [],
-    phases: (
-      medication?.plans.find((p) => !p.valid_until)?.phases ?? [newPhase()]
-    ).map((p) => ({ ...p, id: p.id ?? crypto.randomUUID() })),
+    package_contents: plan?.package_contents ?? (!medication && addPackage ? "" : undefined),
+    phases: (plan?.phases ?? [newPhase()]).map((p) => ({
+      ...p,
+      id: p.id ?? crypto.randomUUID(),
+    })),
   }))
 
   async function submit(

@@ -10,9 +10,11 @@ import { Checkbox } from "@/src/components/ui/checkbox"
 
 export function MedicationScheduleFields({
   phase,
+  isPackage,
   onChange,
 }: {
   phase: MedicationPhase
+  isPackage: boolean
   onChange: (value: MedicationPhase) => void
 }) {
   const update = (
@@ -45,7 +47,7 @@ export function MedicationScheduleFields({
               <Input
                 required
                 value={slot.dosage}
-                placeholder="VD: 1 viên"
+                placeholder={isPackage ? "Ví dụ 1 gói" : "Ví dụ 2 viên, ½ viên hoặc 5 mL"}
                 onChange={(e) => update(index, { dosage: e.target.value })}
               />
             </FormField>

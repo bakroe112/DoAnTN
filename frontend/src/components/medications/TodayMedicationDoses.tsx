@@ -36,6 +36,9 @@ function DoseList({ doses, now, onRecord }: Props) {
             <p className="text-sm font-medium wrap-anywhere tabular-nums">
               {dose.dosage || "Chưa cập nhật liều"}
             </p>
+            {dose.package_contents && (
+              <p className="text-sm wrap-anywhere whitespace-pre-wrap">{dose.package_contents}</p>
+            )}
             {dose.instructions && (
               <p className="text-sm wrap-anywhere whitespace-pre-wrap text-muted-foreground">
                 {dose.instructions}

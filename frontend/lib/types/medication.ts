@@ -41,6 +41,7 @@ export interface MedicationPlan {
   strength: string
   indication: string
   use_mode: MedicationUseMode
+  package_contents?: string | null
   phases: MedicationPhase[]
 }
 
@@ -96,6 +97,7 @@ export type CreateMedicationPayload = {
   prescribed_on: string | null
   condition_ids: string[]
   phases: MedicationPhase[]
+  package_contents?: string
 }
 
 export type UpdateMedicationPayload = Partial<CreateMedicationPayload> & {
@@ -107,6 +109,7 @@ export interface ScheduledDose {
   medication_name: string
   dosage: string
   instructions: string
+  package_contents?: string | null
   scheduled_time: string
   schedule_id: string
   time: string

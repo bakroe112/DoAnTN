@@ -58,6 +58,12 @@ export function MedicationCalendarDetail({
           layout="list"
           items={[
             { label: "Liều", value: dose.dosage, numeric: true },
+            ...(dose.package_contents
+              ? [{
+                  label: "Thuốc trong toa / gói",
+                  value: <span className="whitespace-pre-wrap">{dose.package_contents}</span>,
+                }]
+              : []),
             ...(dose.instructions
               ? [{ label: "Hướng dẫn", value: dose.instructions }]
               : []),

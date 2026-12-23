@@ -3,8 +3,43 @@ import type { Medication, MedicationLog } from "@/lib/types/medication"
 import { medicationService } from "@/lib/services/medication"
 import {
   buildScheduledDoses,
-  subscribeMedicationClock,
+  medicationDateKey,
 } from "@/lib/medication-doses"
+
+//  Align updates to each minute so 00:00 changes the day without a page reload.
+function subscribeMedicationClock(onTick: (now: Date) => void, onRefresh: () => void) {
+  let day = medicationDateKey(new Date())
+  let refreshAfterRollover = false
+  let timer: ReturnType<typeof setTimeout>
+  const tick = () => {
+    const now = new Date()
+    onTick(now)
+    const nextDay = medicationDateKey(now)
+    const dayChanged = nextDay !== day
+    if (dayChanged || refreshAfterRollover) {
+      onRefresh()
+    }
+    //  Reload once more after the midnight database job has had time to commit.
+    refreshAfterRollover = dayChanged
+    day = nextDay
+    timer = setTimeout(tick, 60_000 - (+now % 60_000))
+  }
+  const resume = () => {
+    if (document.visibilityState !== "visible") return
+    const now = new Date()
+    day = medicationDateKey(now)
+    onTick(now)
+    onRefresh()
+  }
+  timer = setTimeout(tick, 60_000 - (Date.now() % 60_000))
+  window.addEventListener("focus", resume)
+  document.addEventListener("visibilitychange", resume)
+  return () => {
+    clearTimeout(timer)
+    window.removeEventListener("focus", resume)
+    document.removeEventListener("visibilitychange", resume)
+  }
+}
 
 export function useElderlyMedications(elderlyId: string) {
   const [medications, setMedications] = useState<Medication[]>([])

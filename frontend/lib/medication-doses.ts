@@ -61,39 +61,6 @@ export function isDoseOverdue(dose: ScheduledDose, now: Date) {
   return dose.status === "PENDING" && +new Date(dose.scheduled_time) < +now
 }
 
-//  Align updates to each minute so 00:00 changes the day without a page reload.
-export function subscribeMedicationClock(
-  onTick: (now: Date) => void,
-  onRefresh: () => void
-) {
-  let day = medicationDateKey(new Date())
-  let timer: ReturnType<typeof setTimeout>
-  const tick = () => {
-    const now = new Date()
-    onTick(now)
-    if (medicationDateKey(now) !== day) {
-      day = medicationDateKey(now)
-      onRefresh()
-    }
-    timer = setTimeout(tick, 60_000 - (+now % 60_000))
-  }
-  const resume = () => {
-    if (document.visibilityState !== "visible") return
-    const now = new Date()
-    day = medicationDateKey(now)
-    onTick(now)
-    onRefresh()
-  }
-  timer = setTimeout(tick, 60_000 - (Date.now() % 60_000))
-  window.addEventListener("focus", resume)
-  document.addEventListener("visibilitychange", resume)
-  return () => {
-    clearTimeout(timer)
-    window.removeEventListener("focus", resume)
-    document.removeEventListener("visibilitychange", resume)
-  }
-}
-
 //  Một thuốc chỉ có một liều tại cùng thời điểm, kể cả khi lịch bị nhập trùng.
 export function buildScheduledDoses(
   medications: Medication[],
@@ -141,6 +108,7 @@ export function buildScheduledDoses(
         medication_name: log?.medication_name ?? plan.name,
         dosage: log?.dosage_snapshot ?? schedule.dosage,
         instructions: log?.instructions_snapshot ?? schedule.instructions,
+        package_contents: plan.package_contents,
         schedule_id: schedule.id,
         time: schedule.time.slice(0, 5),
         scheduled_time: scheduled.toISOString(),
@@ -173,6 +141,7 @@ export function buildScheduledDoses(
         "Chưa lưu liều tại thời điểm ghi nhận",
       instructions:
         log.instructions_snapshot ?? doses.get(key)?.instructions ?? "",
+      package_contents: doses.get(key)?.package_contents,
       scheduled_time: log.scheduled_time,
       schedule_id: log.schedule_id,
       time: formatMedicationDateTime(log.scheduled_time).time,

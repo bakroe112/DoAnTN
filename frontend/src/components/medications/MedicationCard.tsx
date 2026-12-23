@@ -22,6 +22,7 @@ import {
 } from "@/src/components/ui/dialog"
 import { IconButton } from "@/src/components/ui/icon-button"
 import { MedicationPlanPreview } from "./MedicationPlanPreview"
+import { MedicationPrescriptionDetails } from "./MedicationPrescriptionDetails"
 import { MedicationTreatmentActions } from "./MedicationTreatmentActions"
 import { TreatmentStatusBadge } from "./MedicationStatusBadge"
 import styles from "./medication-card.module.css"
@@ -50,7 +51,7 @@ export function MedicationCard({
   const status = treatmentStatus(med, now)
   const archived = status === "stopped" || status === "completed"
   const plan = med.plans.find((item) => !item.valid_until)
-  const hasPrescription = med.doctor || med.facility || med.prescribed_on
+  const isPackage = plan?.package_contents != null
   const summary = [
     {
       label: "Mục đích",
@@ -91,6 +92,7 @@ export function MedicationCard({
         <div className="min-h-0 flex-1 space-y-3 overflow-hidden">
           <div className="space-y-1.5">
             <TreatmentStatusBadge status={status} />
+            {isPackage && <p className="text-meta">Toa / gói thuốc</p>}
             {med.strength && (
               <p className="text-meta line-clamp-1 wrap-anywhere text-muted-foreground tabular-nums">
                 Hàm lượng {med.strength}
@@ -138,22 +140,19 @@ export function MedicationCard({
               : []),
           ]}
         />
-        {hasPrescription ? (
-          <section className="space-y-3 border-t pt-3">
-            <h3 className="text-sm font-semibold">Thông tin kê đơn</h3>
-            <DetailsList
-              items={[
-                { label: "Bác sĩ kê đơn", value: med.doctor },
-                { label: "Cơ sở", value: med.facility },
-                {
-                  label: "Ngày kê đơn",
-                  value: med.prescribed_on?.split("-").reverse().join("/"),
-                  numeric: true,
-                },
-              ]}
-            />
-          </section>
-        ) : null}
+        {isPackage && (
+          <DetailsList
+            items={[{
+              label: "Thuốc trong toa / gói",
+              value: (
+                <span className="whitespace-pre-wrap">
+                  {plan.package_contents || "Chưa có thông tin thành phần"}
+                </span>
+              ),
+            }]}
+          />
+        )}
+        <MedicationPrescriptionDetails medication={med} />
         {plan && (
           <section className="space-y-3 border-t pt-3">
             <h3 className="text-sm font-semibold">

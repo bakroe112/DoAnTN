@@ -26,6 +26,7 @@ export function MedicationInfoFields({
     getHealthRecord,
     "Không thể tải bệnh lý"
   )
+  const isPackage = data.package_contents !== undefined
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <FormField label="Người cao tuổi *">
@@ -47,7 +48,7 @@ export function MedicationInfoFields({
       </FormField>
       <FormField label="Cách dùng">
         <NativeSelect
-          disabled={editing}
+          disabled={editing || isPackage}
           value={data.use_mode}
           onChange={(e) =>
             onChange({
@@ -60,20 +61,33 @@ export function MedicationInfoFields({
           <option value="as_needed">Dùng khi cần</option>
         </NativeSelect>
       </FormField>
-      <FormField label="Tên thuốc *">
+      <FormField label={isPackage ? "Tên toa / gói thuốc *" : "Tên thuốc *"}>
         <Input
           required
           value={data.name}
           onChange={(e) => onChange({ ...data, name: e.target.value })}
         />
       </FormField>
-      <FormField label="Hàm lượng">
-        <Input
-          value={data.strength}
-          placeholder="VD: 500 mg / viên"
-          onChange={(e) => onChange({ ...data, strength: e.target.value })}
-        />
-      </FormField>
+      {isPackage ? (
+        <FormField className="sm:col-span-2" label="Thuốc trong toa / gói (nếu biết)">
+          <Textarea
+            value={data.package_contents}
+            onChange={(e) => onChange({ ...data, package_contents: e.target.value })}
+          />
+          <span className="block text-xs text-muted-foreground">
+            Ghi mỗi thuốc một dòng, kèm hàm lượng hoặc số viên nếu có trên toa.
+            Có thể để trống khi gói đã chia sẵn và bạn chưa biết thành phần.
+          </span>
+        </FormField>
+      ) : (
+        <FormField label="Hàm lượng">
+          <Input
+            value={data.strength}
+            placeholder="VD: 500 mg / viên"
+            onChange={(e) => onChange({ ...data, strength: e.target.value })}
+          />
+        </FormField>
+      )}
       <FormField
         className="sm:col-span-2"
         label="Mục đích sử dụng / dùng cho bệnh gì *"

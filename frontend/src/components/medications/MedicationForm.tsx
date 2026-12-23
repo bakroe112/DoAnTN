@@ -32,29 +32,40 @@ interface Props {
   elderlyProfiles: ElderlyProfile[]
   selectedElderlyId: string
   canManage: boolean
+  addPackage: boolean
 }
 export function MedicationForm(props: Props) {
   return (
     <PersistentDialog open={props.open} onOpenChange={props.onOpenChange}>
       {props.open && (
-        <FormContent key={props.medication?.id ?? "new"} {...props} />
+        <FormContent
+          key={props.medication?.id ?? String(props.addPackage)}
+          {...props}
+        />
       )}
     </PersistentDialog>
   )
 }
 
 function FormContent(props: Props) {
-  const form = useMedicationForm(props.medication, props.selectedElderlyId)
+  const form = useMedicationForm(
+    props.medication,
+    props.selectedElderlyId,
+    props.addPackage
+  )
   const { formData: data, setFormData, loading, error, updatePhase } = form
+  const isPackage = data.package_contents !== undefined
+  const title = isPackage ? "toa / gói thuốc" : "kế hoạch thuốc"
   return (
-      <DialogContent className="max-w-3xl">
+    <DialogContent className="max-w-3xl">
       <DialogHeader>
         <DialogTitle>
-          {props.medication ? "Cập nhật kế hoạch thuốc" : "Thêm kế hoạch thuốc"}
+          {props.medication ? "Cập nhật" : "Thêm"} {title}
         </DialogTitle>
         <DialogDescription>
-          Nhập theo toa hoặc hướng dẫn đã có. Thay đổi chỉ áp dụng cho những lần
-          uống trong tương lai.
+          {isPackage
+            ? "Ghi chung các thuốc được hướng dẫn uống cùng một lần. Nhập lịch và lượng dùng theo toa hoặc nhãn gói."
+            : "Nhập theo toa hoặc hướng dẫn đã có. Thay đổi chỉ áp dụng cho những lần uống trong tương lai."}
         </DialogDescription>
       </DialogHeader>
       <form
@@ -111,6 +122,7 @@ function FormContent(props: Props) {
               {data.use_mode === "scheduled" ? (
                 <MedicationScheduleFields
                   phase={phase}
+                  isPackage={isPackage}
                   onChange={(p) => updatePhase(index, p)}
                 />
               ) : (

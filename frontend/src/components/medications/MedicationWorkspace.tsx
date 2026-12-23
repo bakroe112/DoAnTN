@@ -39,6 +39,7 @@ export function MedicationWorkspace({
   const { medications, logs, doses, now, loading, error, reload } =
     useElderlyMedications(elderlyId)
   const [formOpen, setFormOpen] = useState(false)
+  const [addPackage, setAddPackage] = useState(false)
   const [editing, setEditing] = useState<Medication | null>(null)
   const [deleting, setDeleting] = useState<Medication | null>(null)
   const [updating, setUpdating] = useState<ScheduledDose | null>(null)
@@ -78,16 +79,25 @@ export function MedicationWorkspace({
     }
   }
 
+  function openCreate(isPackage: boolean) {
+    setEditing(null)
+    setAddPackage(isPackage)
+    setFormOpen(true)
+  }
+
   const addAction = canManage && section !== "schedule" && (
-    <Button
-      disabled={loading || !!error}
-      onClick={() => {
-        setEditing(null)
-        setFormOpen(true)
-      }}
-    >
-      Thêm thuốc
-    </Button>
+    <div className="flex flex-wrap gap-2">
+      <Button disabled={loading || !!error} onClick={() => openCreate(false)}>
+        Thêm thuốc
+      </Button>
+      <Button
+        variant="outline"
+        disabled={loading || !!error}
+        onClick={() => openCreate(true)}
+      >
+        Thêm toa / gói thuốc
+      </Button>
+    </div>
   )
 
   return (
@@ -142,6 +152,7 @@ export function MedicationWorkspace({
         elderlyProfiles={profiles}
         selectedElderlyId={elderlyId}
         canManage={canManage}
+        addPackage={addPackage}
       />
       <DeleteConfirmDialog
         open={!!deleting}
