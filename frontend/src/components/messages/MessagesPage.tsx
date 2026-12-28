@@ -2,7 +2,12 @@
 
 import { useRouter } from "next/navigation"
 import { useCareGroup } from "@/lib/hooks/use-care-group"
-import { useCommunity } from "@/lib/hooks/use-community"
+import { useCommunity, useCommunityRealtime } from "@/lib/hooks/use-community"
+import { useResource } from "@/lib/hooks/use-resource"
+import { listAdminThreads } from "@/lib/services/community/admin-messages"
+import { AdminContactThread, AdminConversationList } from "./AdminContactMessages"
+import { Pagination } from "@/src/components/community/CommunityShared"
+import { useState } from "react"
 import { NoGroups } from "@/src/components/care-group/GroupState"
 import { CommunityGate } from "@/src/components/community/CommunityShared"
 import { DirectChat } from "@/src/components/community/DirectChat"
@@ -25,14 +30,19 @@ function MessageCenter({
   userId,
   direct,
   conversationId,
+  adminConversationId,
 }: {
   userId: string
   direct: boolean
   conversationId?: string
+  adminConversationId?: string
 }) {
   const router = useRouter()
   const group = useCareGroup()
   const inbox = useDirectInbox(userId)
+  const [adminPage, setAdminPage] = useState(0)
+  const adminInbox = useResource(JSON.stringify([adminPage, null]), listAdminThreads, "Không thể tải tin nhắn quản trị.")
+  useCommunityRealtime("admin_message_threads", "recipient_id=eq." + userId, adminInbox.refresh)
   const currentGroup = group.currentGroup
 
   return (
@@ -56,10 +66,10 @@ function MessageCenter({
           <CareGroupConversationList
             title="Tin nhắn nhóm"
             groups={group.groups}
-            selectedId={direct ? undefined : currentGroup?.id}
+            selectedId={direct || adminConversationId ? undefined : currentGroup?.id}
             onSelect={(id) => {
               group.switchGroup(id)
-              if (direct) router.push("/messages")
+              if (direct || adminConversationId) router.push("/messages")
             }}
           />
         )}
@@ -69,9 +79,14 @@ function MessageCenter({
           selectedId={conversationId}
           resource={inbox}
         />
+        <AdminConversationList admin={false} threads={adminInbox} selected={adminConversationId} />
+        {(adminPage > 0 || adminInbox.data?.length === 20) &&
+          <Pagination page={adminPage} hasNext={adminInbox.data?.length === 20} onChange={setAdminPage} />}
       </aside>
       <div className="min-w-0 space-y-3">
-        {direct ? (
+        {adminConversationId ? (
+          <AdminContactThread key={adminConversationId} id={adminConversationId} userId={userId} onRead={adminInbox.refresh} />
+        ) : direct ? (
           conversationId ? (
             <DirectChat
               key={conversationId}
@@ -115,9 +130,11 @@ function MessageCenter({
 export default function MessagesPage({
   direct = false,
   conversationId,
+  adminConversationId,
 }: {
   direct?: boolean
   conversationId?: string
+  adminConversationId?: string
 }) {
   const account = useCommunity()
   return (
@@ -132,6 +149,7 @@ export default function MessagesPage({
             userId={account.user.id}
             direct={direct}
             conversationId={conversationId}
+            adminConversationId={adminConversationId}
           />
         )}
       </CommunityGate>

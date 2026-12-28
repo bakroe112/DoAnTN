@@ -20,6 +20,17 @@
   flex: 0 0 10rem;
 }
 
+.adminConversations {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  max-block-size: clamp(12rem, 38dvh, 22rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.25rem;
+  scrollbar-width: thin;
+}
+
 .group {
   inline-size: 100%;
   block-size: auto;
@@ -45,6 +56,10 @@
 @container (width >= 44rem) {
   .layout {
     grid-template-columns: minmax(11rem, 25%) minmax(0, 1fr);
+  }
+
+  .adminLayout {
+    grid-template-columns: minmax(17rem, 30%) minmax(0, 1fr);
   }
 
   .groups {

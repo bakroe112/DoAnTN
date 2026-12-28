@@ -7,6 +7,9 @@ import { AccountProfile } from "@/src/components/account/AccountProfile"
 import { AccountSettings } from "@/src/components/account/AccountSettings"
 import { SupportRequestDialog } from "@/src/components/account/SupportRequestDialog"
 import { CaregiverAccount } from "@/src/components/caregiver/CaregiverAccount"
+import { CareDiscipline } from "@/src/components/community/CareDiscipline"
+import { CareReviews } from "@/src/components/community/CareReviews"
+import { PastCareContacts } from "@/src/components/community/PastCareContacts"
 import { GuideDialog } from "@/src/components/getting-started/GuideDialog"
 import { PageHeader } from "@/src/components/ui/page-header"
 import { LoadError, PageLoading } from "@/src/components/ui/resource-state"
@@ -49,9 +52,14 @@ export default function AccountContainerPage() {
                   <GuideDialog role={guideRole} />
                   {account.identity?.active && <SupportRequestDialog />}
                 </div>
-                {guideRole === "caregiver" && (
+                <CareDiscipline userId={account.user.id} />
+                {guideRole === "owner" && <PastCareContacts viewer={account.user.id} />}
+                {guideRole === "caregiver" && <>
                   <CaregiverAccount userId={account.user.id} />
-                )}
+                  <div className="rounded-card border bg-card p-4">
+                    <CareReviews peer={account.user.id} viewer={account.user.id} />
+                  </div>
+                </>}
               </div>
             )}
           </div>

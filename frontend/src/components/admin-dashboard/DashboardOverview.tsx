@@ -77,14 +77,13 @@ export function DashboardQueues({ data }: { data: AdminDashboardSnapshot }) {
             {data.oldest_reports.map((report) => (
               <li key={report.id}>
                 <Link
-                  href={`${ADMIN_PAGES.reports}?report=${report.id}`}
+                  href={`${ADMIN_PAGES.reports}?report=${report.id}${report.target_kind === "account" || report.target_kind === "review" ? "&feedback=1" : ""}`}
                   className="group flex min-h-12 items-center gap-3 rounded-lg p-2 hover:bg-surface-secondary"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium wrap-anywhere group-hover:text-brand-ink">
-                      {report.target_kind === "comment"
-                        ? "Bình luận bị báo cáo"
-                        : "Bài đăng bị báo cáo"}
+                      {{ comment: "Bình luận bị báo cáo", entry: "Bài đăng bị báo cáo",
+                        account: "Tài khoản bị báo cáo", review: "Đánh giá bị báo cáo" }[report.target_kind]}
                     </p>
                     <p className="text-meta wrap-anywhere text-muted-foreground">
                       {report.reason}

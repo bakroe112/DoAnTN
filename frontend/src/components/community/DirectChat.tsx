@@ -23,6 +23,7 @@ import { Textarea } from "@/src/components/ui/textarea"
 import { LoadError, LoadingState } from "@/src/components/ui/resource-state"
 import { ActionError, Pagination } from "./CommunityShared"
 import { ChatInvitation } from "./ChatInvitation"
+import { CarePeerActions } from "./CarePeerActions"
 import { DirectMessageList } from "./DirectMessageList"
 
 export function DirectChat({
@@ -91,6 +92,7 @@ export function DirectChat({
       <ConversationHeader
         title={peer}
         leading={<ConversationAvatar name={peer} className="size-12 text-sm" />}
+        actions={<CarePeerActions peer={own ? conversation.data.caregiver_id : conversation.data.owner_id} />}
       />
       {own && role === "owner" && (
         <div className="mt-2">

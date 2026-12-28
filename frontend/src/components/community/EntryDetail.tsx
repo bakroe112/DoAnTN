@@ -21,6 +21,7 @@ import { EntryReview } from "./EntryReview"
 import { Recommendations } from "./Recommendations"
 import { CriteriaSummary } from "./CriteriaSummary"
 import { EntryImage } from "./EntryImage"
+import { CareReviews } from "./CareReviews"
 
 export function EntryDetail({ id, editing = false }: { id: string; editing?: boolean }) {
   const account = useCommunity()
@@ -116,6 +117,12 @@ export function EntryDetail({ id, editing = false }: { id: string; editing?: boo
                 </div>
                 <ActionError error={action.error} />
               </article>
+              {!account.isAdmin && account.user && entry.kind === "profile" &&
+                (account.role === "owner" || own) && (
+                  <div className="rounded-card border bg-card p-4">
+                    <CareReviews key={entry.author_id} peer={entry.author_id} viewer={account.user.id} />
+                  </div>
+                )}
               {linkedProfile && (
                 <section className="space-y-2">
                   <h2 className="font-semibold">Hồ sơ nghề nghiệp của tác giả</h2>

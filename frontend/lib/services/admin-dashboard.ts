@@ -16,7 +16,7 @@ export interface AdminDashboardSnapshot {
   pending_reports: number
   oldest_reports: {
     id: string
-    target_kind: "entry" | "comment"
+    target_kind: "entry" | "comment" | "account" | "review"
     created_at: string
     reason: string
   }[]

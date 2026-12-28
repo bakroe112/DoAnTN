@@ -15,6 +15,7 @@ import {
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { MemberCaregiverDetails } from "@/src/components/caregiver/MemberCaregiverDetails"
 import { AccountRoleBadge } from "@/src/components/account/AccountRoleBadge"
+import { CarePeerActions, CarePeerReviews } from "@/src/components/community/CarePeerActions"
 
 export function MemberProfileDialog({
   member,
@@ -59,8 +60,11 @@ export function MemberProfileDialog({
         />
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Thông tin thành viên</DialogTitle>
+        <DialogHeader className="pr-11">
+          <div className="flex min-h-10 items-center justify-between gap-2">
+            <DialogTitle className="min-w-0 wrap-anywhere">Thông tin thành viên</DialogTitle>
+            <CarePeerActions peer={member.user_id} />
+          </div>
         </DialogHeader>
         {profile ? (
           <div className="flex flex-col items-center gap-3">
@@ -95,6 +99,7 @@ export function MemberProfileDialog({
         {profile?.account_role === "caregiver" && (
           <MemberCaregiverDetails userId={member.user_id} />
         )}
+        {profile?.account_role === "caregiver" && <CarePeerReviews peer={member.user_id} />}
         <DialogClose render={<Button variant="outline" />}>Đóng</DialogClose>
       </DialogContent>
     </Dialog>

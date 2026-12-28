@@ -19,7 +19,10 @@ export async function streamChatAnswer(
   signal: AbortSignal
 ): Promise<AsyncIterable<string>> {
   const apiKey = process.env.GEMINI_API_KEY
-  if (!apiKey) throw new Error("Missing Gemini configuration")
+  if (!apiKey?.trim()) {
+    console.error("[chat] GEMINI_API_KEY is missing")
+    throw new Error("Missing Gemini configuration")
+  }
   //  Send care context straight to Gemini without the application's tracing layer.
   const model = new GoogleGenerativeAI(apiKey).getGenerativeModel({
     model: "gemini-3.6-flash",

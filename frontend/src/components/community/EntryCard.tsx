@@ -10,17 +10,22 @@ import { ButtonLink } from "@/src/components/ui/button-link"
 import { ContactButton } from "./ContactButton"
 import { EntryImage } from "./EntryImage"
 import { ProfileAvatar } from "../account/ProfileAvatar"
+import type { RatingSummary } from "@/lib/types/care-feedback"
+import { PublicAuthorProfile } from "./PublicAuthorProfile"
+import { CareRatingBadge } from "./CareRatingBadge"
 
 export function EntryCard({
   entry,
   contact = false,
   moderation = false,
   timeline = false,
+  rating,
 }: {
   entry: CommunityEntry
   contact?: boolean
   moderation?: boolean
   timeline?: boolean
+  rating?: RatingSummary
 }) {
   const href = moderation ? `/admin/content/${entry.id}` : `/community/${entry.id}`
   const canContact = contact && !moderation && entry.is_open
@@ -28,12 +33,11 @@ export function EntryCard({
   if (timeline) {
     const canComment = entry.status === "published" && entry.kind !== "profile"
     return (
-      <article className="flex items-start gap-3 px-3 py-4 sm:gap-4 sm:px-5 sm:py-5">
-        <ProfileAvatar name={entry.author_name} src={entry.avatar_url} className="size-10 sm:size-11" />
-        <div className="min-w-0 flex-1 space-y-2.5">
-          <div className="space-y-1">
+      <article className="space-y-2.5 px-3 py-4 sm:px-5 sm:py-5">
+        <div className="flex items-start gap-3 sm:gap-4">
+          <PublicAuthorProfile kind="entry" id={entry.id} name={entry.author_name} avatar={entry.avatar_url}
+            avatarClassName="size-10 sm:size-11">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 wrap-anywhere">
-              <span className="text-sm font-semibold">{entry.author_name}</span>
               <time dateTime={entry.created_at} className="text-meta tabular-nums text-muted-foreground">
                 {displayTime(entry.created_at)}
               </time>
@@ -43,7 +47,9 @@ export function EntryCard({
               {entry.status !== "published" && <span>{STATUS_LABELS[entry.status]}</span>}
               {!entry.is_open && <span>Đã đóng / ngừng nhận việc</span>}
             </div>
-          </div>
+          </PublicAuthorProfile>
+        </div>
+        <div className="space-y-2.5 sm:pl-[3.75rem]">
           <h2 className="text-base leading-snug font-semibold wrap-anywhere">
             <Link className="rounded underline-offset-4 hover:underline" href={href}>
               {entry.title}
@@ -90,11 +96,15 @@ export function EntryCard({
         </Link>
       </h2>
       <div className="flex items-center gap-2">
-        <ProfileAvatar name={entry.author_name} src={entry.avatar_url} className="size-8" />
-        <p className="text-sm text-muted-foreground">
-          {entry.author_name} · {displayTime(entry.created_at)}
-        </p>
+        {moderation ? <>
+          <ProfileAvatar name={entry.author_name} src={entry.avatar_url} className="size-8" />
+          <p className="text-sm text-muted-foreground">{entry.author_name} · {displayTime(entry.created_at)}</p>
+        </> : <PublicAuthorProfile kind="entry" id={entry.id} name={entry.author_name} avatar={entry.avatar_url}
+          avatarClassName="size-8">
+          <time className="ml-2 text-sm text-muted-foreground" dateTime={entry.created_at}>{displayTime(entry.created_at)}</time>
+        </PublicAuthorProfile>}
       </div>
+      {rating && <CareRatingBadge summary={rating} />}
       <p className="line-clamp-3 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap">{entry.body}</p>
       {entry.image_path && <EntryImage path={entry.image_path} alt={`Ảnh đính kèm: ${entry.title}`} cover />}
       {entry.kind !== "knowledge" && <EntryCarePreview entry={entry} />}

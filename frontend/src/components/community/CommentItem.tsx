@@ -10,6 +10,7 @@ import { ConfirmDialog } from "@/src/components/ui/confirm-dialog"
 import { CommentComposer } from "./CommentComposer"
 import { ReportButton } from "./ReportButton"
 import { ProfileAvatar } from "../account/ProfileAvatar"
+import { PublicAuthorProfile } from "./PublicAuthorProfile"
 
 export function CommentItem({
   comment,
@@ -31,6 +32,12 @@ export function CommentItem({
   return (
     <article className="min-w-0 space-y-2 border-b py-4 last:border-0">
       <div className="flex items-center gap-2">
+        {visible && !readOnly ? (
+          <PublicAuthorProfile kind="comment" id={comment.id} name={comment.author_name}
+            avatar={comment.avatar_url} avatarClassName="size-8">
+            <span className="text-sm text-muted-foreground"> · {displayTime(comment.created_at)}{comment.edited_at && " · đã chỉnh sửa"}</span>
+          </PublicAuthorProfile>
+        ) : <>
         <ProfileAvatar name={comment.author_name} src={comment.avatar_url} className="size-8" />
         <p className="text-sm">
           <span className="font-semibold">{comment.author_name}</span>
@@ -40,6 +47,7 @@ export function CommentItem({
             {comment.edited_at && visible ? " · đã chỉnh sửa" : ""}
           </span>
         </p>
+        </>}
       </div>
       {edit && visible ? (
         <CommentComposer

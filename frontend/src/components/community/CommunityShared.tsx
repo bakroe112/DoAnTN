@@ -6,6 +6,7 @@ import { Button } from "@/src/components/ui/button"
 import { PageLoading, LoadError, EmptyState } from "@/src/components/ui/resource-state"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { useCommunity } from "@/lib/hooks/use-community"
+import { cn } from "@/lib/utils"
 
 export function CommunityGate({
   account,
@@ -37,13 +38,15 @@ export function Pagination({
   page,
   hasNext,
   onChange,
+  className,
 }: {
   page: number
   hasNext: boolean
   onChange: (page: number) => void
+  className?: string
 }) {
   return (
-    <nav aria-label="Phân trang" className="flex items-center justify-between gap-3">
+    <nav aria-label="Phân trang" className={cn("flex items-center justify-between gap-3", className)}>
       <Button variant="outline" disabled={page === 0} onClick={() => onChange(page - 1)}>
         Trang trước
       </Button>

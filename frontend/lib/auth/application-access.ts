@@ -7,9 +7,10 @@ export const ADMIN_PAGES = {
   content: "/admin/content",
   accounts: "/admin/accounts",
   reports: "/admin/reports",
+  messages: "/admin/messages",
   support: "/admin/support",
 } as const
-export type AdminTab = keyof typeof ADMIN_PAGES
+export type AdminTab = Exclude<keyof typeof ADMIN_PAGES, "messages">
 
 export function applicationRole(isAdmin: boolean, accountRole?: AccountRole): ApplicationRole | null {
   return isAdmin ? "admin" : (accountRole ?? null)

@@ -64,6 +64,7 @@ export interface ManagedAccount {
   email: string
   account_role: "owner" | "caregiver"
   locked: boolean
+  permanent?: boolean
   is_admin: boolean
 }
 export interface ManagedAccountDetails extends ManagedAccount {

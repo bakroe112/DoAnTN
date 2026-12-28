@@ -8,6 +8,7 @@ import { DetailsList } from "@/src/components/ui/details-list"
 import { LoadingState, LoadError } from "@/src/components/ui/resource-state"
 import { ProfileAvatar } from "../account/ProfileAvatar"
 import { AccountRoleBadge } from "../account/AccountRoleBadge"
+import { CareDiscipline } from "./CareDiscipline"
 
 export function AccountInfoDialog({ accountId, onClose }: { accountId: string | null; onClose: () => void }) {
   const resource = useResource(accountId, accountDetails, "Không thể tải thông tin tài khoản")
@@ -55,6 +56,7 @@ export function AccountInfoDialog({ accountId, onClose }: { accountId: string | 
                   { label: "Số bài đăng", value: account.content_count, numeric: true },
                 ]}
               />
+              {!account.is_admin && <CareDiscipline userId={account.id} admin />}
               {profession && (
                 <section className="space-y-3 border-t pt-4">
                   <h3 className="font-semibold">Hồ sơ nghề nghiệp</h3>

@@ -186,7 +186,7 @@ export function FallAlertChannel({
               }
             />
           )}
-          <Button
+          {/* <Button
             type="button"
             variant="outline"
             disabled={busy || !available}
@@ -198,7 +198,7 @@ export function FallAlertChannel({
             }
           >
             Gửi tin thử
-          </Button>
+          </Button> */}
         </>
       )}
     </div>

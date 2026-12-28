@@ -1,12 +1,13 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { PencilEdit02Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { useCommunity } from "@/lib/hooks/use-community"
 import { useResource } from "@/lib/hooks/use-resource"
 import { listEntries } from "@/lib/services/community/entries"
+import { loadRatingSummaries } from "@/lib/services/community/care-feedback"
 import { ENTRY_LABELS } from "@/lib/community/constants"
 import { cn } from "@/lib/utils"
 import { PageHeader } from "@/src/components/ui/page-header"
@@ -35,6 +36,17 @@ export function CommunityFeed({ directory = false }: { directory?: boolean }) {
     ...(directory ? directoryFilters : {}),
   })
   const entries = useResource(account.identity?.active ? key : null, listEntries, "Không thể tải bảng tin")
+  const ratings = useResource(directory && account.role === "owner" && entries.data?.length
+    ? JSON.stringify(entries.data.map((entry) => entry.author_id)) : null, loadRatingSummaries, "Không thể tải điểm đánh giá")
+  const refreshRatings = ratings.refresh
+  useEffect(() => {
+    window.addEventListener("care-rating-changed", refreshRatings)
+    window.addEventListener("focus", refreshRatings)
+    return () => {
+      window.removeEventListener("care-rating-changed", refreshRatings)
+      window.removeEventListener("focus", refreshRatings)
+    }
+  }, [refreshRatings])
   function updateFilters(patch: Partial<DirectoryFilter>) {
     setFilters((current) => ({ ...current, ...patch }))
     setPage(0)
@@ -131,6 +143,7 @@ export function CommunityFeed({ directory = false }: { directory?: boolean }) {
                 <EntryCard
                   entry={entry}
                   timeline={!directory}
+                  rating={ratings.data?.[entry.author_id]}
                   contact={
                     entry.status === "published" &&
                     entry.author_id !== account.user?.id &&

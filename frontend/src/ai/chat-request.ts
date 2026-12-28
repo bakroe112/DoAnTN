@@ -9,10 +9,10 @@ import {
 } from "@/lib/chat"
 import {
   getChatGroupAccess,
-  loadChatGroupContext,
   type ChatSupabase,
 } from "./chat-group-context"
 import { issueChatHistory, readChatHistory } from "./chat-history"
+import { prepareChatAnswer } from "./chat-local-lookup"
 import type { streamChatAnswer } from "./chatting"
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
@@ -104,9 +104,16 @@ function streamReply(
         if (!answer.trim()) throw new Error("Empty answer")
         emit({ type: "done", historyToken: historyTokenFor(answer) })
         controller.close()
-      } catch {
+      } catch (error) {
         if (cancellation.signal.aborted) return
-        if (!signal.aborted) emit({ type: "error", error: CHAT_ERROR })
+        if (!signal.aborted) {
+          const upstreamStatus =
+            error instanceof Error && "status" in error && typeof error.status === "number"
+              ? error.status
+              : undefined
+          console.error("[chat] Failed to stream answer", { upstreamStatus })
+          emit({ type: "error", error: CHAT_ERROR })
+        }
         controller.close()
       }
     },
@@ -137,6 +144,7 @@ export async function handleChatRequest(
   const body = await readRequest(request)
   if (!body) return errorResponse(400)
   const { groupId, question, historyToken } = body
+  let stage = "initialize Supabase session"
   try {
     const client = await dependencies.createClient()
     const {
@@ -146,12 +154,16 @@ export async function handleChatRequest(
     if (error || !user)
       return errorResponse(401)
     const { signal } = request
+    stage = "check group access"
     const group = await getChatGroupAccess(client, user.id, groupId, signal)
     if (!group) return errorResponse(403)
 
     const secret = dependencies.getHistorySecret()
-    if (!secret || Buffer.byteLength(secret) < 32)
+    if (!secret || Buffer.byteLength(secret) < 32) {
+      console.error("[chat] CHAT_HISTORY_SECRET is missing or shorter than 32 bytes")
       return errorResponse(503)
+    }
+    stage = "read chat history"
     const scope = { userId: user.id, groupId }
     const history =
       historyToken === undefined
@@ -159,23 +171,27 @@ export async function handleChatRequest(
         : readChatHistory(secret, scope, historyToken)
     if (!history) return errorResponse(409)
 
-    const context = await loadChatGroupContext(
+    stage = "prepare care group answer"
+    const openAnswer = await prepareChatAnswer(
       client,
       group,
       question,
       history,
-      signal
+      signal,
+      dependencies.streamAnswer
     )
-    if (!(await getChatGroupAccess(client, user.id, groupId, signal)))
-      return errorResponse(403)
+    stage = "recheck group access"
+    const currentAccess = await getChatGroupAccess(client, user.id, groupId, signal)
+    if (currentAccess?.role !== group.role) return errorResponse(403)
     signal.throwIfAborted()
     return streamReply(
-      (signal) => dependencies.streamAnswer(question, history, context, signal),
+      openAnswer,
       (answer) =>
         issueChatHistory(secret, scope, [...history, { question, answer }]),
       signal
     )
   } catch {
+    if (!request.signal.aborted) console.error("[chat] Failed to prepare answer", { stage })
     return errorResponse(503)
   }
 }

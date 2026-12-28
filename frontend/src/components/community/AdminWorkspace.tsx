@@ -13,6 +13,7 @@ import { EntryReview } from "./EntryReview"
 import { CommunityGate, Pagination } from "./CommunityShared"
 import { AdminAccounts } from "./AdminAccounts"
 import { AdminReports } from "./AdminReports"
+import { AdminCareFeedback } from "./AdminCareFeedback"
 import { AdminSupportRequests } from "./AdminSupportRequests"
 import { ModerationFilters, INITIAL_MODERATION_FILTER, type ModerationFilter } from "./ModerationFilters"
 
@@ -26,10 +27,12 @@ export function AdminWorkspace({
   tab,
   initialReviewStatus = "all",
   reportId,
+  feedback = false,
 }: {
   tab: AdminTab
   initialReviewStatus?: "all" | "pending"
   reportId?: string
+  feedback?: boolean
 }) {
   const account = useCommunity()
   const [filters, setFilters] = useState<ModerationFilter>({ ...INITIAL_MODERATION_FILTER, reviewStatus: initialReviewStatus })
@@ -58,7 +61,14 @@ export function AdminWorkspace({
               {tab === "accounts" ? (
                 <AdminAccounts />
               ) : tab === "reports" ? (
-                <AdminReports key={reportId ?? "all"} reportId={reportId} />
+                <div className="space-y-4">
+                  <nav aria-label="Loại báo cáo" className="flex flex-wrap gap-2">
+                    <ButtonLink href="/admin/reports" variant={feedback ? "outline" : "default"}>Bài đăng và bình luận</ButtonLink>
+                    <ButtonLink href="/admin/reports?feedback=1" variant={feedback ? "default" : "outline"}>Tài khoản và đánh giá</ButtonLink>
+                  </nav>
+                  {feedback ? <AdminCareFeedback key={reportId ?? "all-feedback"} focus={reportId} />
+                    : <AdminReports key={reportId ?? "all"} reportId={reportId} />}
+                </div>
               ) : tab === "support" ? (
                 <AdminSupportRequests />
               ) : (

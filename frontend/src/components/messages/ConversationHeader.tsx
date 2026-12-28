@@ -1,14 +1,17 @@
 import type { ReactNode } from "react"
+import { cn } from "@/lib/utils"
 import { PageHeader } from "@/src/components/ui/page-header"
 
 export function ConversationHeader({
   title,
   metadata,
   leading,
+  actions,
 }: {
   title: string
   metadata?: string
   leading: ReactNode
+  actions?: ReactNode
 }) {
   return (
     <PageHeader
@@ -16,7 +19,8 @@ export function ConversationHeader({
       title={title}
       metadata={metadata}
       leading={leading}
-      className="card-background rounded-card border bg-card p-3 sm:p-4"
+      actions={actions}
+      className={cn("card-background rounded-card border bg-card p-3 sm:p-4", Boolean(actions) && "flex-nowrap")}
     />
   )
 }
