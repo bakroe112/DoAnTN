@@ -10,11 +10,17 @@ import { cn } from "@/lib/utils"
 import { CameraDetectionOverlay } from "./CameraDetectionOverlay"
 import { useErrorToast } from "@/src/components/notifications/error-toasts"
 
-export function CameraTile({ camera, paused, className }: { camera: Camera; paused: boolean; className?: string }) {
+export function CameraTile({ camera, paused, framesOnly, className }: {
+  camera: Camera
+  paused: boolean
+  framesOnly: boolean
+  className?: string
+}) {
   const container = useRef<HTMLElement>(null)
   const [time, setTime] = useState("")
   const showErrorToast = useErrorToast()
-  const { video, canvas, mode, live: streamLive, failed: streamFailed, message: streamMessage, retry } = useCameraStream(camera.id, camera.updated_at, !paused)
+  const { video, canvas, mode, live: streamLive, failed: streamFailed, message: streamMessage, retry } =
+    useCameraStream(camera.id, camera.updated_at, !paused, framesOnly)
   const detections = useCameraDetections(camera.id, camera.updated_at, !paused && streamLive)
   useEffect(() => {
     const tick = () => setTime(new Date().toLocaleString("vi-VN", { hour12: false }))

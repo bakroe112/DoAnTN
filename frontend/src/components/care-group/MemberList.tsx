@@ -19,7 +19,7 @@ import { useErrorToast } from "@/src/components/notifications/error-toasts"
 import { EmptyState } from "@/src/components/ui/resource-state"
 import { errorMessage } from "@/lib/utils/error-message"
 import { MemberProfileDialog } from "./MemberProfileDialog"
-import { MemberCarePermissions } from "./MemberCarePermissions"
+import { MemberPermissions } from "./MemberPermissions"
 import styles from "./care-group.module.css"
 
 interface MemberListProps {
@@ -115,7 +115,7 @@ export function MemberList({ members, isOwner, onRefresh }: MemberListProps) {
               </div>
               {isOwner && member.role !== "owner" && (
                 <div className="mx-4 mt-auto flex flex-wrap gap-2 border-t py-3">
-                  <MemberCarePermissions
+                  <MemberPermissions
                     member={member}
                     onRefresh={onRefresh}
                   />

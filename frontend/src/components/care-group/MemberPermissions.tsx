@@ -4,6 +4,7 @@ import { useRef, useState } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Medicine02Icon, UserGroupIcon } from "@hugeicons/core-free-icons"
 import type { CareGroupMember } from "@/lib/types/care-group"
+import { useResource } from "@/lib/hooks/use-resource"
 import { getServiceClient } from "@/lib/services/client"
 import { errorMessage } from "@/lib/utils/error-message"
 import { Button } from "@/src/components/ui/button"
@@ -19,8 +20,9 @@ import { ProfileAvatar } from "@/src/components/account/ProfileAvatar"
 import { SwitchField } from "@/src/components/ui/switch-field"
 import { FeedbackMessage } from "@/src/components/ui/feedback-message"
 import { DialogActions } from "@/src/components/ui/form-actions"
+import { MemberCameraPermissions, loadCameraPermissions } from "./MemberCameraPermissions"
 
-export function MemberCarePermissions({
+export function MemberPermissions({
   member,
   onRefresh,
 }: {
@@ -28,35 +30,50 @@ export function MemberCarePermissions({
   onRefresh: () => void
 }) {
   const [open, setOpen] = useState(false)
-  const [health, setHealth] = useState(member.can_edit_health)
-  const [medications, setMedications] = useState(member.can_manage_medications)
+  const [health, setHealth] = useState<boolean | null>(null)
+  const [medications, setMedications] = useState<boolean | null>(null)
+  const [cameraDraft, setCameraDraft] = useState<Record<string, boolean>>({})
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
   const [error, setError] = useState<string | null>(null)
   const name = member.profile?.full_name?.trim() || "Thành viên"
+  const permissions = useResource(open ? member.id : null, loadCameraPermissions, "Không thể tải quyền xem camera")
+  const cameraError = permissions.error ?? permissions.refreshError
+  const cameras = permissions.data ?? []
+  const cameraChanges = cameras.filter(({ camera_id, can_view_live }) =>
+    cameraDraft[camera_id] !== undefined && cameraDraft[camera_id] !== can_view_live
+  )
+  const healthChange = health === member.can_edit_health ? null : health
+  const medicationsChange = medications === member.can_manage_medications ? null : medications
+  const hasChanges = healthChange !== null || medicationsChange !== null || cameraChanges.length > 0
+  const canSave = hasChanges && !permissions.refreshing && !(cameraError && cameraChanges.length)
 
   function changeOpen(nextOpen: boolean) {
     if (pending.current) return
     if (nextOpen) {
-      setHealth(member.can_edit_health)
-      setMedications(member.can_manage_medications)
+      setHealth(null)
+      setMedications(null)
+      setCameraDraft({})
+      permissions.refresh()
     }
     setError(null)
     setOpen(nextOpen)
   }
 
   async function save() {
-    if (pending.current) return
+    if (pending.current || !canSave) return
     pending.current = true
     setBusy(true)
     setError(null)
     try {
       const { error } = await getServiceClient().rpc(
-        "update_member_care_permissions",
+        "update_member_permissions",
         {
           p_member_id: member.id,
-          p_health: health,
-          p_medications: medications,
+          p_health: healthChange,
+          p_medications: medicationsChange,
+          p_grant_ids: cameraChanges.filter(({ camera_id }) => cameraDraft[camera_id]).map(({ camera_id }) => camera_id),
+          p_revoke_ids: cameraChanges.filter(({ camera_id }) => !cameraDraft[camera_id]).map(({ camera_id }) => camera_id),
         }
       )
       if (error) throw error
@@ -65,6 +82,7 @@ export function MemberCarePermissions({
       setOpen(false)
     } catch (cause) {
       setError(errorMessage(cause, "Không thể cập nhật quyền"))
+      permissions.refresh()
     } finally {
       pending.current = false
       setBusy(false)
@@ -79,7 +97,7 @@ export function MemberCarePermissions({
             type="button"
             variant="secondary-outline"
             size="sm"
-            aria-label={`Quyền chăm sóc ${name}`}
+            aria-label={`Phân quyền thành viên ${name}`}
           />
         }
       >
@@ -88,18 +106,15 @@ export function MemberCarePermissions({
           className="size-4"
           aria-hidden="true"
         />
-        Quyền chăm sóc
+        Phân quyền thành viên
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] max-w-lg gap-0 overflow-y-auto p-0 shadow-xl">
         <DialogHeader className="border-b bg-primary/5 px-6 pt-6 pb-5 text-left">
-          <span className="mb-3 grid size-11 place-items-center rounded-2xl bg-primary/10 text-primary-dark dark:text-primary">
-            <HugeiconsIcon icon={UserGroupIcon} size={22} aria-hidden="true" />
-          </span>
-          <DialogTitle className="text-xl">Quyền chăm sóc</DialogTitle>
+          <DialogTitle className="text-xl">Phân quyền thành viên</DialogTitle>
         </DialogHeader>
         <form
-          onSubmit={(e) => {
-            e.preventDefault()
+          onSubmit={(event) => {
+            event.preventDefault()
             void save()
           }}
         >
@@ -125,13 +140,13 @@ export function MemberCarePermissions({
             </div>
             <fieldset disabled={busy} className="space-y-3">
               <legend className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Quyền được cấp
+                Chăm sóc
               </legend>
               <SwitchField
                 title="Sửa hồ sơ sức khỏe"
                 description="Cập nhật bệnh lý, dị ứng, tiền sử và thói quen sinh hoạt."
                 icon={UserGroupIcon}
-                checked={health}
+                checked={health ?? member.can_edit_health}
                 disabled={busy}
                 onCheckedChange={setHealth}
               />
@@ -139,7 +154,7 @@ export function MemberCarePermissions({
                 title="Quản lý thuốc và kế hoạch dùng"
                 description="Thêm, chỉnh sửa thuốc, lịch uống và trạng thái điều trị."
                 icon={Medicine02Icon}
-                checked={medications}
+                checked={medications ?? member.can_manage_medications}
                 disabled={busy}
                 onCheckedChange={setMedications}
               />
@@ -149,6 +164,15 @@ export function MemberCarePermissions({
               được xem hồ sơ và ghi nhận uống thuốc khi chưa được cấp quyền
               chỉnh sửa.
             </p>
+            <MemberCameraPermissions
+              cameras={cameras}
+              loading={permissions.refreshing}
+              error={cameraError}
+              retry={permissions.refresh}
+              draft={cameraDraft}
+              disabled={busy}
+              onChange={(id, checked) => setCameraDraft((current) => ({ ...current, [id]: checked }))}
+            />
             {member.status === "suspended" && (
               <p className="rounded-card border border-risk-medium/30 bg-risk-medium/10 p-3 text-xs leading-relaxed text-amber-800 dark:text-risk-medium">
                 Thành viên đang tạm ngưng. Các quyền chỉ có hiệu lực sau khi
@@ -163,6 +187,7 @@ export function MemberCarePermissions({
           </div>
           <DialogActions
             busy={busy}
+            disabled={!canSave}
             confirmLabel="Lưu quyền"
             busyLabel="Đang lưu..."
             onCancel={() => changeOpen(false)}

@@ -10,11 +10,13 @@ import { CameraEventVideo } from "./CameraEventVideo"
 export function DetectTerminal({
   events,
   loading,
+  canPlayVideo,
   error,
   retry,
 }: {
   events: CameraDetectionEvent[]
   loading: boolean
+  canPlayVideo: boolean
   error: string | null
   retry: () => void
 }) {
@@ -64,7 +66,7 @@ export function DetectTerminal({
                       ? "Phát hiện té ngã"
                       : "Cần kiểm tra"}
                   </Badge>
-                  <CameraEventVideo event={event} />
+                  {canPlayVideo && <CameraEventVideo event={event} />}
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <p className="min-w-0 text-sm font-semibold wrap-anywhere">

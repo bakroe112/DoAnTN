@@ -77,9 +77,9 @@ export function CameraWorkspace({
           {cameras.data?.warning && <Callout tone="warning" role="status"><p>{cameras.data.warning}</p></Callout>}
           <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(19rem,1fr)]">
             <div className="overflow-hidden card-background rounded-card border bg-card">
-            <CameraGrid cameras={list} paused={Boolean(cameras.refreshError)} />
+              <CameraGrid cameras={list} isOwner={isOwner} paused={Boolean(cameras.refreshError)} />
             </div>
-            <DetectTerminal events={events.data?.events ?? []} loading={events.loading}
+            <DetectTerminal events={events.data?.events ?? []} loading={events.loading} canPlayVideo={isOwner}
               error={events.error ?? events.refreshError} retry={events.refresh} />
           </div>
           {isOwner && <CameraManagement cameras={list} busy={busy} onEdit={setEditor}

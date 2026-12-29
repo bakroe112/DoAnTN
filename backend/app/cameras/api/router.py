@@ -15,6 +15,7 @@ from .models import CreateCamera, TestCamera, UpdateCamera
 router = APIRouter(prefix="/api", tags=["Cameras"])
 FRAME_STREAM_TYPE = "application/vnd.hestia.camera-frames"
 FRAME_STREAM_SECONDS = 40
+FRAME_ACCESS_RECHECK_SECONDS = 5
 
 
 def encrypt_source(source, settings):
@@ -88,7 +89,7 @@ async def list_events(group_id: UUID, identity=Depends(camera_identity)):
 async def event_video(event_id: UUID, identity=Depends(camera_identity)):
     store, token, _ = identity
     event = await store.videos.event(event_id, token)
-    await store.authorize(event["group_id"], token)
+    await store.authorize(event["group_id"], token, owner=True)
     return JSONResponse(await store.videos.url(event, token), headers={"Cache-Control": "no-store"})
 
 
@@ -96,7 +97,7 @@ async def event_video(event_id: UUID, identity=Depends(camera_identity)):
 async def connection_config(camera_id: UUID, identity=Depends(camera_identity)):
     store, token, _ = identity
     camera = await store.camera(camera_id, token)
-    await store.authorize(camera["group_id"], token)
+    await store.authorize(camera["group_id"], token, owner=True)
     if not camera["enabled"]:
         raise HTTPException(409, "Camera đang tắt")
     ice = [{"urls": "stun:stun.l.google.com:19302"}]
@@ -139,9 +140,19 @@ async def live_frame(camera_id: UUID, request: Request, identity=Depends(camera_
         return Response(sample[1], media_type="image/jpeg", headers=headers)
 
     async def frames():
-        deadline = time.monotonic() + FRAME_STREAM_SECONDS
+        started = time.monotonic()
+        deadline = started + FRAME_STREAM_SECONDS
+        recheck_at = started + FRAME_ACCESS_RECHECK_SECONDS
         last_timestamp = None
         while time.monotonic() < deadline:
+            if time.monotonic() >= recheck_at:
+                try:
+                    current_camera = await store.camera(camera_id, token)
+                except HTTPException:
+                    return
+                if not current_camera["enabled"] or current_camera["updated_at"] != camera["updated_at"]:
+                    return
+                recheck_at = time.monotonic() + FRAME_ACCESS_RECHECK_SECONDS
             if workers.get(str(camera_id)) is not worker or worker.stop_event.is_set():
                 return
             current = worker.video_buffer.latest_frame(time.monotonic())
@@ -162,7 +173,7 @@ async def live_frame(camera_id: UUID, request: Request, identity=Depends(camera_
 async def exchange_sdp(camera_id: UUID, request: Request, identity=Depends(camera_identity)):
     store, token, _ = identity
     camera = await store.camera(camera_id, token)
-    await store.authorize(camera["group_id"], token)
+    await store.authorize(camera["group_id"], token, owner=True)
     if not camera["enabled"]:
         raise HTTPException(409, "Camera đang tắt")
     body = await request.body()
