@@ -49,7 +49,7 @@ export async function getChatGroupAccess(
 ) {
   const { data, error } = await client
     .from("care_group_members")
-    .select("group_id,care_groups!inner(name)")
+    .select("group_id,role,care_groups!inner(name)")
     .eq("group_id", groupId)
     .eq("user_id", userId)
     .eq("status", "active")
@@ -57,7 +57,11 @@ export async function getChatGroupAccess(
     .maybeSingle()
   if (error) throw error
   if (data?.group_id !== groupId) return null
-  return { id: groupId, name: relatedRow(data.care_groups).name as string }
+  return {
+    id: groupId,
+    name: relatedRow(data.care_groups).name as string,
+    role: data.role,
+  }
 }
 
 export async function loadChatGroupContext(

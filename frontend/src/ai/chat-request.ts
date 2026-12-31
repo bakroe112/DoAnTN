@@ -9,10 +9,10 @@ import {
 } from "@/lib/chat"
 import {
   getChatGroupAccess,
+  loadChatGroupContext,
   type ChatSupabase,
 } from "./chat-group-context"
 import { issueChatHistory, readChatHistory } from "./chat-history"
-import { prepareChatAnswer } from "./chat-local-lookup"
 import type { streamChatAnswer } from "./chatting"
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
@@ -172,20 +172,19 @@ export async function handleChatRequest(
     if (!history) return errorResponse(409)
 
     stage = "prepare care group answer"
-    const openAnswer = await prepareChatAnswer(
+    const context = await loadChatGroupContext(
       client,
       group,
       question,
       history,
-      signal,
-      dependencies.streamAnswer
+      signal
     )
     stage = "recheck group access"
     const currentAccess = await getChatGroupAccess(client, user.id, groupId, signal)
-    if (currentAccess?.role !== group.role) return errorResponse(403)
+    if (!currentAccess || currentAccess.role !== group.role) return errorResponse(403)
     signal.throwIfAborted()
     return streamReply(
-      openAnswer,
+      (streamSignal) => dependencies.streamAnswer(question, history, context, streamSignal),
       (answer) =>
         issueChatHistory(secret, scope, [...history, { question, answer }]),
       signal
