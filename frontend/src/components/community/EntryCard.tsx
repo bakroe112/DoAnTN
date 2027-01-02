@@ -109,8 +109,8 @@ export function EntryCard({
       {entry.image_path && <EntryImage path={entry.image_path} alt={`Ảnh đính kèm: ${entry.title}`} cover />}
       {entry.kind !== "knowledge" && <EntryCarePreview entry={entry} />}
       {entry.score !== undefined && (
-        <div className="rounded-lg bg-success-soft p-3 text-sm text-success-ink">
-          <p className="font-semibold">Điểm phù hợp: {entry.score}/100</p>
+        <div className="rounded-lg bg-surface-secondary p-3 text-sm text-supporting-ink">
+          <p className="font-semibold tabular-nums">Điểm phù hợp: {entry.score}/100</p>
           <p>{entry.reasons?.join(" · ")}</p>
         </div>
       )}

@@ -33,7 +33,7 @@ export function Recommendations({
           ))}
         </div>
       ) : (
-        <EmptyState description="Chưa có hồ sơ đáp ứng đủ tiêu chí. Bạn có thể chỉnh lại lịch, kỹ năng, khu vực hoặc ngân sách của bài nhu cầu." />
+        <EmptyState description="Chưa có hồ sơ phù hợp để đề xuất trong khu vực này." />
       )}
       <Pagination page={page} hasNext={resource.data?.length === 20} onChange={setPage} />
     </section>
