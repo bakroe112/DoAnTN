@@ -3,7 +3,6 @@ import { ADMIN_DASHBOARD_PATH, ADMIN_PAGES, DASHBOARD_PATH } from "@/lib/auth/ap
 type NavigationLink = { label: string; href: string }
 type NavigationGroup = { label: string; items: readonly NavigationLink[] }
 type NavigationItem = NavigationLink | NavigationGroup
-export type NavigationDirection = "forward" | "backward"
 
 export const WORKSPACE_NAVIGATION_ID = "workspace-navigation"
 
@@ -51,17 +50,4 @@ export function activeNavigationHref(
     .flatMap((item) => "items" in item ? item.items : [item])
     .filter(({ href }) => activePath === href || (href !== "/" && activePath.startsWith(`${href}/`)))
     .sort((first, second) => second.href.length - first.href.length)[0]?.href
-}
-
-export function navigationDirection(
-  from: string,
-  to: string,
-  navigation: readonly NavigationItem[]
-): NavigationDirection {
-  const links = navigation.flatMap((item) => "items" in item ? item.items : [item])
-  const position = (path: string) => {
-    const href = activeNavigationHref(path, navigation)
-    return links.findIndex((link) => link.href === href)
-  }
-  return position(to) < position(from) ? "backward" : "forward"
 }

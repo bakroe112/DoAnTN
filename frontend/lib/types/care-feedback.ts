@@ -8,6 +8,7 @@ export type PublicProfile = {
   canReport: boolean
   work: { entryId: string; skills: string[]; years: number; introduction: string } | null
 }
+export type MessageProfile = PublicProfile & { canMessage: boolean }
 export type RatingSummary = { count: number; average: number | null }
 export type Review = {
   id: string

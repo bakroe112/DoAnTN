@@ -7,7 +7,7 @@ import { displayTime } from "@/lib/community/constants"
 import { Badge } from "@/src/components/ui/badge"
 import { ButtonLink } from "@/src/components/ui/button-link"
 import { LoadError, LoadingState } from "@/src/components/ui/resource-state"
-import { ConversationAvatar } from "@/src/components/messages/ConversationAvatar"
+import { MessageProfileAvatar } from "@/src/components/messages/MessageProfileAvatar"
 import styles from "@/src/components/messages/conversation-layout.module.css"
 
 export function useDirectInbox(userId: string) {
@@ -41,21 +41,25 @@ export function DirectInbox({
       ) : resource.data?.length ? (
         <ul className={styles.groups}>
           {resource.data.map((conversation) => {
-            const name =
+            const name = (
               conversation.owner_id === userId
                 ? conversation.caregiver_name
                 : conversation.owner_name
+            ).trim() || "Thành viên"
             return (
-              <li key={conversation.id}>
+              <li key={conversation.id} className="relative">
+                <MessageProfileAvatar
+                  name={name} kind="direct_conversation" id={conversation.id}
+                  className="absolute top-1/2 left-3 z-10 -translate-y-1/2"
+                />
                 <ButtonLink
                   href={`/messages/direct/${conversation.id}`}
                   aria-current={
                     selectedId === conversation.id ? "page" : undefined
                   }
                   variant="outline"
-                  className={`${styles.group} py-2`}
+                  className={`${styles.group} py-2 pl-13`}
                 >
-                  <ConversationAvatar name={name} />
                   <span className="min-w-0 flex-1 wrap-anywhere">
                     <span className="block">{name}</span>
                     <span className="block text-xs text-muted-foreground">

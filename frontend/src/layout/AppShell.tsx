@@ -15,7 +15,6 @@ import { AppNotifications } from "@/src/components/notifications/AppNotification
 import { NotificationHistory } from "@/src/components/notifications/NotificationHistory"
 import { ErrorToastProvider } from "@/src/components/notifications/error-toasts"
 import { PageLoading, LoadError } from "@/src/components/ui/resource-state"
-import { useWorkspaceTransition } from "./use-workspace-transition"
 
 //  Routes that should render without the sidebar.
 const AUTH_PATH_PREFIX = "/auth"
@@ -42,7 +41,6 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
   const account = useCommunity()
   const pathname = usePathname()
   const router = useRouter()
-  const { pageRef, transitionTo } = useWorkspaceTransition(pathname, account.loading, account.isAdmin)
   const destination =
     !account.user && !account.loading
       ? "/auth/signin"
@@ -70,19 +68,18 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
   return (
     <ErrorToastProvider>
       {!account.isAdmin && <NotificationHistory />}
-      <AppSidebar transitionTo={transitionTo} />
+      <AppSidebar />
       <SidebarInset className="min-w-0 bg-transparent">
         {!account.isAdmin && <AppNotifications />}
-        <div ref={pageRef} className="workspace-page flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col">
           {account.loading ? <PageLoading /> : children}
         </div>
         <Footer />
       </SidebarInset>
       {!account.isAdmin && (
         <ChatMascot
-          hidden={pathname === "/chat"}
+          hidden={pathname === "/chat" || pathname === "/messages" || pathname.startsWith("/messages/")}
           aboveSettings={pathname === "/account"}
-          transitionTo={transitionTo}
         />
       )}
       {user?.user_metadata[GETTING_STARTED_METADATA] === "pending" &&

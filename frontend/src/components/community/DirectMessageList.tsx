@@ -1,4 +1,4 @@
-import { Fragment } from "react"
+import { Fragment, type RefObject } from "react"
 import Link from "next/link"
 import type { DirectMessage } from "@/lib/types/community"
 import {
@@ -8,16 +8,21 @@ import {
 import { ConversationAvatar } from "@/src/components/messages/ConversationAvatar"
 import { ConversationTimeMarker } from "@/src/components/messages/ConversationTimeMarker"
 import { startsConversationTimeGroup } from "@/src/components/messages/conversation-time"
+import { MessageProfileAvatar } from "@/src/components/messages/MessageProfileAvatar"
 
 export function DirectMessageList({
   messages,
   userId,
   peer,
+  conversationId,
+  composer,
   page,
 }: {
   messages: DirectMessage[]
   userId: string
   peer: string
+  conversationId: string
+  composer: RefObject<HTMLTextAreaElement | null>
   page: number
 }) {
   const now = new Date()
@@ -43,7 +48,9 @@ export function DirectMessageList({
               mine={mine}
               author={peer}
               dateTime={message.created_at}
-              avatar={<ConversationAvatar name={mine ? "Bạn" : peer} />}
+              avatar={mine ? <ConversationAvatar name="Bạn" /> : (
+                <MessageProfileAvatar name={peer} kind="direct_conversation" id={conversationId} composer={composer} />
+              )}
               followsPrevious={
                 !startsGroup &&
                 messages[index - 1]?.sender_id === message.sender_id

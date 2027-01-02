@@ -25,11 +25,7 @@ import {
   WORKSPACE_NAVIGATION_ID,
 } from "./navigation"
 
-export default function AppSidebar({
-  transitionTo,
-}: {
-  transitionTo: (href: string) => boolean
-}) {
+export default function AppSidebar() {
   const pathname = usePathname()
   const { isAdmin } = useCommunity()
   const navigation = isAdmin ? ADMIN_NAVIGATION : USER_NAVIGATION
@@ -88,12 +84,11 @@ export default function AppSidebar({
       <li key={item.href}>
         <Link
           href={item.href}
-          onNavigate={(event) => {
+          onNavigate={() => {
             if (!isMobile && !isCurrent) {
               previousMarker.current = marker.current?.getBoundingClientRect().top ?? null
             }
             setOpenMobile(false)
-            if (transitionTo(item.href)) event.preventDefault()
           }}
           aria-current={isCurrent ? current : undefined}
           className={nested ? "workspace-menu-link workspace-menu-sublink" : "workspace-menu-link"}

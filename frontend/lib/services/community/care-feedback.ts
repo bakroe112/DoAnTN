@@ -12,9 +12,9 @@ async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> 
 export function listPastCareContacts(key: string) {
   return rpc<{ id: string; name: string }[]>("care_review_contacts", { page_index: Number(key) })
 }
-export function loadPublicProfile(key: string) {
+export function loadPublicProfile<T extends PublicProfile = PublicProfile>(key: string) {
   const [source_kind, source_id] = JSON.parse(key)
-  return rpc<PublicProfile | null>("care_feedback_profile", { source_kind, source_id })
+  return rpc<T | null>("care_feedback_profile", { source_kind, source_id })
 }
 export function loadRatingSummaries(key: string) {
   return rpc<Record<string, RatingSummary>>("care_rating_summaries", { targets: JSON.parse(key) })

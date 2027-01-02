@@ -553,65 +553,6 @@
     }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    html[data-workspace-transition] {
-        --workspace-morph-shift: 12px;
-        --workspace-morph-duration: 360ms;
-        --workspace-morph-ease: cubic-bezier(0.22, 1, 0.36, 1);
-        view-transition-name: none;
-    }
-
-    html[data-workspace-transition="backward"] {
-        --workspace-morph-shift: -12px;
-    }
-
-    html[data-workspace-transition] .workspace-page {
-        view-transition-name: workspace-page;
-    }
-
-    html[data-workspace-transition] [data-workspace-morph-title] {
-        view-transition-name: workspace-title;
-    }
-
-    html[data-workspace-transition]::view-transition {
-        clip-path: inset(var(--workspace-morph-inset));
-        pointer-events: none;
-    }
-
-    html[data-workspace-transition]::view-transition-group(workspace-page),
-    html[data-workspace-transition]::view-transition-group(workspace-title) {
-        animation-duration: var(--workspace-morph-duration);
-        animation-timing-function: var(--workspace-morph-ease);
-    }
-
-    html[data-workspace-transition]::view-transition-old(workspace-page),
-    html[data-workspace-transition]::view-transition-new(workspace-page) {
-        transform-origin: center top;
-    }
-
-    html[data-workspace-transition]::view-transition-old(workspace-page) {
-        animation: workspace-page-leave var(--workspace-morph-duration) var(--workspace-morph-ease) both;
-    }
-
-    html[data-workspace-transition]::view-transition-new(workspace-page) {
-        animation: workspace-page-enter var(--workspace-morph-duration) var(--workspace-morph-ease) both;
-    }
-}
-
-@keyframes workspace-page-leave {
-    to {
-        opacity: 0;
-        transform: translateY(calc(-0.5 * var(--workspace-morph-shift))) scale(0.985);
-    }
-}
-
-@keyframes workspace-page-enter {
-    from {
-        opacity: 0;
-        transform: translateY(var(--workspace-morph-shift)) scale(0.985);
-    }
-}
-
 .health-print-root { display: none; }
 @media print {
     html:has(.health-print-root) { color-scheme: light; }

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { SentIcon } from "@hugeicons/core-free-icons"
 import { useAccountAccess } from "@/lib/hooks/use-account-access"
 import {
@@ -13,7 +13,7 @@ import {
   listDirectMessages,
 } from "@/lib/services/community/direct"
 import { communityWrite } from "@/lib/services/community/entries"
-import { ConversationAvatar } from "@/src/components/messages/ConversationAvatar"
+import { MessageProfileAvatar } from "@/src/components/messages/MessageProfileAvatar"
 import { ConversationHeader } from "@/src/components/messages/ConversationHeader"
 import styles from "@/src/components/messages/conversation-layout.module.css"
 import { Button } from "@/src/components/ui/button"
@@ -37,6 +37,7 @@ export function DirectChat({
 }) {
   const [page, setPage] = useState(0)
   const [body, setBody] = useState("")
+  const composer = useRef<HTMLTextAreaElement>(null)
   const { role } = useAccountAccess()
   const action = useCommunityAction()
   const conversation = useResource(
@@ -76,10 +77,9 @@ export function DirectChat({
     )
   if (!conversation.data) return null
 
-  const own = conversation.data.owner_id === userId
-  const peer = own
-    ? conversation.data.caregiver_name
-    : conversation.data.owner_name
+  const { owner_id, owner_name, caregiver_name, caregiver_id, is_care_pair } = conversation.data
+  const own = owner_id === userId
+  const peer = (own ? caregiver_name : owner_name).trim() || "Thành viên"
 
   function showLatestMessages() {
     setPage(0)
@@ -91,10 +91,12 @@ export function DirectChat({
     <section className={styles.thread} aria-label={`Hội thoại với ${peer}`}>
       <ConversationHeader
         title={peer}
-        leading={<ConversationAvatar name={peer} className="size-12 text-sm" />}
-        actions={<CarePeerActions peer={own ? conversation.data.caregiver_id : conversation.data.owner_id} />}
+        leading={<MessageProfileAvatar
+          name={peer} kind="direct_conversation" id={id} avatarClassName="size-12 text-sm" composer={composer}
+        />}
+        actions={<CarePeerActions peer={own ? caregiver_id : owner_id} />}
       />
-      {own && role === "owner" && (
+      {own && role === "owner" && is_care_pair !== false && (
         <div className="mt-2">
           <ChatInvitation
             conversationId={id}
@@ -133,6 +135,8 @@ export function DirectChat({
           messages={messages.data ?? []}
           userId={userId}
           peer={peer}
+          conversationId={id}
+          composer={composer}
           page={page}
         />
       )}
@@ -158,6 +162,7 @@ export function DirectChat({
       >
         <FormField label="Tin nhắn của bạn">
           <Textarea
+            ref={composer}
             required
             maxLength={2000}
             rows={2}

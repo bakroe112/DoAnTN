@@ -10,8 +10,13 @@ export async function listConversations(): Promise<DirectConversation[]> {
   if (error) throw error
   return data ?? []
 }
-export async function getConversation(id: string): Promise<DirectConversation> {
+export async function getConversation(id: string): Promise<DirectConversation & { is_care_pair: boolean }> {
   const { data, error } = await getServiceClient().from("direct_conversations").select("*").eq("id", id).single()
+  if (error) throw error
+  return data
+}
+export async function openGroupPeerChat(messageId: string): Promise<string> {
+  const { data, error } = await getServiceClient().rpc("open_group_peer_chat", { message_id: messageId })
   if (error) throw error
   return data
 }

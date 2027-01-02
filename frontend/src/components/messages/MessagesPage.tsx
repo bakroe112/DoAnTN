@@ -101,7 +101,7 @@ function MessageCenter({
               description={
                 inbox.data?.length
                   ? "Chọn một cuộc trò chuyện trong mục Tin nhắn riêng."
-                  : "Mở bài nhu cầu hoặc hồ sơ người chăm sóc rồi chọn Nhắn tin trao đổi."
+                  : "Chọn avatar trong tin nhắn nhóm rồi bấm Nhắn tin, hoặc chọn Nhắn tin trao đổi trên bài đăng cộng đồng."
               }
             />
           ) : null

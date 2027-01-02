@@ -18,11 +18,9 @@ const DRAG_THRESHOLD = 6
 export function ChatMascot({
   hidden,
   aboveSettings,
-  transitionTo,
 }: {
   hidden: boolean
   aboveSettings: boolean
-  transitionTo: (href: string) => boolean
 }) {
   const [position, setPosition] = useState<Position | null>(null)
   const drag = useRef<Drag | null>(null)
@@ -81,9 +79,6 @@ export function ChatMascot({
       onClick={(event) => {
         if (event.detail > 0 && suppressClick.current) event.preventDefault()
         suppressClick.current = false
-      }}
-      onNavigate={(event) => {
-        if (transitionTo(CHAT_HREF)) event.preventDefault()
       }}
     >
       <span className={styles.mascot} aria-hidden="true">
